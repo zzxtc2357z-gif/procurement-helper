@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地方政府採購方式智慧小幫手 × 招標文件簽連動版</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --warn: #b45309;
+      --warn-light: #fffbeb;
+      --warn-border: #fde68a;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 18px 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.4px; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; }
+
+    .privacy-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 20px auto;
+      padding: 0 18px 48px;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .req {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .opt {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 0.74rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .type-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .type-btn span {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .type-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+    }
+
+    .amount-box { display: flex; align-items: center; gap: 8px; }
+
+    input[type="number"], input[type="text"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="number"].big-num {
+      font-size: 1.05rem;
+      font-weight: 700;
+      padding: 10px 12px;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .unit-tag { font-weight: 700; color: var(--muted); white-space: nowrap; }
+
+    .quick-amounts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    .chip-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .chip-btn:hover {
+      background: var(--primary-light);
+      border-color: #93c5fd;
+      color: var(--primary);
+    }
+
+    .cap-switch {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 0.78rem;
+    }
+
+    .cap-switch button {
+      border: none;
+      background: #f8fafc;
+      padding: 3px 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .cap-switch button.active { background: var(--primary); color: #fff; }
+
+    .check-list { display: flex; flex-direction: column; gap: 7px; }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 0.86rem;
+    }
+
+    .check-item:hover { background: #f8fafc; }
+    .check-item input { margin-top: 3px; accent-color: var(--primary); cursor: pointer; }
+    .check-item small { display: block; color: var(--muted); font-size: 0.76rem; }
+
+    .pref-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .pref-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .pref-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .helper-note { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+    .reset-btn {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .status-banner {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .status-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tier-badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .threshold-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--muted);
+    }
+
+    .pill.hit {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    .warn-box {
+      background: var(--warn-light);
+      border: 1px solid var(--warn-border);
+      color: #78350f;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .section-sub {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #334155;
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rec-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      transition: all 0.15s ease;
+    }
+
+    .rec-card.selected-method {
+      border-color: #0f766e;
+      background: #f0fdfa;
+      box-shadow: 0 3px 12px rgba(15, 118, 110, 0.12);
+    }
+
+    .rec-card.top-pick { border-color: #2563eb; }
+
+    .rec-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .rec-title { font-size: 1.02rem; font-weight: 700; margin: 0; }
+
+    .tag-rec {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .tag-picked {
+      background: #0f766e;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .tag-alt {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .detail-block { margin-top: 6px; font-size: 0.88rem; }
+    .detail-label { font-weight: 700; color: #1e3a8a; }
+
+    .law-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+    .law-link {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .card-actions {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .action-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-btn.primary-sm {
+      background: #0f766e;
+      color: #fff;
+      border-color: #0f766e;
+    }
+
+    .memo-panel {
+      background: var(--card);
+      border: 1.5px solid #94a3b8;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-top: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .calc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+    }
+
+    .memo-textarea {
+      width: 100%;
+      min-height: 460px;
+      font-family: "Microsoft JhengHei", "PMingLiU", monospace;
+      font-size: 0.9rem;
+      line-height: 1.75;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1.5px solid #94a3b8;
+      background: #fcfcfd;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>地方政府採購方式智慧小幫手 × 招標文件簽連動版</h1>
+        <p>單一輸入直接連動・法規等標期與縮短範圍試算・產出「(府)採-A00-003-簽01V2-招標文件簽」</p>
+      </div>
+      <div class="privacy-badge">100% 純本機運算・不傳送任何案件資料</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div>
+      <section class="panel">
+        <div class="panel-title">
+          <span>1. 採購條件與金額（單一輸入連動）</span>
+          <button type="button" class="chip-btn" id="resetBtn">一鍵重設</button>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row"><span>採購性質 <span class="req">必填</span></span></div>
+          <div class="type-grid" id="typeGroup">
+            <button type="button" class="type-btn active" data-type="service">勞務採購<span>活動、委外、資訊、專業</span></button>
+            <button type="button" class="type-btn" data-type="goods">財物採購<span>設備、耗材、車輛、物品</span></button>
+            <button type="button" class="type-btn" data-type="works">工程採購<span>營繕、修繕、景觀、建築</span></button>
+          </div>
+          <div class="helper-note">※ 兼具兩種以上性質時，以預算金額占最高者認定（採購法第7條）。</div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <span>採購金額 <span class="req">必填</span></span>
+            <div class="cap-switch">
+              <button type="button" data-cap="15" class="active">小額15萬</button>
+              <button type="button" data-cap="10">小額10萬</button>
+            </div>
+          </div>
+          <div class="amount-box">
+            <input type="number" id="amountInput" class="big-num" min="0" step="0.1" value="500" />
+            <span class="unit-tag">萬元</span>
+          </div>
+          <div class="quick-amounts">
+            <button type="button" class="chip-btn" data-amt="8">8萬</button>
+            <button type="button" class="chip-btn" data-amt="15">15萬</button>
+            <button type="button" class="chip-btn" data-amt="50">50萬</button>
+            <button type="button" class="chip-btn" data-amt="120">120萬</button>
+            <button type="button" class="chip-btn" data-amt="500">500萬</button>
+            <button type="button" class="chip-btn" data-amt="1200">1,200萬</button>
+            <button type="button" class="chip-btn" data-amt="5500">5,500萬</button>
+          </div>
+          <div class="helper-note">※ 請填寫含「後續擴充金額」之採購金額（採購法施行細則第6條），金額異動將直接同步級距與簽文。</div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row"><span>特殊情境與優先採購 <span class="opt">選填</span></span></div>
+          <div class="check-list">
+            <label class="check-item">
+              <input type="checkbox" id="chkCoop" />
+              <div><strong>有共同供應契約（共契）可下訂</strong><small>依共契規定辦理訂購</small></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkDisablePriority" />
+              <div><strong>身心障礙福利機構團體優先採購項目</strong><small>清潔、印刷、餐飲、洗車、庇護工場產品等</small></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkIndigenous" />
+              <div><strong>原住民地區未達公告金額採購</strong><small>應由原住民廠商承包（例外除外）</small></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkEmergency" />
+              <div><strong>緊急採購或重大災害搶險搶修</strong><small>人民生命、身體、健康、財產緊急危難</small></div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkLimitedSpecial" />
+              <div><strong>獨家供應／專屬權利／原廠後續擴充</strong><small>符合採購法第22條第1項限制性招標要件</small></div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row"><span>決標考量重點 <span class="opt">選填</span></span></div>
+          <div class="pref-group" id="prefGroup">
+            <button type="button" class="pref-btn" data-pref="quality">重企劃／專業／評選</button>
+            <button type="button" class="pref-btn" data-pref="price">規格明確／重價格（最低標）</button>
+            <button type="button" class="pref-btn" data-pref="scorePrice">先評分及格再比價</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title"><span>2. 簽文欄位與經費來源</span></div>
+
+        <div class="form-group">
+          <div class="label-row"><span>簽於機關／單位與採購案名</span></div>
+          <div class="two-col" style="margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">簽於機關／單位</label>
+              <input type="text" id="memoUnit" value="○○○○(機關名稱/單位)" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">會辦單位</label>
+              <input type="text" id="memoConsult" value="○○○" />
+            </div>
+          </div>
+          <div>
+            <label style="font-size:0.78rem;color:var(--muted);">採購案名</label>
+            <input type="text" id="memoCaseName" value="○○○（採購案名）" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row"><span>說明一：辦理緣起、需求與履約期限重點</span></div>
+          <textarea id="memoDesc" rows="2" placeholder="請簡述採購緣起、需求分析、標的概述、履約期限、效益等"></textarea>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row"><span>說明三：經費來源與預算科目 <span class="req">必填</span></span></div>
+          <div class="two-col" style="margin-bottom:8px;">
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">預算金額（萬元，預設同採購金額）</label>
+              <input type="number" id="budgetWan" min="0" step="0.1" value="500" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">年度與局／處</label>
+              <input type="text" id="budgetYearOrg" value="115年度（本局／處）" />
+            </div>
+          </div>
+          <div style="margin-bottom:8px;">
+            <label style="font-size:0.78rem;color:var(--muted);">工作計畫名稱與科目</label>
+            <input type="text" id="budgetPlan" value="○○○(工作計畫名稱) 科目 ○○○費項下" />
+          </div>
+          <div class="check-list">
+            <label class="check-item">
+              <input type="checkbox" id="chkNonCurrentBudget" />
+              <div>
+                <strong>非屬當年度預算／保留款／墊付款</strong>
+                <small>勾選後可填寫說明（如：114年度預算保留款或墊付款等）</small>
+              </div>
+            </label>
+          </div>
+          <input type="text" id="nonCurrentNote" style="margin-top:6px;" placeholder="非當年度預算／保留款／墊付款說明（例如：○○年度預算保留款或墊付款等）" />
+        </div>
+
+        <div class="form-group">
+          <div class="label-row"><span>擬辦選項</span></div>
+          <label class="check-item">
+            <input type="checkbox" id="chkTransferPwd" />
+            <div><strong>移請本府工務局辦理後續招標事宜</strong></div>
+          </label>
+        </div>
+
+        <button type="button" class="reset-btn" id="resetBtnBottom">清除條件，重新選擇</button>
+      </section>
+    </div>
+
+    <div>
+      <div class="status-banner" id="statusBanner"></div>
+      <div id="warnContainer"></div>
+
+      <div class="section-sub">
+        <span>3. 點選採購方式（點選後自動帶入下方「招標文件簽」）</span>
+        <span style="font-size:0.8rem;color:var(--accent);font-weight:700;" id="pickedLabel"></span>
+      </div>
+      <div id="resultsContainer"></div>
+
+      <section class="memo-panel" id="memoSection">
+        <div class="panel-title">
+          <span>4. 招標文件簽（(府)採-A00-003-簽01V2）即時產出</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="action-btn primary-sm" id="copyMemoBtn">📋 複製完整簽文</button>
+            <button type="button" class="action-btn" id="dlMemoBtn">⬇ 下載 .txt</button>
+          </div>
+        </div>
+
+        <div class="calc-box">
+          <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">
+            等標期、縮短原因（招標期限標準第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
+          </div>
+
+          <div class="two-col" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">招標期限標準第2條基準等標期（自動帶入，可微調）</label>
+              <input type="number" id="baseDays" min="1" value="14" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">合理等標期理由</label>
+              <input type="text" id="reasonDays" value="考量本案採購性質、履約內容及廠商備標所需合理時間" />
+            </div>
+          </div>
+
+          <div class="check-list" style="margin-bottom:10px;">
+            <label class="check-item">
+              <input type="checkbox" id="chkGpa40" />
+              <div>
+                <strong>適用政府採購協定（GPA）第11條第3項門檻（40日基準）</strong>
+                <small>第11條第5項：電子公告、電子提供招標文件、電子投標各縮短5日；與第4項合併適用時不得短於10日</small>
+              </div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk9_1" />
+              <div><strong>招標期限標準第9條第1款：</strong>招標前公開閱覽且無重大改變（縮短5日，縮短後不得少於10日）</div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk9_2" />
+              <div><strong>招標期限標準第9條第2款：</strong>依採購法第93條電子領標並於公告敘明（縮短3日，縮短後不得少於5日）</div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chk9_3" />
+              <div><strong>招標期限標準第9條第3款：</strong>依採購法第93條電子投標並於公告或招標文件敘明（縮短2日，縮短後不得少於5日）</div>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="chkGpa5" />
+              <div><strong>政府採購協定第11條第5項：</strong>勾選電子公告／電子領標／電子投標縮短（簽文保留「縮短○日」及可縮短天數範圍）</div>
+            </label>
+          </div>
+
+          <div class="two-col" style="margin-bottom:10px;">
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">說明四：縮短○日（可填入數字）</label>
+              <input type="text" id="shortenDay4" value="○" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">說明四：故本案等標期擬訂為○日</label>
+              <input type="text" id="finalDay4" value="○" />
+            </div>
+          </div>
+
+          <div class="check-list" style="margin-bottom:8px;">
+            <label class="check-item">
+              <input type="checkbox" id="chkRebid8" />
+              <div>
+                <strong>說明五：流標／廢標／取消或暫停重行招標（採購法第48條、招標期限標準第8條）</strong>
+                <small>6個月內取消/暫停重行或3個月內流標/廢標/撤銷決標/解除契約且無重大改變：未達公告金額不得少於3日、公告金額以上不得少於7日</small>
+              </div>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">說明五：等標期縮短至○日</label>
+              <input type="text" id="rebidDay5" value="○" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（自動計算）</label>
+              <input type="text" id="rebidRangeBox" readonly style="background:#f1f5f9;" />
+            </div>
+          </div>
+        </div>
+
+        <textarea class="memo-textarea" id="memoOutput"></textarea>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">已複製！</div>
+
+  <script>
+    const state = {
+      type: "service",
+      amount: 500,
+      smallCap: 15,
+      coop: false,
+      disablePriority: false,
+      indigenous: false,
+      emergency: false,
+      limitedSpecial: false,
+      pref: null,
+      selectedMethodId: "aboveOpenLowest"
+    };
+
+    const TYPE_LABELS = {
+      service: "勞務採購",
+      goods: "財物採購",
+      works: "工程採購"
+    };
+
+    const THRESHOLDS = {
+      service: { announce: 150, audit: 1000, huge: 2000 },
+      goods:   { announce: 150, audit: 5000, huge: 10000 },
+      works:   { announce: 150, audit: 5000, huge: 20000 }
+    };
+
+    function lawUrl(pcode, flno) {
+      return `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${pcode}&flno=${flno}`;
+    }
+
+    const LAWS = {
+      act18:        { name: "政府採購法第18條", url: lawUrl("A0030057", "18") },
+      act19:        { name: "政府採購法第19條", url: lawUrl("A0030057", "19") },
+      act22:        { name: "政府採購法第22條", url: lawUrl("A0030057", "22") },
+      act23:        { name: "政府採購法第23條", url: lawUrl("A0030057", "23") },
+      act48:        { name: "政府採購法第48條", url: lawUrl("A0030057", "48") },
+      act49:        { name: "政府採購法第49條", url: lawUrl("A0030057", "49") },
+      act52:        { name: "政府採購法第52條", url: lawUrl("A0030057", "52") },
+      act56:        { name: "政府採購法第56條", url: lawUrl("A0030057", "56") },
+      act93:        { name: "政府採購法第93條", url: lawUrl("A0030057", "93") },
+      act105:       { name: "政府採購法第105條", url: lawUrl("A0030057", "105") },
+      enf64_2:      { name: "政府採購法施行細則第64條之2", url: lawUrl("A0030058", "64-2") },
+      underAnn2:    { name: "中央機關未達公告金額採購招標辦法第2條", url: lawUrl("A0030067", "2") },
+      underAnn5:    { name: "中央機關未達公告金額採購招標辦法第5條", url: lawUrl("A0030067", "5") },
+      disableLaw7:  { name: "優先採購身心障礙福利機構物品及服務辦法第7條", url: lawUrl("D0050066", "7") },
+      indigLaw11:   { name: "原住民族工作權保障法第11條", url: lawUrl("D0130006", "11") },
+      coopLaw5:     { name: "共同供應契約實施辦法第5條", url: lawUrl("A0030081", "5") },
+      coopLaw7:     { name: "共同供應契約實施辦法第7條", url: lawUrl("A0030081", "7") },
+      term2:        { name: "招標期限標準第2條", url: lawUrl("A0030093", "2") },
+      term8:        { name: "招標期限標準第8條", url: lawUrl("A0030093", "8") },
+      term9:        { name: "招標期限標準第9條", url: lawUrl("A0030093", "9") }
+    };
+
+    const METHODS = {
+      coop: {
+        id: "coop",
+        treePath: "採購作業 ＞ 共通性採購(共同供應契約)",
+        title: "共通性採購（共同供應契約下訂）",
+        decisionClause: "共同供應契約訂購",
+        cats: ["service", "goods", "works"],
+        tiers: ["small", "under", "above"],
+        prefTag: null,
+        laws: [LAWS.act93, LAWS.coopLaw5, LAWS.coopLaw7],
+        scenario: "已有符合需求的共同供應契約，可直接依契約規定辦理訂購。",
+        example: "一般事務機、電腦週邊、標準耗材或服務且有適用共契。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（${typeLabel}），擬依政府採購法第93條及共同供應契約實施辦法規定，以共同供應契約辦理訂購。`
+      },
+      disablePriority: {
+        id: "disablePriority",
+        treePath: "採購作業 ＞ 未達公告金額採購 ＞ 優先採購身心障礙福利機構之採購",
+        title: "優先採購身心障礙福利機構團體或庇護工場",
+        decisionClause: "優先採購",
+        cats: ["service", "goods"],
+        tiers: ["small", "under", "above"],
+        prefTag: null,
+        laws: [LAWS.disableLaw7, LAWS.act23, LAWS.act49],
+        scenario: "屬身心障礙福利機構團體或庇護工場可提供之物品或服務，應優先洽其報價或辦理優先採購。",
+        example: "活動餐盒／茶點、會議文宣印刷、清潔、庇護工場產品等。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（${typeLabel}），屬身心障礙福利機構團體可提供之項目，擬依優先採購身心障礙福利機構團體或庇護工場生產物品及服務辦法及相關規定辦理優先採購。`
+      },
+      indigenous: {
+        id: "indigenous",
+        treePath: "採購作業 ＞ 未達公告金額採購 ＞ 原住民地區未達公告金額之採購",
+        title: "原住民地區未達公告金額採購（原住民廠商承包）",
+        decisionClause: "原住民地區未達公告金額採購",
+        cats: ["service", "goods", "works"],
+        tiers: ["small", "under"],
+        prefTag: null,
+        laws: [LAWS.indigLaw11, LAWS.act23, LAWS.underAnn2],
+        scenario: "於原住民地區辦理未達公告金額採購，除法定例外情形外，應由原住民廠商承包。",
+        example: "原住民地區在地活動、導覽或小型工程／勞務。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），位於原住民地區，擬依原住民族工作權保障法第11條及本府未達公告金額採購招標辦法規定辦理。`
+      },
+      emergency: {
+        id: "emergency",
+        treePath: "採購作業 ＞ 緊急採購",
+        title: "緊急採購（採購法第105條第1項第2款）",
+        decisionClause: "緊急採購",
+        cats: ["service", "goods", "works"],
+        tiers: ["small", "under", "above"],
+        prefTag: null,
+        laws: [LAWS.act105],
+        scenario: "因人民生命、身體、健康、財產遭遇緊急危難，需緊急處置之採購。",
+        example: "災害搶險搶修、緊急調度物資或機具。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（${typeLabel}），因具緊急危難需緊急處置之急迫性，擬依政府採購法第105條第1項第2款及相關規定辦理緊急採購。`
+      },
+      small: {
+        id: "small",
+        treePath: "採購作業 ＞ 未達公告金額採購 ＞ 小額採購",
+        title: "小額採購（免經公告程序，逕洽廠商報價）",
+        decisionClause: "小額採購",
+        cats: ["service", "goods", "works"],
+        tiers: ["small"],
+        prefTag: "price",
+        laws: [LAWS.act23, LAWS.underAnn5],
+        scenario: "金額在機關小額採購上限以下，得不經公告程序，逕洽廠商辦理採購。",
+        example: "講座鐘點／餐點、簡易耗材、零星修繕。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（小額採購，${typeLabel}），擬依政府採購法第23條及本府未達公告金額採購招標辦法規定，採小額採購方式辦理。`
+      },
+      underProposal: {
+        id: "underProposal",
+        treePath: "採購作業 ＞ 未達公告金額採購 ＞ 公開取得書面報價單及企劃書",
+        title: "公開取得書面報價單及企劃書（參考最有利標精神）",
+        decisionClause: "公開取得書面報價單及企劃書",
+        cats: ["service", "goods"],
+        tiers: ["under"],
+        prefTag: "quality",
+        laws: [LAWS.act23, LAWS.act49, LAWS.underAnn2],
+        scenario: "逾小額上限、未達150萬元，需綜合考量企劃內容、創意、執行能力或實績，擇符合需要者議價。",
+        example: "活動策劃、培力課程、宣導影片、研究或顧問服務。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第49條及本府未達公告金額採購招標辦法規定，公開取得書面報價單及企劃書，擇符合需要者辦理議價。`
+      },
+      underLowest: {
+        id: "underLowest",
+        treePath: "採購作業 ＞ 未達公告金額採購 ＞ 公開取得書面報價單最低標決標",
+        title: "公開取得書面報價單－最低標決標",
+        decisionClause: "公開取得書面報價單最低標決標",
+        cats: ["service", "goods", "works"],
+        tiers: ["under"],
+        prefTag: "price",
+        laws: [LAWS.act23, LAWS.act49, LAWS.act52, LAWS.underAnn2],
+        scenario: "逾小額上限、未達150萬元，規格明確，以合於招標文件規定且價格最低者決標。",
+        example: "制式設備、定期保養、場地租借、規格明確工程。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第49條、第52條第1項第1款及本府未達公告金額採購招標辦法規定，公開取得書面報價單以最低標決標。`
+      },
+      underOpenLowest: {
+        id: "underOpenLowest",
+        treePath: "採購作業 ＞ 未達公告金額採購 ＞ 公開招標最低標決標",
+        title: "未達公告金額－公開招標最低標決標",
+        decisionClause: "公開招標最低標決標",
+        cats: ["service", "goods", "works"],
+        tiers: ["under"],
+        prefTag: "price",
+        laws: [LAWS.act19, LAWS.act23, LAWS.act52, LAWS.underAnn2, LAWS.term2],
+        scenario: "未達150萬元，採公開招標辦理公告並以最低標決標。",
+        example: "規格明確之工程、設備或勞務案。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第19條、第23條、第52條第1項第1款及本府未達公告金額採購招標辦法規定，採公開招標最低標決標。`
+      },
+      underLimitedLowest: {
+        id: "underLimitedLowest",
+        treePath: "採購作業 ＞ 未達公告金額採購 ＞ 限制性招標最低標決標",
+        title: "未達公告金額－限制性招標（比價／議價）",
+        decisionClause: "限制性招標",
+        cats: ["service", "goods", "works"],
+        tiers: ["under"],
+        prefTag: "price",
+        laws: [LAWS.act22, LAWS.act23, LAWS.underAnn2],
+        scenario: "未達150萬元，符合法定限制性招標情形，不經公告邀商比價或議價。",
+        example: "後續擴充、獨家供應或特定專業條件限制。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第22條第1項、第23條及本府未達公告金額採購招標辦法規定，採限制性招標辦理。`
+      },
+      aboveLimSelected: {
+        id: "aboveLimSelected",
+        treePath: "採購作業 ＞ 公告金額以上 ＞ 限制性招標-經公開評選-準用最有利標決標",
+        title: "限制性招標（經公開評選）－準用最有利標決標",
+        decisionClause: "限制性招標經公開評選準用最有利標決標",
+        cats: ["service"],
+        tiers: ["above"],
+        prefTag: "quality",
+        laws: [LAWS.act22, LAWS.act56, LAWS.term2],
+        scenario: "150萬元以上勞務採購，屬專業／技術／資訊服務或設計競賽，經公開評選優勝廠商後議價。",
+        example: "資訊系統建置維運、大型活動／展覽統包、顧問或技術服務。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（公告金額以上，${typeLabel}），擬依政府採購法第22條第1項第9款（或第10款）及第56條規定，採限制性招標經公開評選準用最有利標決標。`
+      },
+      aboveOpenBest: {
+        id: "aboveOpenBest",
+        treePath: "採購作業 ＞ 公告金額以上 ＞ 公開招標-最有利標",
+        title: "公開招標－最有利標決標",
+        decisionClause: "公開招標最有利標決標",
+        cats: ["service", "goods", "works"],
+        tiers: ["above"],
+        prefTag: "quality",
+        laws: [LAWS.act19, LAWS.act52, LAWS.act56, LAWS.term2],
+        scenario: "150萬元以上採購，依招標文件所定評審標準綜合評選最有利標。",
+        example: "大型專案、高複雜度工程或財物／勞務案。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（公告金額以上，${typeLabel}），擬依政府採購法第19條、第52條第1項第3款及第56條規定，採公開招標最有利標決標。`
+      },
+      aboveOpenScorePrice: {
+        id: "aboveOpenScorePrice",
+        treePath: "採購作業 ＞ 公告金額以上 ＞ 公開招標-評分及格最低標",
+        title: "公開招標－評分及格最低標",
+        decisionClause: "公開招標評分及格最低標決標",
+        cats: ["service", "goods", "works"],
+        tiers: ["above"],
+        prefTag: "scorePrice",
+        laws: [LAWS.act19, LAWS.act52, LAWS.enf64_2, LAWS.term2],
+        scenario: "150萬元以上採購，先評分達及格分數後，再於及格廠商中以標價最低者決標。",
+        example: "需設品質門檻但同時以價格競爭決標之案件。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（公告金額以上，${typeLabel}），擬依政府採購法第19條、第52條第1項第1款及政府採購法施行細則第64條之2規定，採公開招標評分及格最低標決標。`
+      },
+      aboveOpenLowest: {
+        id: "aboveOpenLowest",
+        treePath: "採購作業 ＞ 公告金額以上 ＞ 公開招標-非評分及格最低標",
+        title: "公開招標－最低標決標",
+        decisionClause: "公開招標最低標決標",
+        cats: ["service", "goods", "works"],
+        tiers: ["above"],
+        prefTag: "price",
+        laws: [LAWS.act19, LAWS.act52, LAWS.term2],
+        scenario: "150萬元以上採購，規格與需求明確，於底價以內之最低標決標。",
+        example: "標準化財物、規格明確工程或一般勞務案。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（公告金額以上，${typeLabel}），擬依政府採購法第19條及第52條第1項第1款規定，採公開招標最低標決標。`
+      },
+      aboveLimDirect: {
+        id: "aboveLimDirect",
+        treePath: "採購作業 ＞ 公告金額以上 ＞ 限制性招標-未經公開評選",
+        title: "限制性招標（未經公開評選，符合第22條第1項各款）",
+        decisionClause: "限制性招標",
+        cats: ["service", "goods", "works"],
+        tiers: ["above"],
+        prefTag: "price",
+        laws: [LAWS.act22],
+        scenario: "150萬元以上採購，符合採購法第22條第1項法定情形，不經公開招標辦理比價或議價。",
+        example: "獨家供應、專屬權利、原有採購後續擴充等。",
+        quote: (amtWan, typeLabel) =>
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（公告金額以上，${typeLabel}），擬依政府採購法第22條第1項所定情形，採限制性招標辦理。`
+      }
+    };
+
+    function formatNum(v) {
+      return Number(v).toLocaleString("zh-Hant-TW", { maximumFractionDigits: 2 });
+    }
+
+    function getTier(amount, smallCap) {
+      if (amount <= smallCap) return "small";
+      if (amount < 150) return "under";
+      return "above";
+    }
+
+    function getTierLabel(tier, amount, smallCap) {
+      if (tier === "small") return `小額採購（${formatNum(amount)}萬 ≦ ${smallCap}萬）`;
+      if (tier === "under") return `未達公告金額（逾 ${smallCap}萬 ～ 未達 150萬）`;
+      return `公告金額以上（${formatNum(amount)}萬 ≧ 150萬）`;
+    }
+
+    function defaultBaseDaysByAmount(amt, type) {
+      const th = THRESHOLDS[type];
+      if (amt < 150) return 7;
+      if (amt < th.audit) return 14;
+      if (amt < th.huge) return 21;
+      return 28;
+    }
+
+    function getMemoBracketFlags(amt, type, smallCap) {
+      const th = THRESHOLDS[type];
+      const tenthAnn = 15; // 公告金額150萬之十分之一為15萬
+      const isSmall = amt <= smallCap;
+      const isOverTenthUnderAnn = !isSmall && amt < 150;
+      const isAnnToAudit = amt >= 150 && amt < th.audit;
+      const isAuditToHuge = amt >= th.audit && amt < th.huge;
+      const isHuge = amt >= th.huge;
+      return { isSmall, isOverTenthUnderAnn, isAnnToAudit, isAuditToHuge, isHuge };
+    }
+
+    function getShortenSummary(amt, type) {
+      const isAbove = amt >= 150;
+      const c9_1 = document.getElementById("chk9_1").checked;
+      const c9_2 = document.getElementById("chk9_2").checked;
+      const c9_3 = document.getElementById("chk9_3").checked;
+      const cGpa5 = document.getElementById("chkGpa5").checked;
+      const cGpa40 = document.getElementById("chkGpa40").checked;
+
+      const reasons = [];
+      const ranges = [];
+      let totalCut = 0;
+
+      if (c9_1) {
+        reasons.push("招標期限標準第9條第1款（招標前公開閱覽且無重大改變，得縮短5日，縮短後不得少於10日）");
+        ranges.push("第9條第1款：縮短5日（縮短後≧10日）");
+        totalCut += 5;
+      }
+      if (c9_2) {
+        reasons.push("招標期限標準第9條第2款（電子領標並於招標公告敘明，得縮短3日，縮短後不得少於5日）");
+        ranges.push("第9條第2款：縮短3日（縮短後≧5日）");
+        totalCut += 3;
+      }
+      if (c9_3) {
+        reasons.push("招標期限標準第9條第3款（電子投標並於招標公告或招標文件敘明，得縮短2日，縮短後不得少於5日）");
+        ranges.push("第9條第3款：縮短2日（縮短後≧5日）");
+        totalCut += 2;
+      }
+      if (cGpa5) {
+        reasons.push("政府採購協定第11條第5項（電子公告、電子提供招標文件、電子投標各縮短5日；與第4項合併適用時不得短於10日）");
+        ranges.push("GPA第11條第5項：各縮短5日（合併第4項時≧10日）");
+      }
+      if (cGpa40 && reasons.length === 0) {
+        reasons.push("政府採購協定第11條第3項（40日基準）及第5項等標期縮短規定");
+        ranges.push("GPA第11條第5項：各縮短5日");
+      }
+
+      const rebidMin = isAbove ? 7 : 3;
+      const rebidRangeText = `招標期限標準第8條：重行或續行招標之等標期，${isAbove ? "公告金額以上不得少於7日" : "未達公告金額不得少於3日"}（得考量已公告或邀標日數酌予縮短）`;
+
+      return {
+        reasonsText: reasons.length ? reasons.join("；") : "（無勾選縮短原因，請依實際情形填寫）",
+        rangesText: ranges.length ? ranges.join("；") : "可縮短天數範圍：依招標期限標準第9條或GPA第11條第5項勾選帶出",
+        totalCut,
+        rebidRangeText,
+        rebidMin
+      };
+    }
+
+    function render() {
+      const amt = Math.max(0, parseFloat(document.getElementById("amountInput").value) || 0);
+      state.amount = amt;
+      const tier = getTier(amt, state.smallCap);
+      const th = THRESHOLDS[state.type];
+      const hitAudit = amt >= th.audit;
+      const hitHuge = amt >= th.huge;
+
+      document.getElementById("statusBanner").innerHTML = `
+        <div class="status-top">
+          <span class="tier-badge">${TYPE_LABELS[state.type]}・${getTierLabel(tier, amt, state.smallCap)}</span>
+          <div class="threshold-pills">
+            <span class="pill">公告金額：150萬</span>
+            <span class="pill ${hitAudit ? "hit" : ""}">查核金額：${formatNum(th.audit)}萬${hitAudit ? "（已達）" : ""}</span>
+            <span class="pill ${hitHuge ? "hit" : ""}">巨額：${formatNum(th.huge)}萬${hitHuge ? "（已達）" : ""}</span>
+          </div>
+        </div>
+        <div style="font-size:0.84rem;color:#1e3a8a;">
+          招標期限標準第2條基準等標期建議：<strong>${defaultBaseDaysByAmount(amt, state.type)} 日</strong>（點選下方任一採購方式即可帶入招標文件簽）。
+        </div>
+      `;
+
+      const warns = [];
+      if (hitHuge) {
+        warns.push(`<strong>已達「巨額採購」（${formatNum(th.huge)}萬元以上）：</strong>請留意巨額採購效益評估、資格及履約管理規定。`);
+      } else if (hitAudit) {
+        warns.push(`<strong>已達「查核金額」（${formatNum(th.audit)}萬元以上）：</strong>請留意招標文件及開標／決標等作業須依規定報請上級機關派員監辦。`);
+      }
+      if (state.smallCap === 10) {
+        warns.push(`<strong>目前小額採購上限設為 10 萬元：</strong>請確認所屬機關最新內規是否為 15 萬元。`);
+      }
+      document.getElementById("warnContainer").innerHTML = warns.length
+        ? `<div class="warn-box">${warns.map(w => `<div>${w}</div>`).join("")}</div>`
+        : "";
+
+      const specialList = [];
+      if (state.coop) specialList.push(METHODS.coop);
+      if (state.disablePriority && METHODS.disablePriority.cats.includes(state.type)) specialList.push(METHODS.disablePriority);
+      if (state.indigenous && METHODS.indigenous.tiers.includes(tier)) specialList.push(METHODS.indigenous);
+      if (state.emergency) specialList.push(METHODS.emergency);
+      if (state.limitedSpecial) {
+        specialList.push(tier === "above" ? METHODS.aboveLimDirect : METHODS.underLimitedLowest);
+      }
+
+      const regularList = Object.values(METHODS).filter(m => {
+        if (!m.cats.includes(state.type)) return false;
+        if (!m.tiers.includes(tier)) return false;
+        if (["coop", "disablePriority", "indigenous", "emergency", "underLimitedLowest", "aboveLimDirect"].includes(m.id)) {
+          return false;
+        }
+        return true;
+      });
+
+      if (state.pref) {
+        regularList.sort((a, b) => (b.prefTag === state.pref ? 1 : 0) - (a.prefTag === state.pref ? 1 : 0));
+      }
+
+      const allVisible = [...specialList, ...regularList];
+      if (!allVisible.some(m => m.id === state.selectedMethodId) && allVisible.length > 0) {
+        state.selectedMethodId = allVisible[0].id;
+      }
+
+      const pickedObj = METHODS[state.selectedMethodId] || allVisible[0];
+      document.getElementById("pickedLabel").textContent = pickedObj
+        ? `目前帶入簽文：${pickedObj.title}`
+        : "";
+
+      let html = "";
+      if (specialList.length > 0) {
+        html += `<div class="section-sub"><span>★ 符合特殊／優先情境</span></div>`;
+        html += specialList.map((m, idx) => renderCard(m, idx === 0, true, amt)).join("");
+      }
+      html += `<div class="section-sub"><span>${specialList.length > 0 ? "同級距其他常規採購方式" : "本級距對應之採購方式"}</span></div>`;
+      html += regularList.map((m, idx) => renderCard(m, specialList.length === 0 && idx === 0, false, amt)).join("");
+
+      document.getElementById("resultsContainer").innerHTML = html;
+
+      document.querySelectorAll(".rec-card").forEach(card => {
+        card.addEventListener("click", e => {
+          if (e.target.closest("a") || e.target.closest("button")) return;
+          state.selectedMethodId = card.dataset.id;
+          render();
+        });
+      });
+
+      document.querySelectorAll(".pick-memo-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedMethodId = btn.dataset.id;
+          render();
+          document.getElementById("memoSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          showToast("已帶入該採購方式至招標文件簽！");
+        });
+      });
+
+      document.querySelectorAll(".copy-quote-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const text = decodeURIComponent(btn.dataset.quote);
+          copyText(text, "已複製簽辦引用句！");
+        });
+      });
+
+      renderMemo();
+    }
+
+    function renderCard(m, isTop, isSpecial, amt) {
+      const isPicked = m.id === state.selectedMethodId;
+      const matchPref = state.pref && m.prefTag === state.pref;
+      const badgeHtml = isPicked
+        ? `<span class="tag-picked">✓ 已帶入簽文</span>`
+        : isSpecial
+          ? `<span class="tag-rec">特殊／優先情境</span>`
+          : (matchPref || isTop)
+            ? `<span class="tag-rec">★ 優先參考</span>`
+            : `<span class="tag-alt">一般適用</span>`;
+
+      const linksHtml = m.laws
+        .map(l => `<a class="law-link" href="${l.url}" target="_blank" rel="noopener noreferrer">📖 ${l.name} ↗</a>`)
+        .join("");
+
+      const quoteText = encodeURIComponent(m.quote(amt, TYPE_LABELS[state.type]));
+
+      return `
+        <article class="rec-card ${isPicked ? "selected-method" : (isTop || isSpecial || matchPref) ? "top-pick" : ""}" data-id="${m.id}">
+          <div class="rec-header">
+            <h3 class="rec-title">${m.title}</h3>
+            ${badgeHtml}
+          </div>
+          <div style="font-size:0.78rem;color:#64748b;margin-bottom:4px;">分類：${m.treePath}</div>
+          <div class="detail-block"><span class="detail-label">【適用情境】</span>${m.scenario}</div>
+          <div class="detail-block"><span class="detail-label">【常見案例】</span>${m.example}</div>
+          <div class="detail-block"><span class="detail-label">【適用法條】</span><div class="law-links">${linksHtml}</div></div>
+          <div class="card-actions">
+            <button type="button" class="action-btn primary-sm pick-memo-btn" data-id="${m.id}">帶入招標文件簽</button>
+            <button type="button" class="action-btn copy-quote-btn" data-quote="${quoteText}">📋 複製引用句</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderMemo() {
+      const amtWan = Math.max(0, parseFloat(document.getElementById("amountInput").value) || 0);
+      const amtYuan = Math.round(amtWan * 10000);
+      const budgetWan = Math.max(0, parseFloat(document.getElementById("budgetWan").value) || 0);
+      const budgetYuan = Math.round(budgetWan * 10000);
+
+      const memoUnit = document.getElementById("memoUnit").value.trim() || "○○○○(機關名稱/單位)";
+      const memoConsult = document.getElementById("memoConsult").value.trim() || "○○○";
+      const caseName = document.getElementById("memoCaseName").value.trim() || "○○○（採購案名）";
+      const descText = document.getElementById("memoDesc").value.trim() || "（請就本案採購緣起、需求分析、標的概述、履約期限、效益等事項予以說明。）";
+      const yearOrg = document.getElementById("budgetYearOrg").value.trim() || "○○年度（本局／處）";
+      const planText = document.getElementById("budgetPlan").value.trim() || "○○○(工作計畫名稱) 科目 ○○○費項下";
+      const chkNonCurr = document.getElementById("chkNonCurrentBudget").checked;
+      const nonCurrNote = document.getElementById("nonCurrentNote").value.trim() || "○○年度預算保留款或墊付款等";
+      const chkTransferPwd = document.getElementById("chkTransferPwd").checked;
+
+      const picked = METHODS[state.selectedMethodId] || METHODS.aboveOpenLowest;
+      const b = getMemoBracketFlags(amtWan, state.type, state.smallCap);
+      const baseDaysVal = document.getElementById("baseDays").value || defaultBaseDaysByAmount(amtWan, state.type);
+      const reasonDaysVal = document.getElementById("reasonDays").value.trim() || "合理等標期理由";
+      const shorten4 = document.getElementById("shortenDay4").value.trim() || "○";
+      const final4 = document.getElementById("finalDay4").value.trim() || "○";
+      const chkRebid8 = document.getElementById("chkRebid8").checked;
+      const rebid5 = document.getElementById("rebidDay5").value.trim() || "○";
+
+      const sInfo = getShortenSummary(amtWan, state.type);
+      document.getElementById("rebidRangeBox").value = sInfo.rebidRangeText;
+
+      const tierCheckLine =
+        `${b.isSmall ? "■" : "□"}小額 ` +
+        `${b.isOverTenthUnderAnn ? "■" : "□"}逾公告金額十分之一未達公告金額 ` +
+        `${b.isAnnToAudit ? "■" : "□"}公告金額以上未達查核金額 ` +
+        `${b.isAuditToHuge ? "■" : "□"}查核金額以上未達巨額 ` +
+        `${b.isHuge ? "■" : "□"}巨額採購`;
+
+      const nonCurrLine = chkNonCurr
+        ? `（非屬當年度預算，說明：${nonCurrNote}）`
+        : `（如非屬當年度預算，請說明預算來源，如${nonCurrNote}）`;
+
+      const rebidSection = chkRebid8
+        ? `五、■倘招標結果未達3家合格廠商投標而流標（或依採購法第48條及「招標期限標準」第8條辦理重行／續行招標），擬同意辦理第2次或第2次以上招標，並依政府採購法第48條及「招標期限標準」第8條規定，等標期縮短至${rebid5}日（${sInfo.rebidRangeText}），且開標不受未達3家廠商之限制。`
+        : `五、□倘招標結果未達3家合格廠商投標而流標，擬同意辦理第2次或第2次以上招標，並依政府採購法第48條及「招標期限標準」第8條規定，等標期縮短至${rebid5}日（${sInfo.rebidRangeText}），且開標不受未達3家廠商之限制。`;
+
+      const transferPwdText = chkTransferPwd ? "■移請本府工務局" : "□移請本府工務局";
+
+      const memo = [
+        `簽 於 ${memoUnit}`,
+        ``,
+        `主旨：為辦理「${caseName}」，擬採「${picked.decisionClause}」辦理採購案，簽請鑒核。`,
+        `說明：`,
+        `一、${descText}`,
+        `二、本案採購金額為新臺幣 ${formatNum(amtYuan)} 元整（約 ${formatNum(amtWan)} 萬元，${TYPE_LABELS[state.type]}），屬(${tierCheckLine})，(□但屬公共工程招標文件公開閱覽制度實施要點第2點第○款除外，免辦理公開閱覽)，擬依${picked.quote(amtWan, TYPE_LABELS[state.type])}`,
+        `三、本案預算金額為新臺幣 ${formatNum(budgetYuan)} 元整（約 ${formatNum(budgetWan)} 萬元），所需經費擬由${yearOrg}預算「${planText}」核實支應${nonCurrLine}。（詳附件○）`,
+        `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.rangesText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`,
+        rebidSection,
+        `六、檢陳本案招標文件(投標須知、契約條款等)。（詳附件○）`,
+        `擬辦：本案如奉核可，擬依政府採購法及相關規定(${transferPwdText})辦理後續招標事宜。`,
+        ``,
+        `會辦單位：${memoConsult}`
+      ].join("\n");
+
+      document.getElementById("memoOutput").value = memo;
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(msg || "已複製！");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function init() {
+      document.querySelectorAll("#typeGroup .type-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#typeGroup .type-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.type = btn.dataset.type;
+          document.getElementById("baseDays").value = defaultBaseDaysByAmount(
+            parseFloat(document.getElementById("amountInput").value) || 0,
+            state.type
+          );
+          render();
+        });
+      });
+
+      const amtInp = document.getElementById("amountInput");
+      amtInp.addEventListener("input", () => {
+        const v = parseFloat(amtInp.value) || 0;
+        document.getElementById("budgetWan").value = v;
+        document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type);
+        render();
+      });
+
+      document.querySelectorAll(".quick-amounts .chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const v = parseFloat(btn.dataset.amt) || 0;
+          amtInp.value = v;
+          document.getElementById("budgetWan").value = v;
+          document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type);
+          render();
+        });
+      });
+
+      document.querySelectorAll(".cap-switch button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".cap-switch button").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.smallCap = Number(btn.dataset.cap);
+          render();
+        });
+      });
+
+      const bindCheck = (id, key) => {
+        document.getElementById(id).addEventListener("change", e => {
+          state[key] = e.target.checked;
+          render();
+        });
+      };
+      bindCheck("chkCoop", "coop");
+      bindCheck("chkDisablePriority", "disablePriority");
+      bindCheck("chkIndigenous", "indigenous");
+      bindCheck("chkEmergency", "emergency");
+      bindCheck("chkLimitedSpecial", "limitedSpecial");
+
+      document.querySelectorAll("#prefGroup .pref-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.pref;
+          if (state.pref === val) {
+            state.pref = null;
+            btn.classList.remove("active");
+          } else {
+            document.querySelectorAll("#prefGroup .pref-btn").forEach(b => b.classList.remove("active"));
+            state.pref = val;
+            btn.classList.add("active");
+          }
+          render();
+        });
+      });
+
+      const memoTriggers = [
+        "memoUnit", "memoConsult", "memoCaseName", "memoDesc",
+        "budgetWan", "budgetYearOrg", "budgetPlan", "chkNonCurrentBudget",
+        "nonCurrentNote", "chkTransferPwd", "baseDays", "reasonDays",
+        "chkGpa40", "chk9_1", "chk9_2", "chk9_3", "chkGpa5",
+        "shortenDay4", "finalDay4", "chkRebid8", "rebidDay5"
+      ];
+      memoTriggers.forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", renderMemo);
+        el.addEventListener("change", renderMemo);
+      });
+
+      document.getElementById("copyMemoBtn").addEventListener("click", () => {
+        copyText(document.getElementById("memoOutput").value, "已複製完整招標文件簽！");
+      });
+
+      document.getElementById("dlMemoBtn").addEventListener("click", () => {
+        const blob = new Blob([document.getElementById("memoOutput").value], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "招標文件簽_(府)採-A00-003-簽01V2.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      const doReset = () => {
+        state.type = "service";
+        amtInp.value = 500;
+        document.getElementById("budgetWan").value = 500;
+        document.getElementById("baseDays").value = defaultBaseDaysByAmount(500, "service");
+        state.coop = false;
+        state.disablePriority = false;
+        state.indigenous = false;
+        state.emergency = false;
+        state.limitedSpecial = false;
+        state.pref = null;
+        state.selectedMethodId = "aboveOpenLowest";
+
+        document.querySelectorAll("#typeGroup .type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === "service"));
+        ["chkCoop", "chkDisablePriority", "chkIndigenous", "chkEmergency", "chkLimitedSpecial"].forEach(id => {
+          document.getElementById(id).checked = false;
+        });
+        document.querySelectorAll("#prefGroup .pref-btn").forEach(b => b.classList.remove("active"));
+        render();
+      };
+
+      document.getElementById("resetBtn").addEventListener("click", doReset);
+      document.getElementById("resetBtnBottom").addEventListener("click", doReset);
+
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>
