@@ -455,12 +455,21 @@
       font-size: 0.86rem;
     }
 
-    .readonly-area {
-      background: #f1f5f9 !important;
-      color: #334155;
-      font-size: 0.82rem !important;
-      line-height: 1.5 !important;
-      resize: vertical;
+    .dynamic-hint-box {
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      border-radius: 9px;
+      padding: 10px 12px;
+      color: #0f172a;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      white-space: pre-line;
+      min-height: 68px;
+    }
+
+    .dynamic-hint-box.active-alert {
+      background: #f0fdfa;
+      border-color: #14b8a6;
     }
 
     .memo-textarea {
@@ -724,9 +733,9 @@
             </div>
           </div>
 
-          <div style="margin-bottom:10px;">
-            <label style="font-size:0.78rem;color:var(--muted);">說明四：可縮短天數範圍與下限提醒（依勾選條款自動更新）</label>
-            <textarea id="shorten4RangeBox" class="readonly-area" rows="2" readonly></textarea>
+          <div style="margin-bottom:12px;">
+            <label style="font-size:0.78rem;color:var(--muted);">說明四：可縮短天數範圍與下限提醒（依勾選縮短原因動態跳出）</label>
+            <div id="shorten4RangeBox" class="dynamic-hint-box"></div>
           </div>
 
           <div class="check-list" style="margin-bottom:8px;">
@@ -739,15 +748,20 @@
             </label>
           </div>
 
-          <div class="two-col">
+          <div class="two-col" style="margin-bottom:8px;">
             <div>
               <label style="font-size:0.78rem;color:var(--muted);">說明五：等標期縮短至○日</label>
               <input type="text" id="rebidDay5" value="○" />
             </div>
             <div>
-              <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（自動更新）</label>
-              <textarea id="rebidRangeBox" class="readonly-area" rows="2" readonly></textarea>
+              <label style="font-size:0.78rem;color:var(--muted);">說明五：重行／續行招標下限門檻（依金額級距自動判斷）</label>
+              <input type="text" id="rebidFloorShort" readonly style="background:#f1f5f9;" />
             </div>
+          </div>
+
+          <div>
+            <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（依勾選狀態與金額級距動態更新）</label>
+            <div id="rebidRangeBox" class="dynamic-hint-box"></div>
           </div>
         </div>
 
@@ -1045,61 +1059,95 @@
       return { isSmall, isOverTenthUnderAnn, isAnnToAudit, isAuditToHuge, isHuge };
     }
 
-    function getShortenSummary(amt, type) {
+    function getShortenSummary(amt, baseDaysVal) {
       const isAbove = amt >= 150;
       const c9_1 = document.getElementById("chk9_1").checked;
       const c9_2 = document.getElementById("chk9_2").checked;
       const c9_3 = document.getElementById("chk9_3").checked;
       const cGpa5 = document.getElementById("chkGpa5").checked;
       const cGpa40 = document.getElementById("chkGpa40").checked;
+      const cRebid8 = document.getElementById("chkRebid8").checked;
 
       const reasons = [];
-      const ranges4 = [];
-      const floorNotes = [];
+      const bullets4 = [];
+      const floors = [];
       let totalCut = 0;
 
       if (c9_1) {
         reasons.push("招標期限標準第9條第1款（招標前公開閱覽且無重大改變，得縮短5日，縮短後不得少於10日）");
-        ranges4.push("第9條第1款：得縮短5日（縮短後≧10日）");
-        floorNotes.push("第9條第1款下限10日");
+        bullets4.push("• 第9條第1款（公開閱覽且無重大改變）：可縮短 5 日（縮短後不得少於 10 日）");
+        floors.push(10);
         totalCut += 5;
       }
       if (c9_2) {
         reasons.push("招標期限標準第9條第2款（電子領標並於招標公告敘明，得縮短3日，縮短後不得少於5日）");
-        ranges4.push("第9條第2款：得縮短3日（縮短後≧5日）");
-        floorNotes.push("第9條第2款下限5日");
+        bullets4.push("• 第9條第2款（電子領標並於公告敘明）：可縮短 3 日（縮短後不得少於 5 日）");
+        floors.push(5);
         totalCut += 3;
       }
       if (c9_3) {
         reasons.push("招標期限標準第9條第3款（電子投標並於招標公告或招標文件敘明，得縮短2日，縮短後不得少於5日）");
-        ranges4.push("第9條第3款：得縮短2日（縮短後≧5日）");
-        floorNotes.push("第9條第3款下限5日");
+        bullets4.push("• 第9條第3款（電子投標並於公告或招標文件敘明）：可縮短 2 日（縮短後不得少於 5 日）");
+        floors.push(5);
         totalCut += 2;
       }
       if (cGpa5) {
         reasons.push("政府採購協定第11條第5項（電子公告、電子提供招標文件、電子投標各縮短5日；與第4項合併適用時不得短於10日）");
-        ranges4.push("GPA第11條第5項：各縮短5日（與第4項合併適用時≧10日）");
-        floorNotes.push("GPA第11條第5項合併第4項時≧10日");
+        bullets4.push("• GPA 第11條第5項：電子公告、電子提供招標文件、電子投標各可縮短 5 日（與第4項合併適用時不得少於 10 日）");
       }
-      if (cGpa40 && reasons.length === 0) {
-        reasons.push("政府採購協定第11條第3項（40日基準）及第5項等標期縮短規定");
-        ranges4.push("GPA第11條第3項（40日基準）／第5項各縮短5日");
+      if (cGpa40) {
+        reasons.push("政府採購協定第11條第3項（40日基準）等標期規定");
+        bullets4.push("• GPA 第11條第3項門檻：基準等標期為 40 日（適用第5項縮短時，與第4項合併不得少於 10 日）");
       }
 
-      const range4Text = ranges4.length
-        ? `${ranges4.join("；")}${floorNotes.length ? `（留意：${floorNotes.join("、")}）` : ""}`
-        : "尚未勾選第9條或GPA第11條第5項；可依實際適用條款填入縮短日數並留意法規下限";
+      const maxFloor = floors.length ? Math.max.apply(null, floors) : null;
+      const baseNum = parseFloat(baseDaysVal);
+      const maxAllowedCutByFloor = (!isNaN(baseNum) && maxFloor !== null)
+        ? Math.max(0, baseNum - maxFloor)
+        : null;
 
-      const rebidRangeText =
+      let range4Hint = "";
+      let range4MemoText = "";
+      if (bullets4.length === 0) {
+        range4Hint = "尚未勾選縮短原因。勾選上方「招標期限標準第9條」或「GPA第11條第5項」後，系統會自動跳出對應縮短天數與法規下限提醒。";
+        range4MemoText = "依招標期限標準第9條或GPA第11條第5項實際勾選情形填列";
+      } else {
+        const lines = bullets4.slice();
+        if (totalCut > 0 || maxFloor !== null) {
+          let calcLine = `• 勾選第9條累計可縮短：${totalCut} 日`;
+          if (maxFloor !== null) {
+            calcLine += `；依所勾選條款下限（不得少於 ${maxFloor} 日），基準 ${baseNum} 日最多可縮短 ${maxAllowedCutByFloor} 日（縮短後至少 ${maxFloor} 日）`;
+          }
+          lines.push(calcLine);
+        }
+        range4Hint = lines.join("\n");
+        range4MemoText = lines.map(x => x.replace(/^•\s*/, "")).join("；");
+      }
+
+      const rebidMin = isAbove ? 7 : 3;
+      const rebidShortLabel = isAbove ? "公告金額以上：不得少於 7 日" : "未達公告金額：不得少於 3 日";
+      const rebidRangeHint = cRebid8
+        ? `已勾選第8條流標／廢標／取消或暫停重行招標：\n` +
+          `• 目前金額屬「${isAbove ? "公告金額以上（≧150萬）" : "未達公告金額（＜150萬）"}」，重行或續行招標等標期 ${rebidShortLabel}。\n` +
+          `• 適用情境：6個月內取消/暫停重行，或3個月內流標/廢標/撤銷決標/解除契約且無重大改變，得考量已公告或邀標日數酌予縮短。`
+        : `未勾選第8條流標／廢標重行縮短（目前級距參考下限：${rebidShortLabel}）。\n` +
+          `勾選上方「說明五：流標／廢標／取消或暫停重行招標」後，將帶出第8條重行／續行招標適用條件與天數下限提醒。`;
+
+      const rebidRangeMemoText =
         `招標期限標準第8條：重行或續行招標得考量已公告或邀標日數酌予縮短；` +
         `${isAbove ? "公告金額以上不得少於7日" : "未達公告金額不得少於3日"}` +
         `（6個月內取消/暫停重行或3個月內流標/廢標/撤銷決標/解除契約且無重大改變）。`;
 
       return {
         reasonsText: reasons.length ? reasons.join("；") : "（無勾選縮短原因，請依實際情形填寫）",
-        range4Text,
-        totalCut,
-        rebidRangeText
+        range4Hint,
+        range4MemoText,
+        hasShortenSelection: bullets4.length > 0,
+        rebidShortLabel,
+        rebidRangeHint,
+        rebidRangeMemoText,
+        hasRebidSelection: cRebid8,
+        rebidMin
       };
     }
 
@@ -1109,8 +1157,7 @@
       const cutNum = parseFloat(cutRaw);
 
       if (!isNaN(baseNum) && cutRaw !== "" && cutRaw !== "○" && !isNaN(cutNum)) {
-        const diff = baseNum - cutNum;
-        return String(diff);
+        return String(baseNum - cutNum);
       }
       return "○";
     }
@@ -1284,9 +1331,17 @@
       const chkRebid8 = document.getElementById("chkRebid8").checked;
       const rebid5 = document.getElementById("rebidDay5").value.trim() || "○";
 
-      const sInfo = getShortenSummary(amtWan, state.type);
-      document.getElementById("shorten4RangeBox").value = sInfo.range4Text;
-      document.getElementById("rebidRangeBox").value = sInfo.rebidRangeText;
+      const sInfo = getShortenSummary(amtWan, baseDaysVal);
+
+      const box4 = document.getElementById("shorten4RangeBox");
+      box4.textContent = sInfo.range4Hint;
+      box4.className = "dynamic-hint-box" + (sInfo.hasShortenSelection ? " active-alert" : "");
+
+      document.getElementById("rebidFloorShort").value = sInfo.rebidShortLabel;
+
+      const box5 = document.getElementById("rebidRangeBox");
+      box5.textContent = sInfo.rebidRangeHint;
+      box5.className = "dynamic-hint-box" + (sInfo.hasRebidSelection ? " active-alert" : "");
 
       const tierCheckLine =
         `${b.isSmall ? "■" : "□"}小額 ` +
@@ -1300,8 +1355,8 @@
         : `（如非屬當年度預算，請說明預算來源，如${nonCurrNote}）`;
 
       const rebidSection = chkRebid8
-        ? `五、■倘招標結果未達3家合格廠商投標而流標（或依採購法第48條及「招標期限標準」第8條辦理重行／續行招標），擬同意辦理第2次或第2次以上招標，並依政府採購法第48條及「招標期限標準」第8條規定，等標期縮短至${rebid5}日（${sInfo.rebidRangeText}），且開標不受未達3家廠商之限制。`
-        : `五、□倘招標結果未達3家合格廠商投標而流標，擬同意辦理第2次或第2次以上招標，並依政府採購法第48條及「招標期限標準」第8條規定，等標期縮短至${rebid5}日（${sInfo.rebidRangeText}），且開標不受未達3家廠商之限制。`;
+        ? `五、■倘招標結果未達3家合格廠商投標而流標（或依採購法第48條及「招標期限標準」第8條辦理重行／續行招標），擬同意辦理第2次或第2次以上招標，並依政府採購法第48條及「招標期限標準」第8條規定，等標期縮短至${rebid5}日（${sInfo.rebidRangeMemoText}），且開標不受未達3家廠商之限制。`
+        : `五、□倘招標結果未達3家合格廠商投標而流標，擬同意辦理第2次或第2次以上招標，並依政府採購法第48條及「招標期限標準」第8條規定，等標期縮短至${rebid5}日（${sInfo.rebidRangeMemoText}），且開標不受未達3家廠商之限制。`;
 
       const transferPwdText = chkTransferPwd ? "■移請本府工務局" : "□移請本府工務局";
 
@@ -1313,7 +1368,7 @@
         `一、${descText}`,
         `二、本案採購金額為新臺幣 ${formatNum(amtYuan)} 元整（約 ${formatNum(amtWan)} 萬元，${TYPE_LABELS[state.type]}），屬(${tierCheckLine})，(□但屬公共工程招標文件公開閱覽制度實施要點第2點第○款除外，免辦理公開閱覽)，擬依${picked.quote(amtWan, TYPE_LABELS[state.type])}`,
         `三、本案預算金額為新臺幣 ${formatNum(budgetYuan)} 元整（約 ${formatNum(budgetWan)} 萬元），所需經費擬由${yearOrg}預算「${planText}」核實支應${nonCurrLine}。（詳附件○）`,
-        `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4Text}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`,
+        `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`,
         rebidSection,
         `六、檢陳本案招標文件(投標須知、契約條款等)。（詳附件○）`,
         `擬辦：本案如奉核可，擬依政府採購法及相關規定(${transferPwdText})辦理後續招標事宜。`,
