@@ -455,6 +455,14 @@
       font-size: 0.86rem;
     }
 
+    .readonly-area {
+      background: #f1f5f9 !important;
+      color: #334155;
+      font-size: 0.82rem !important;
+      line-height: 1.5 !important;
+      resize: vertical;
+    }
+
     .memo-textarea {
       width: 100%;
       min-height: 460px;
@@ -702,15 +710,23 @@
             </label>
           </div>
 
-          <div class="two-col" style="margin-bottom:10px;">
+          <div class="two-col" style="margin-bottom:8px;">
             <div>
-              <label style="font-size:0.78rem;color:var(--muted);">說明四：縮短○日（可填入數字）</label>
+              <label style="font-size:0.78rem;color:var(--muted);">說明四：縮短○日（可填入數字，或留「○」）</label>
               <input type="text" id="shortenDay4" value="○" />
             </div>
             <div>
-              <label style="font-size:0.78rem;color:var(--muted);">說明四：故本案等標期擬訂為○日</label>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <label style="font-size:0.78rem;color:var(--muted);margin:0;">說明四：故本案等標期擬訂為○日（自動算：基準－縮短）</label>
+                <button type="button" class="chip-btn" id="btnAutoFinal4" style="padding:2px 7px;font-size:0.72rem;">重算</button>
+              </div>
               <input type="text" id="finalDay4" value="○" />
             </div>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <label style="font-size:0.78rem;color:var(--muted);">說明四：可縮短天數範圍與下限提醒（依勾選條款自動更新）</label>
+            <textarea id="shorten4RangeBox" class="readonly-area" rows="2" readonly></textarea>
           </div>
 
           <div class="check-list" style="margin-bottom:8px;">
@@ -729,8 +745,8 @@
               <input type="text" id="rebidDay5" value="○" />
             </div>
             <div>
-              <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（自動計算）</label>
-              <input type="text" id="rebidRangeBox" readonly style="background:#f1f5f9;" />
+              <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（自動更新）</label>
+              <textarea id="rebidRangeBox" class="readonly-area" rows="2" readonly></textarea>
             </div>
           </div>
         </div>
@@ -753,7 +769,8 @@
       emergency: false,
       limitedSpecial: false,
       pref: null,
-      selectedMethodId: "aboveOpenLowest"
+      selectedMethodId: "aboveOpenLowest",
+      manualFinal4: false
     };
 
     const TYPE_LABELS = {
@@ -1020,7 +1037,6 @@
 
     function getMemoBracketFlags(amt, type, smallCap) {
       const th = THRESHOLDS[type];
-      const tenthAnn = 15; // 公告金額150萬之十分之一為15萬
       const isSmall = amt <= smallCap;
       const isOverTenthUnderAnn = !isSmall && amt < 150;
       const isAnnToAudit = amt >= 150 && amt < th.audit;
@@ -1038,43 +1054,65 @@
       const cGpa40 = document.getElementById("chkGpa40").checked;
 
       const reasons = [];
-      const ranges = [];
+      const ranges4 = [];
+      const floorNotes = [];
       let totalCut = 0;
 
       if (c9_1) {
         reasons.push("招標期限標準第9條第1款（招標前公開閱覽且無重大改變，得縮短5日，縮短後不得少於10日）");
-        ranges.push("第9條第1款：縮短5日（縮短後≧10日）");
+        ranges4.push("第9條第1款：得縮短5日（縮短後≧10日）");
+        floorNotes.push("第9條第1款下限10日");
         totalCut += 5;
       }
       if (c9_2) {
         reasons.push("招標期限標準第9條第2款（電子領標並於招標公告敘明，得縮短3日，縮短後不得少於5日）");
-        ranges.push("第9條第2款：縮短3日（縮短後≧5日）");
+        ranges4.push("第9條第2款：得縮短3日（縮短後≧5日）");
+        floorNotes.push("第9條第2款下限5日");
         totalCut += 3;
       }
       if (c9_3) {
         reasons.push("招標期限標準第9條第3款（電子投標並於招標公告或招標文件敘明，得縮短2日，縮短後不得少於5日）");
-        ranges.push("第9條第3款：縮短2日（縮短後≧5日）");
+        ranges4.push("第9條第3款：得縮短2日（縮短後≧5日）");
+        floorNotes.push("第9條第3款下限5日");
         totalCut += 2;
       }
       if (cGpa5) {
         reasons.push("政府採購協定第11條第5項（電子公告、電子提供招標文件、電子投標各縮短5日；與第4項合併適用時不得短於10日）");
-        ranges.push("GPA第11條第5項：各縮短5日（合併第4項時≧10日）");
+        ranges4.push("GPA第11條第5項：各縮短5日（與第4項合併適用時≧10日）");
+        floorNotes.push("GPA第11條第5項合併第4項時≧10日");
       }
       if (cGpa40 && reasons.length === 0) {
         reasons.push("政府採購協定第11條第3項（40日基準）及第5項等標期縮短規定");
-        ranges.push("GPA第11條第5項：各縮短5日");
+        ranges4.push("GPA第11條第3項（40日基準）／第5項各縮短5日");
       }
 
-      const rebidMin = isAbove ? 7 : 3;
-      const rebidRangeText = `招標期限標準第8條：重行或續行招標之等標期，${isAbove ? "公告金額以上不得少於7日" : "未達公告金額不得少於3日"}（得考量已公告或邀標日數酌予縮短）`;
+      const range4Text = ranges4.length
+        ? `${ranges4.join("；")}${floorNotes.length ? `（留意：${floorNotes.join("、")}）` : ""}`
+        : "尚未勾選第9條或GPA第11條第5項；可依實際適用條款填入縮短日數並留意法規下限";
+
+      const rebidRangeText =
+        `招標期限標準第8條：重行或續行招標得考量已公告或邀標日數酌予縮短；` +
+        `${isAbove ? "公告金額以上不得少於7日" : "未達公告金額不得少於3日"}` +
+        `（6個月內取消/暫停重行或3個月內流標/廢標/撤銷決標/解除契約且無重大改變）。`;
 
       return {
         reasonsText: reasons.length ? reasons.join("；") : "（無勾選縮短原因，請依實際情形填寫）",
-        rangesText: ranges.length ? ranges.join("；") : "可縮短天數範圍：依招標期限標準第9條或GPA第11條第5項勾選帶出",
+        range4Text,
         totalCut,
-        rebidRangeText,
-        rebidMin
+        rebidRangeText
       };
+    }
+
+    function calcFinalDay4() {
+      const baseNum = parseFloat(document.getElementById("baseDays").value);
+      const cutRaw = document.getElementById("shortenDay4").value.trim();
+      const cutNum = parseFloat(cutRaw);
+
+      if (!isNaN(baseNum) && cutRaw !== "" && cutRaw !== "○" && !isNaN(cutNum)) {
+        const diff = baseNum - cutNum;
+        return String(diff);
+      }
+      return "○";
     }
 
     function render() {
@@ -1237,11 +1275,17 @@
       const baseDaysVal = document.getElementById("baseDays").value || defaultBaseDaysByAmount(amtWan, state.type);
       const reasonDaysVal = document.getElementById("reasonDays").value.trim() || "合理等標期理由";
       const shorten4 = document.getElementById("shortenDay4").value.trim() || "○";
+
+      if (!state.manualFinal4) {
+        document.getElementById("finalDay4").value = calcFinalDay4();
+      }
       const final4 = document.getElementById("finalDay4").value.trim() || "○";
+
       const chkRebid8 = document.getElementById("chkRebid8").checked;
       const rebid5 = document.getElementById("rebidDay5").value.trim() || "○";
 
       const sInfo = getShortenSummary(amtWan, state.type);
+      document.getElementById("shorten4RangeBox").value = sInfo.range4Text;
       document.getElementById("rebidRangeBox").value = sInfo.rebidRangeText;
 
       const tierCheckLine =
@@ -1269,7 +1313,7 @@
         `一、${descText}`,
         `二、本案採購金額為新臺幣 ${formatNum(amtYuan)} 元整（約 ${formatNum(amtWan)} 萬元，${TYPE_LABELS[state.type]}），屬(${tierCheckLine})，(□但屬公共工程招標文件公開閱覽制度實施要點第2點第○款除外，免辦理公開閱覽)，擬依${picked.quote(amtWan, TYPE_LABELS[state.type])}`,
         `三、本案預算金額為新臺幣 ${formatNum(budgetYuan)} 元整（約 ${formatNum(budgetWan)} 萬元），所需經費擬由${yearOrg}預算「${planText}」核實支應${nonCurrLine}。（詳附件○）`,
-        `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.rangesText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`,
+        `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4Text}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`,
         rebidSection,
         `六、檢陳本案招標文件(投標須知、契約條款等)。（詳附件○）`,
         `擬辦：本案如奉核可，擬依政府採購法及相關規定(${transferPwdText})辦理後續招標事宜。`,
@@ -1302,6 +1346,7 @@
             parseFloat(document.getElementById("amountInput").value) || 0,
             state.type
           );
+          state.manualFinal4 = false;
           render();
         });
       });
@@ -1311,6 +1356,7 @@
         const v = parseFloat(amtInp.value) || 0;
         document.getElementById("budgetWan").value = v;
         document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type);
+        state.manualFinal4 = false;
         render();
       });
 
@@ -1320,6 +1366,7 @@
           amtInp.value = v;
           document.getElementById("budgetWan").value = v;
           document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type);
+          state.manualFinal4 = false;
           render();
         });
       });
@@ -1360,12 +1407,33 @@
         });
       });
 
+      document.getElementById("baseDays").addEventListener("input", () => {
+        state.manualFinal4 = false;
+        renderMemo();
+      });
+
+      document.getElementById("shortenDay4").addEventListener("input", () => {
+        state.manualFinal4 = false;
+        renderMemo();
+      });
+
+      document.getElementById("finalDay4").addEventListener("input", () => {
+        state.manualFinal4 = true;
+        renderMemo();
+      });
+
+      document.getElementById("btnAutoFinal4").addEventListener("click", () => {
+        state.manualFinal4 = false;
+        document.getElementById("finalDay4").value = calcFinalDay4();
+        renderMemo();
+      });
+
       const memoTriggers = [
         "memoUnit", "memoConsult", "memoCaseName", "memoDesc",
         "budgetWan", "budgetYearOrg", "budgetPlan", "chkNonCurrentBudget",
-        "nonCurrentNote", "chkTransferPwd", "baseDays", "reasonDays",
+        "nonCurrentNote", "chkTransferPwd", "reasonDays",
         "chkGpa40", "chk9_1", "chk9_2", "chk9_3", "chkGpa5",
-        "shortenDay4", "finalDay4", "chkRebid8", "rebidDay5"
+        "chkRebid8", "rebidDay5"
       ];
       memoTriggers.forEach(id => {
         const el = document.getElementById(id);
@@ -1391,9 +1459,13 @@
 
       const doReset = () => {
         state.type = "service";
+        state.manualFinal4 = false;
         amtInp.value = 500;
         document.getElementById("budgetWan").value = 500;
         document.getElementById("baseDays").value = defaultBaseDaysByAmount(500, "service");
+        document.getElementById("shortenDay4").value = "○";
+        document.getElementById("finalDay4").value = "○";
+        document.getElementById("rebidDay5").value = "○";
         state.coop = false;
         state.disablePriority = false;
         state.indigenous = false;
@@ -1404,6 +1476,9 @@
 
         document.querySelectorAll("#typeGroup .type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === "service"));
         ["chkCoop", "chkDisablePriority", "chkIndigenous", "chkEmergency", "chkLimitedSpecial"].forEach(id => {
+          document.getElementById(id).checked = false;
+        });
+        ["chkGpa40", "chk9_1", "chk9_2", "chk9_3", "chkGpa5", "chkRebid8"].forEach(id => {
           document.getElementById(id).checked = false;
         });
         document.querySelectorAll("#prefGroup .pref-btn").forEach(b => b.classList.remove("active"));
