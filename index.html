@@ -472,6 +472,14 @@
       border-color: #14b8a6;
     }
 
+    /* 【新增 1/2】說明五紅字提醒樣式 */
+    .dynamic-hint-box.alert-red {
+      background: #fef2f2;
+      border-color: #f87171;
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
     .memo-textarea {
       width: 100%;
       min-height: 460px;
@@ -761,7 +769,7 @@
 
           <div>
             <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（依勾選狀態與金額級距動態更新）</label>
-            <div id="rebidRangeBox" class="dynamic-hint-box"></div>
+            <div id="rebidRangeBox" class="dynamic-hint-box alert-red"></div>
           </div>
         </div>
 
@@ -1339,9 +1347,10 @@
 
       document.getElementById("rebidFloorShort").value = sInfo.rebidShortLabel;
 
+      /* 【新增 2/2】說明五固定套用紅字提醒樣式 */
       const box5 = document.getElementById("rebidRangeBox");
       box5.textContent = sInfo.rebidRangeHint;
-      box5.className = "dynamic-hint-box" + (sInfo.hasRebidSelection ? " active-alert" : "");
+      box5.className = "dynamic-hint-box alert-red";
 
       const tierCheckLine =
         `${b.isSmall ? "■" : "□"}小額 ` +
