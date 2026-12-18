@@ -472,7 +472,6 @@
       border-color: #14b8a6;
     }
 
-    /* 【新增 1/2】說明五紅字提醒樣式 */
     .dynamic-hint-box.alert-red {
       background: #fef2f2;
       border-color: #f87171;
@@ -491,7 +490,6 @@
       border: 1.5px solid #94a3b8;
       background: #fcfcfd;
     }
-
 
     .memo-subtabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .memo-subtab {
@@ -512,6 +510,16 @@
       font-size: 0.9rem; line-height: 1.75; padding: 14px; border-radius: 10px;
       border: 1.5px solid #94a3b8; background: #fffdf7;
     }
+
+    .eval-jump-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #1e3a8a; color: #fff; border: 1px solid #1e3a8a;
+      padding: 5px 11px; border-radius: 7px; font-size: 0.8rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+    }
+    .eval-jump-btn:hover { background: #1d4ed8; }
+    .eval-jump-btn.below { background: #0f766e; border-color: #0f766e; }
+    .eval-jump-btn.below:hover { background: #0d9488; }
 
     .toast {
       position: fixed;
@@ -712,95 +720,95 @@
         </div>
 
         <div id="pane-memo" class="memo-pane active">
-        <div class="calc-box">
-          <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">
-            等標期、縮短原因（招標期限標準第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
-          </div>
-
-          <div class="two-col" style="margin-bottom:10px;">
-            <div>
-              <label style="font-size:0.78rem;color:var(--muted);">招標期限標準第2條基準等標期（自動帶入，可微調）</label>
-              <input type="number" id="baseDays" min="1" value="14" />
+          <div class="calc-box">
+            <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">
+              等標期、縮短原因（招標期限標準第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
             </div>
-            <div>
-              <label style="font-size:0.78rem;color:var(--muted);">合理等標期理由</label>
-              <input type="text" id="reasonDays" value="考量本案採購性質、履約內容及廠商備標所需合理時間" />
-            </div>
-          </div>
 
-          <div class="check-list" style="margin-bottom:10px;">
-            <label class="check-item">
-              <input type="checkbox" id="chkGpa40" />
+            <div class="two-col" style="margin-bottom:10px;">
               <div>
-                <strong>適用政府採購協定（GPA）第11條第3項門檻（40日基準）</strong>
-                <small>第11條第5項：電子公告、電子提供招標文件、電子投標各縮短5日；與第4項合併適用時不得短於10日</small>
+                <label style="font-size:0.78rem;color:var(--muted);">招標期限標準第2條基準等標期（自動帶入，可微調）</label>
+                <input type="number" id="baseDays" min="1" value="14" />
               </div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chk9_1" />
-              <div><strong>招標期限標準第9條第1款：</strong>招標前公開閱覽且無重大改變（縮短5日，縮短後不得少於10日）</div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chk9_2" />
-              <div><strong>招標期限標準第9條第2款：</strong>依採購法第93條電子領標並於公告敘明（縮短3日，縮短後不得少於5日）</div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chk9_3" />
-              <div><strong>招標期限標準第9條第3款：</strong>依採購法第93條電子投標並於公告或招標文件敘明（縮短2日，縮短後不得少於5日）</div>
-            </label>
-            <label class="check-item">
-              <input type="checkbox" id="chkGpa5" />
-              <div><strong>政府採購協定第11條第5項：</strong>勾選電子公告／電子領標／電子投標縮短（簽文保留「縮短○日」及可縮短天數範圍）</div>
-            </label>
-          </div>
-
-          <div class="two-col" style="margin-bottom:8px;">
-            <div>
-              <label style="font-size:0.78rem;color:var(--muted);">說明四：縮短○日（可填入數字，或留「○」）</label>
-              <input type="text" id="shortenDay4" value="○" />
-            </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-                <label style="font-size:0.78rem;color:var(--muted);margin:0;">說明四：故本案等標期擬訂為○日（自動算：基準－縮短）</label>
-                <button type="button" class="chip-btn" id="btnAutoFinal4" style="padding:2px 7px;font-size:0.72rem;">重算</button>
-              </div>
-              <input type="text" id="finalDay4" value="○" />
-            </div>
-          </div>
-
-          <div style="margin-bottom:12px;">
-            <label style="font-size:0.78rem;color:var(--muted);">說明四：可縮短天數範圍與下限提醒（依勾選縮短原因動態跳出）</label>
-            <div id="shorten4RangeBox" class="dynamic-hint-box"></div>
-          </div>
-
-          <div class="check-list" style="margin-bottom:8px;">
-            <label class="check-item">
-              <input type="checkbox" id="chkRebid8" />
               <div>
-                <strong>說明五：流標／廢標／取消或暫停重行招標（採購法第48條、招標期限標準第8條）</strong>
-                <small>6個月內取消/暫停重行或3個月內流標/廢標/撤銷決標/解除契約且無重大改變：未達公告金額不得少於3日、公告金額以上不得少於7日</small>
+                <label style="font-size:0.78rem;color:var(--muted);">合理等標期理由</label>
+                <input type="text" id="reasonDays" value="考量本案採購性質、履約內容及廠商備標所需合理時間" />
               </div>
-            </label>
-          </div>
-
-          <div class="two-col" style="margin-bottom:8px;">
-            <div>
-              <label style="font-size:0.78rem;color:var(--muted);">說明五：等標期縮短至○日</label>
-              <input type="text" id="rebidDay5" value="○" />
             </div>
+
+            <div class="check-list" style="margin-bottom:10px;">
+              <label class="check-item">
+                <input type="checkbox" id="chkGpa40" />
+                <div>
+                  <strong>適用政府採購協定（GPA）第11條第3項門檻（40日基準）</strong>
+                  <small>第11條第5項：電子公告、電子提供招標文件、電子投標各縮短5日；與第4項合併適用時不得短於10日</small>
+                </div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk9_1" />
+                <div><strong>招標期限標準第9條第1款：</strong>招標前公開閱覽且無重大改變（縮短5日，縮短後不得少於10日）</div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk9_2" />
+                <div><strong>招標期限標準第9條第2款：</strong>依採購法第93條電子領標並於公告敘明（縮短3日，縮短後不得少於5日）</div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chk9_3" />
+                <div><strong>招標期限標準第9條第3款：</strong>依採購法第93條電子投標並於公告或招標文件敘明（縮短2日，縮短後不得少於5日）</div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" id="chkGpa5" />
+                <div><strong>政府採購協定第11條第5項：</strong>勾選電子公告／電子領標／電子投標縮短（簽文保留「縮短○日」及可縮短天數範圍）</div>
+              </label>
+            </div>
+
+            <div class="two-col" style="margin-bottom:8px;">
+              <div>
+                <label style="font-size:0.78rem;color:var(--muted);">說明四：縮短○日（可填入數字，或留「○」）</label>
+                <input type="text" id="shortenDay4" value="○" />
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <label style="font-size:0.78rem;color:var(--muted);margin:0;">說明四：故本案等標期擬訂為○日（自動算：基準－縮短）</label>
+                  <button type="button" class="chip-btn" id="btnAutoFinal4" style="padding:2px 7px;font-size:0.72rem;">重算</button>
+                </div>
+                <input type="text" id="finalDay4" value="○" />
+              </div>
+            </div>
+
+            <div style="margin-bottom:12px;">
+              <label style="font-size:0.78rem;color:var(--muted);">說明四：可縮短天數範圍與下限提醒（依勾選縮短原因動態跳出）</label>
+              <div id="shorten4RangeBox" class="dynamic-hint-box"></div>
+            </div>
+
+            <div class="check-list" style="margin-bottom:8px;">
+              <label class="check-item">
+                <input type="checkbox" id="chkRebid8" />
+                <div>
+                  <strong>說明五：流標／廢標／取消或暫停重行招標（採購法第48條、招標期限標準第8條）</strong>
+                  <small>6個月內取消/暫停重行或3個月內流標/廢標/撤銷決標/解除契約且無重大改變：未達公告金額不得少於3日、公告金額以上不得少於7日</small>
+                </div>
+              </label>
+            </div>
+
+            <div class="two-col" style="margin-bottom:8px;">
+              <div>
+                <label style="font-size:0.78rem;color:var(--muted);">說明五：等標期縮短至○日</label>
+                <input type="text" id="rebidDay5" value="○" />
+              </div>
+              <div>
+                <label style="font-size:0.78rem;color:var(--muted);">說明五：重行／續行招標下限門檻（依金額級距自動判斷）</label>
+                <input type="text" id="rebidFloorShort" readonly style="background:#f1f5f9;" />
+              </div>
+            </div>
+
             <div>
-              <label style="font-size:0.78rem;color:var(--muted);">說明五：重行／續行招標下限門檻（依金額級距自動判斷）</label>
-              <input type="text" id="rebidFloorShort" readonly style="background:#f1f5f9;" />
+              <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（依勾選狀態與金額級距動態更新）</label>
+              <div id="rebidRangeBox" class="dynamic-hint-box alert-red"></div>
             </div>
           </div>
 
-          <div>
-            <label style="font-size:0.78rem;color:var(--muted);">說明五：可縮短天數範圍提示（依勾選狀態與金額級距動態更新）</label>
-            <div id="rebidRangeBox" class="dynamic-hint-box alert-red"></div>
-          </div>
-        </div>
-
-        <textarea class="memo-textarea" id="memoOutput"></textarea>
+          <textarea class="memo-textarea" id="memoOutput"></textarea>
         </div>
 
         <div id="pane-att" class="memo-pane">
@@ -1242,8 +1250,11 @@
             <span class="pill ${hitHuge ? "hit" : ""}">巨額：${formatNum(th.huge)}萬${hitHuge ? "（已達）" : ""}</span>
           </div>
         </div>
-        <div style="font-size:0.84rem;color:#1e3a8a;">
-          招標期限標準第2條基準等標期建議：<strong>${defaultBaseDaysByAmount(amt, state.type)} 日</strong>（點選下方任一採購方式即可帶入招標文件簽）。
+        <div style="font-size:0.84rem;color:#1e3a8a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
+          <span>招標期限標準第2條基準等標期建議：<strong>${defaultBaseDaysByAmount(amt, state.type)} 日</strong>（點選下方任一採購方式即可帶入招標文件簽）。</span>
+          <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "evaluation-helper-v7_3.html" : "below-threshold.html"}" target="_blank" rel="noopener noreferrer">
+            ${amt >= 150 ? "↗ 前往公告金額以上評選作業小幫手" : "↗ 前往未達公告金額採購頁面"}
+          </a>
         </div>
       `;
 
@@ -1357,8 +1368,15 @@
           <div class="detail-block"><span class="detail-label">【常見案例】</span>${m.example}</div>
           <div class="detail-block"><span class="detail-label">【適用法條】</span><div class="law-links">${linksHtml}</div></div>
           <div class="card-actions">
-            <button type="button" class="action-btn primary-sm pick-memo-btn" data-id="${m.id}">帶入招標文件簽</button>
-            <button type="button" class="action-btn copy-quote-btn" data-quote="${quoteText}">📋 複製引用句</button>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <button type="button" class="action-btn primary-sm pick-memo-btn" data-id="${m.id}">帶入招標文件簽</button>
+              <button type="button" class="action-btn copy-quote-btn" data-quote="${quoteText}">📋 複製引用句</button>
+            </div>
+            ${["aboveOpenBest", "aboveLimSelected", "aboveOpenScorePrice", "underProposal"].includes(m.id) ? `
+              <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "evaluation-helper-v7_3.html" : "below-threshold.html"}" target="_blank" rel="noopener noreferrer">
+                ${amt >= 150 ? "↗ 評選作業小幫手（公告金額以上）" : "↗ 未達公告金額頁面"}
+              </a>
+            ` : ""}
           </div>
         </article>
       `;
@@ -1402,7 +1420,6 @@
 
       document.getElementById("rebidFloorShort").value = sInfo.rebidShortLabel;
 
-      /* 【新增 2/2】說明五固定套用紅字提醒樣式 */
       const box5 = document.getElementById("rebidRangeBox");
       box5.textContent = sInfo.rebidRangeHint;
       box5.className = "dynamic-hint-box alert-red";
@@ -1441,7 +1458,20 @@
       ].join("\n");
 
       document.getElementById("memoOutput").value = memo;
-      renderAttachmentC6({ amtYuan, budgetYuan, caseName, picked });
+
+      const showC6 = state.selectedMethodId === "aboveOpenBest";
+      const attTabBtn = document.querySelector('.memo-subtab[data-pane="pane-att"]');
+      const attPane = document.getElementById("pane-att");
+      if (attTabBtn) attTabBtn.style.display = showC6 ? "" : "none";
+      if (!showC6 && activeMemoPane === "pane-att") {
+        activeMemoPane = "pane-memo";
+        document.querySelectorAll(".memo-subtab").forEach(b => b.classList.toggle("active", b.dataset.pane === "pane-memo"));
+        document.querySelectorAll(".memo-pane").forEach(p => p.classList.toggle("active", p.id === "pane-memo"));
+      }
+      if (attPane && !showC6) attPane.classList.remove("active");
+      if (showC6) {
+        renderAttachmentC6({ amtYuan, budgetYuan, caseName, picked });
+      }
     }
 
     function renderAttachmentC6(ctx) {
@@ -1485,6 +1515,7 @@
       setTimeout(() => toast.classList.remove("show"), 2000);
     }
 
+    let activeMemoPane = "pane-memo";
     function init() {
       document.querySelectorAll("#typeGroup .type-btn").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1590,7 +1621,7 @@
         el.addEventListener("change", renderMemo);
       });
 
-      let activeMemoPane = "pane-memo";
+      activeMemoPane = "pane-memo";
       document.querySelectorAll(".memo-subtab").forEach(btn => {
         btn.addEventListener("click", () => {
           activeMemoPane = btn.dataset.pane;
@@ -1682,3 +1713,4 @@
   </script>
 </body>
 </html>
+```[cite: 30]
