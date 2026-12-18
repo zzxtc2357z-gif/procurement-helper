@@ -664,7 +664,11 @@
       generateMinutesDoc();
       res.innerHTML = warn + `<div class="callout callout-info"><strong>最低標決標提醒：</strong>最低標<strong>不用辦理評選</strong>，實務上只會有開標、決標（或流標／廢標）紀錄。已自動選用 <strong>C.27-3 評分及格最低標</strong> 範本（若非評分及格最低標，請改以開／決標紀錄為主）。</div>`;
     } else {
-      res.innerHTML = warn + `<div class="callout callout-ok"><strong>檢核通過：</strong>預判範本為 <strong>${MINUTES_DIFFS[pendingMinutesTemplate].docTitle}</strong>，切至分頁 6 時自動套用。</div>`;
+      const isMostAdv = pendingMinutesTemplate === 'C.27-1' || pendingMinutesTemplate === 'C.27-2';
+      const mostAdvWarn = isMostAdv
+        ? `<div class="callout callout-warn"><strong>⚠️ 最有利標評選提醒：</strong>依《政府採購法》第56條第1項及《最有利標評選辦法》第19條規定，評選階段<strong>嚴禁增減或變更評選項目</strong>（含子項與配分／權重），請依報請上級機關核定之評選項目及招標文件內容辦理。</div>`
+        : '';
+      res.innerHTML = warn + `<div class="callout callout-ok"><strong>檢核通過：</strong>預判範本為 <strong>${MINUTES_DIFFS[pendingMinutesTemplate].docTitle}</strong>，切至分頁 6 時自動套用。</div>` + mostAdvWarn;
     }
   }
 
