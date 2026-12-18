@@ -325,6 +325,17 @@
       margin-bottom: 14px;
     }
 
+    .method-warn-box {
+      margin-top: 8px;
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
     .section-sub {
       font-size: 0.95rem;
       font-weight: 700;
@@ -520,6 +531,57 @@
     .eval-jump-btn:hover { background: #1d4ed8; }
     .eval-jump-btn.below { background: #0f766e; border-color: #0f766e; }
     .eval-jump-btn.below:hover { background: #0d9488; }
+
+    /* 最有利標防呆彈窗 */
+    .c6-guard-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+    .c6-guard-backdrop.show { display: flex; }
+    .c6-guard-modal {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border: 2.5px solid #dc2626;
+      border-radius: 14px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    }
+    .c6-guard-title {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+    .c6-guard-body {
+      font-size: 0.94rem;
+      color: #1e293b;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    .c6-guard-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .c6-guard-btn {
+      background: #b91c1c;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .c6-guard-btn:hover { background: #991b1b; }
 
     .toast {
       position: fixed;
@@ -841,6 +903,19 @@
     </div>
   </main>
 
+  <div class="c6-guard-backdrop" id="c6GuardModal" role="dialog" aria-modal="true" aria-labelledby="c6GuardTitle">
+    <div class="c6-guard-modal">
+      <h2 class="c6-guard-title" id="c6GuardTitle">⚠️ 防呆提醒：最有利標須報請上級機關核准</h2>
+      <div class="c6-guard-body">
+        依政府採購法第 56 條第 3 項規定，機關採最有利標決標者，<strong>應先報請上級機關核准（同意）</strong>。<br/>
+        請先點選下方「<strong>參考附檔（C.6 報上級核准函稿）</strong>」檢視並備妥函稿後，本提醒才會自動關閉。
+      </div>
+      <div class="c6-guard-actions">
+        <button type="button" class="c6-guard-btn" id="goC6FromGuardBtn">前往參考附檔（C.6 報上級核准函稿）</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">已複製！</div>
 
   <script>
@@ -855,7 +930,8 @@
       limitedSpecial: false,
       pref: null,
       selectedMethodId: "aboveOpenLowest",
-      manualFinal4: false
+      manualFinal4: false,
+      c6AckForBest: false
     };
 
     const TYPE_LABELS = {
@@ -1233,6 +1309,38 @@
       return "○";
     }
 
+    function selectMethod(methodId, triggerGuard = false) {
+      if (state.selectedMethodId !== methodId && methodId === "aboveOpenBest") {
+        state.c6AckForBest = false;
+      }
+      state.selectedMethodId = methodId;
+      render();
+      if (triggerGuard && methodId === "aboveOpenBest" && !state.c6AckForBest) {
+        updateC6GuardModal(true);
+      }
+    }
+
+    function updateC6GuardModal(forceOpen = false) {
+      const modal = document.getElementById("c6GuardModal");
+      if (!modal) return;
+      const shouldShow = (state.selectedMethodId === "aboveOpenBest" && !state.c6AckForBest) || forceOpen;
+      modal.classList.toggle("show", state.selectedMethodId === "aboveOpenBest" && !state.c6AckForBest && shouldShow);
+    }
+
+    function switchMemoPane(paneId, fromC6Guard = false) {
+      activeMemoPane = paneId;
+      document.querySelectorAll(".memo-subtab").forEach(b => b.classList.toggle("active", b.dataset.pane === paneId));
+      document.querySelectorAll(".memo-pane").forEach(p => p.classList.toggle("active", p.id === paneId));
+      if (paneId === "pane-att") {
+        state.c6AckForBest = true;
+        updateC6GuardModal(false);
+        if (fromC6Guard) {
+          document.getElementById("memoSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          showToast("已開啟參考附檔（C.6 報上級核准函稿）！");
+        }
+      }
+    }
+
     function render() {
       const amt = Math.max(0, parseFloat(document.getElementById("amountInput").value) || 0);
       state.amount = amt;
@@ -1316,17 +1424,18 @@
       document.querySelectorAll(".rec-card").forEach(card => {
         card.addEventListener("click", e => {
           if (e.target.closest("a") || e.target.closest("button")) return;
-          state.selectedMethodId = card.dataset.id;
-          render();
+          selectMethod(card.dataset.id, true);
         });
       });
 
       document.querySelectorAll(".pick-memo-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          state.selectedMethodId = btn.dataset.id;
-          render();
-          document.getElementById("memoSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
-          showToast("已帶入該採購方式至招標文件簽！");
+          const id = btn.dataset.id;
+          selectMethod(id, true);
+          if (!(id === "aboveOpenBest" && !state.c6AckForBest)) {
+            document.getElementById("memoSection").scrollIntoView({ behavior: "smooth", block: "nearest" });
+            showToast("已帶入該採購方式至招標文件簽！");
+          }
         });
       });
 
@@ -1356,6 +1465,9 @@
         .join("");
 
       const quoteText = encodeURIComponent(m.quote(amt, TYPE_LABELS[state.type]));
+      const bestWarningHtml = m.id === "aboveOpenBest"
+        ? `<div class="method-warn-box">⚠️ 警語：依政府採購法第56條第3項規定，採最有利標決標須先報請上級機關核准（同意），請務必至下方「參考附檔（C.6 報上級核准函稿）」辦理。</div>`
+        : "";
 
       return `
         <article class="rec-card ${isPicked ? "selected-method" : (isTop || isSpecial || matchPref) ? "top-pick" : ""}" data-id="${m.id}">
@@ -1366,6 +1478,7 @@
           <div style="font-size:0.78rem;color:#64748b;margin-bottom:4px;">分類：${m.treePath}</div>
           <div class="detail-block"><span class="detail-label">【適用情境】</span>${m.scenario}</div>
           <div class="detail-block"><span class="detail-label">【常見案例】</span>${m.example}</div>
+          ${bestWarningHtml}
           <div class="detail-block"><span class="detail-label">【適用法條】</span><div class="law-links">${linksHtml}</div></div>
           <div class="card-actions">
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
@@ -1464,14 +1577,13 @@
       const attPane = document.getElementById("pane-att");
       if (attTabBtn) attTabBtn.style.display = showC6 ? "" : "none";
       if (!showC6 && activeMemoPane === "pane-att") {
-        activeMemoPane = "pane-memo";
-        document.querySelectorAll(".memo-subtab").forEach(b => b.classList.toggle("active", b.dataset.pane === "pane-memo"));
-        document.querySelectorAll(".memo-pane").forEach(p => p.classList.toggle("active", p.id === "pane-memo"));
+        switchMemoPane("pane-memo", false);
       }
       if (attPane && !showC6) attPane.classList.remove("active");
       if (showC6) {
         renderAttachmentC6({ amtYuan, budgetYuan, caseName, picked });
       }
+      updateC6GuardModal(false);
     }
 
     function renderAttachmentC6(ctx) {
@@ -1624,10 +1736,12 @@
       activeMemoPane = "pane-memo";
       document.querySelectorAll(".memo-subtab").forEach(btn => {
         btn.addEventListener("click", () => {
-          activeMemoPane = btn.dataset.pane;
-          document.querySelectorAll(".memo-subtab").forEach(b => b.classList.toggle("active", b === btn));
-          document.querySelectorAll(".memo-pane").forEach(p => p.classList.toggle("active", p.id === activeMemoPane));
+          switchMemoPane(btn.dataset.pane, false);
         });
+      });
+
+      document.getElementById("goC6FromGuardBtn").addEventListener("click", () => {
+        switchMemoPane("pane-att", true);
       });
 
       document.getElementById("copyMemoBtn").addEventListener("click", () => {
@@ -1678,6 +1792,7 @@
       const doReset = () => {
         state.type = "service";
         state.manualFinal4 = false;
+        state.c6AckForBest = false;
         amtInp.value = 500;
         document.getElementById("budgetWan").value = 500;
         document.getElementById("baseDays").value = defaultBaseDaysByAmount(500, "service");
@@ -1713,4 +1828,4 @@
   </script>
 </body>
 </html>
-```[cite: 30]
+```[cite: 31]
