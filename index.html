@@ -221,6 +221,71 @@
 
     .cap-switch button.active { background: var(--primary); color: #fff; }
 
+    /* 評選小幫手跳轉區塊 */
+    .jump-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #99f6e4;
+      background: #f0fdfa;
+    }
+
+    .jump-box.warn-mode {
+      border-color: #fdba74;
+      background: #fff7ed;
+    }
+
+    .jump-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #0f766e;
+      margin-bottom: 4px;
+    }
+
+    .jump-box.warn-mode .jump-title {
+      color: #9a3412;
+    }
+
+    .jump-desc {
+      font-size: 0.78rem;
+      color: #334155;
+      margin-bottom: 8px;
+      line-height: 1.45;
+    }
+
+    .jump-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .jump-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #fff;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .jump-btn:hover { opacity: 0.92; }
+
+    .jump-box.warn-mode .jump-btn {
+      background: #c2410c;
+    }
+
+    .jump-sublink {
+      font-size: 0.78rem;
+      color: #1e3a8a;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
     .check-list { display: flex; flex-direction: column; gap: 7px; }
 
     .check-item {
@@ -472,7 +537,6 @@
       border-color: #14b8a6;
     }
 
-    /* 【新增 1/2】說明五紅字提醒樣式 */
     .dynamic-hint-box.alert-red {
       background: #fef2f2;
       border-color: #f87171;
@@ -562,6 +626,15 @@
             <button type="button" class="chip-btn" data-amt="5500">5,500萬</button>
           </div>
           <div class="helper-note">※ 請填寫含「後續擴充金額」之採購金額（採購法施行細則第6條），金額異動將直接同步級距與簽文。</div>
+
+          <div id="routeJumpBox" class="jump-box">
+            <div id="routeJumpTitle" class="jump-title">評選作業小幫手跳轉</div>
+            <div id="routeJumpDesc" class="jump-desc"></div>
+            <div class="jump-actions">
+              <a id="routeJumpBtn" class="jump-btn" href="https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" target="_blank" rel="noopener noreferrer">前往評選作業小幫手 →</a>
+              <a id="routeSecondaryLink" class="jump-sublink" href="https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" target="_blank" rel="noopener noreferrer">開啟評選頁</a>
+            </div>
+          </div>
         </div>
 
         <div class="form-group">
@@ -781,6 +854,8 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
+    const EVALUATION_HELPER_URL = "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html";
+
     const state = {
       type: "service",
       amount: 500,
@@ -1067,6 +1142,56 @@
       return { isSmall, isOverTenthUnderAnn, isAnnToAudit, isAuditToHuge, isHuge };
     }
 
+    function buildEvaluationUrl(amt, tier) {
+      const params = new URLSearchParams({
+        amount: String(amt),
+        type: state.type,
+        tier: tier
+      });
+      return `${EVALUATION_HELPER_URL}?${params.toString()}`;
+    }
+
+    function updateRouteJump(amt, tier) {
+      const box = document.getElementById("routeJumpBox");
+      const title = document.getElementById("routeJumpTitle");
+      const desc = document.getElementById("routeJumpDesc");
+      const btn = document.getElementById("routeJumpBtn");
+      const secLink = document.getElementById("routeSecondaryLink");
+      if (!box || !title || !desc || !btn || !secLink) return;
+
+      const evalUrl = buildEvaluationUrl(amt, tier);
+      const isSpecial = state.emergency || state.coop || state.limitedSpecial;
+
+      if (isSpecial) {
+        box.className = "jump-box warn-mode";
+        title.textContent = "⚠️ 偵測特殊採購情境・仍可前往評選小幫手確認";
+        desc.textContent = `目前金額 ${formatNum(amt)} 萬元且已勾選特殊情境，請先確認是否適用例外程序；若需評選作業仍可開啟評選小幫手。`;
+        btn.href = evalUrl;
+        btn.textContent = "前往評選作業小幫手 →";
+        secLink.href = EVALUATION_HELPER_URL;
+        secLink.textContent = "不帶參數開啟";
+        return;
+      }
+
+      if (tier === "above") {
+        box.className = "jump-box";
+        title.textContent = "✓ 公告金額以上（≧ 150 萬）→ 可銜接評選作業小幫手";
+        desc.textContent = `目前金額 ${formatNum(amt)} 萬元（${TYPE_LABELS[state.type]}），可直接帶入參數前往評選／審查作業小幫手。`;
+        btn.href = evalUrl;
+        btn.textContent = "前往評選作業小幫手 →";
+        secLink.href = EVALUATION_HELPER_URL;
+        secLink.textContent = "不帶參數開啟";
+      } else {
+        box.className = "jump-box warn-mode";
+        title.textContent = "未達公告金額（＜ 150 萬）";
+        desc.textContent = `目前金額 ${formatNum(amt)} 萬元尚未達公告金額（150 萬），若仍需使用評選／審查功能可點選下方按鈕。`;
+        btn.href = evalUrl;
+        btn.textContent = "仍要開評選作業小幫手 →";
+        secLink.href = EVALUATION_HELPER_URL;
+        secLink.textContent = "不帶參數開啟";
+      }
+    }
+
     function getShortenSummary(amt, baseDaysVal) {
       const isAbove = amt >= 150;
       const c9_1 = document.getElementById("chk9_1").checked;
@@ -1177,6 +1302,8 @@
       const th = THRESHOLDS[state.type];
       const hitAudit = amt >= th.audit;
       const hitHuge = amt >= th.huge;
+
+      updateRouteJump(amt, tier);
 
       document.getElementById("statusBanner").innerHTML = `
         <div class="status-top">
@@ -1347,7 +1474,6 @@
 
       document.getElementById("rebidFloorShort").value = sInfo.rebidShortLabel;
 
-      /* 【新增 2/2】說明五固定套用紅字提醒樣式 */
       const box5 = document.getElementById("rebidRangeBox");
       box5.textContent = sInfo.rebidRangeHint;
       box5.className = "dynamic-hint-box alert-red";
