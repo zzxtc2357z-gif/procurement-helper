@@ -476,16 +476,30 @@
     'C.27-3': { docTitle: '評分及格最低標審查委員會議紀錄（C.27-3）', board: '審查委員會', action: '審查', methodLabel: '審定方式', winnerTerm: '及格廠商', failTerm: '不及格廠商', tieClause: '', adjournNo: '九' }
   };
 
+  const EVAL_METHOD_LABELS = {
+    rank_inc: '序位法，價格納入評比',
+    rank_exc: '序位法，價格不納入評比',
+    rank_fix: '序位法，固定價格給付',
+    score_inc: '總評分法，價格納入評分',
+    score_exc: '總評分法，價格不納入評分',
+    score_fix: '總評分法，固定價格給付'
+  };
+
   let noticeType = 'committee';
   let isLocked = false;
   let pendingMinutesTemplate = null;
+  let criteriaNoticeMsg = '';
 
-  let criteria = [
-    { name: '過去履約實績', isPrice: false, subs: [{ name: '相關專案實績與成果', weight: 15 }, { name: '履約品質與獲獎紀錄', weight: 5 }] },
-    { name: '執行團隊與計畫內容', isPrice: false, subs: [{ name: '團隊組織與人員學經歷', weight: 15 }, { name: '工作方法與期程規劃', weight: 30 }] },
-    { name: '價格之完整性及合理性', isPrice: true, subs: [{ name: '經費編列合理性與完整性', weight: 25 }] },
-    { name: '簡報及詢答', isPrice: false, subs: [{ name: '簡報表現與詢答完整性', weight: 10 }] }
-  ];
+  function defaultCriteria() {
+    return [
+      { name: '過去履約實績', isPrice: false, subs: [{ name: '相關專案實績與成果', weight: 15 }, { name: '履約品質與獲獎紀錄', weight: 5 }] },
+      { name: '執行團隊與計畫內容', isPrice: false, subs: [{ name: '團隊組織與人員學經歷', weight: 15 }, { name: '工作方法與期程規劃', weight: 30 }] },
+      { name: '價格之完整性及合理性', isPrice: true, subs: [{ name: '經費編列合理性與完整性', weight: 25 }] },
+      { name: '簡報及詢答', isPrice: false, subs: [{ name: '簡報表現與詢答完整性', weight: 10 }] }
+    ];
+  }
+
+  let criteria = defaultCriteria();
 
   let agendaItems = [
     { time: '14:00 - 14:05', title: '主席宣布開會並確認法定出席人數', owner: '召集人／承辦單位' },
@@ -499,11 +513,11 @@
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
+      '&': '&',
+      '<': '<',
+      '>': '>',
+      '"': '"',
+      "'": '''
     }[m]));
   }
   function isNoneText(v) {
@@ -559,20 +573,61 @@
     return 'C.27-2';
   }
 
+  function syncMinutesMethodFromEval() {
+    const methodVal = document.getElementById('evalMethod')?.value || 'rank_inc';
+    const label = EVAL_METHOD_LABELS[methodVal] || '序位法，價格納入評比';
+    const mnInput = document.getElementById('mnMethodText');
+    if (mnInput) mnInput.value = label;
+  }
+
+  function applyEvalMethodToCriteria(methodVal) {
+    const isPriceCriterion = c => Boolean(c.isPrice) || /價格/.test(c.name || '');
+
+    if (methodVal === 'rank_exc' || methodVal === 'score_exc') {
+      const before = criteria.length;
+      criteria = criteria.filter(c => !isPriceCriterion(c));
+      const removed = before - criteria.length;
+      criteriaNoticeMsg = removed > 0
+        ? `已依「${EVAL_METHOD_LABELS[methodVal]}」移除 ${removed} 個價格相關評比項目，請確認其餘項目配分總計是否需調整為 100%。`
+        : `已套用「${EVAL_METHOD_LABELS[methodVal]}」（目前無價格評比項目）。`;
+    } else if (methodVal === 'rank_fix' || methodVal === 'score_fix') {
+      let uncheckedCount = 0;
+      criteria.forEach(c => {
+        if (c.isPrice) uncheckedCount += 1;
+        c.isPrice = false;
+      });
+      criteriaNoticeMsg = `已依「${EVAL_METHOD_LABELS[methodVal]}」取消價格勾選欄位${uncheckedCount > 0 ? `（共 ${uncheckedCount} 項）` : ''}。`;
+    } else {
+      const hasPrice = criteria.some(isPriceCriterion);
+      if (!hasPrice) {
+        criteria.push({ name: '價格之完整性及合理性', isPrice: true, subs: [{ name: '經費編列合理性與完整性', weight: 25 }] });
+        criteriaNoticeMsg = `已依「${EVAL_METHOD_LABELS[methodVal]}」補回價格評比項目，請調整配分總計為 100%。`;
+      } else {
+        criteriaNoticeMsg = '';
+      }
+    }
+    syncMinutesMethodFromEval();
+  }
+
   function activateTab(tabId) {
     if (isLocked) return;
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
-    if (tabId === 'tab-minutes' && pendingMinutesTemplate) {
-      const txt = (document.getElementById('quoteInput').value || '').trim();
-      document.getElementById('mnTemplate').value = pendingMinutesTemplate;
-      const hint = document.getElementById('minutesAutoHint');
-      if (isLowestBidQuote(txt) && !txt.includes('評分及格最低標') && !txt.includes('64條之2')) {
-        hint.className = 'callout callout-info';
-        hint.textContent = '偵測為最低標決標：本案免辦理評選，僅有開標、決標（或流標／廢標）紀錄；已自動選用 C.27-3 評分及格最低標範本供參考。';
-      } else {
-        hint.className = 'callout callout-ok';
-        hint.textContent = '已依引用文句自動套用：' + MINUTES_DIFFS[pendingMinutesTemplate].docTitle;
+    if (tabId === 'tab-minutes') {
+      if (pendingMinutesTemplate) {
+        const txt = (document.getElementById('quoteInput').value || '').trim();
+        document.getElementById('mnTemplate').value = pendingMinutesTemplate;
+        const hint = document.getElementById('minutesAutoHint');
+        if (isLowestBidQuote(txt) && !txt.includes('評分及格最低標') && !txt.includes('64條之2')) {
+          hint.className = 'callout callout-info';
+          hint.textContent = '偵測為最低標決標：本案免辦理評選，僅有開標、決標（或流標／廢標）紀錄；已自動選用 C.27-3 評分及格最低標範本供參考。';
+        } else {
+          hint.className = 'callout callout-ok';
+          hint.textContent = '已依引用文句自動套用：' + MINUTES_DIFFS[pendingMinutesTemplate].docTitle;
+        }
+      }
+      if (document.getElementById('mnTemplate').value !== 'C.27-3') {
+        syncMinutesMethodFromEval();
       }
       generateMinutesDoc();
     }
@@ -673,9 +728,11 @@
     }).join('');
 
     const total = criteria.reduce((a, c) => a + c.subs.reduce((x, y) => x + (+y.weight || 0), 0), 0);
-    document.getElementById('criteriaCheckBox').innerHTML = total === 100
+    const noticeHtml = criteriaNoticeMsg ? `<div class="callout callout-info">${esc(criteriaNoticeMsg)}</div>` : '';
+    const sumHtml = total === 100
       ? '<div class="callout callout-ok">配分總計 100%。</div>'
       : `<div class="callout callout-danger">配分總計 ${total}%（應為 100%）。</div>`;
+    document.getElementById('criteriaCheckBox').innerHTML = noticeHtml + sumHtml;
 
     const vCount = Math.max(1, +document.getElementById('vendorCount').value || 3);
     const rCount = Math.max(1, +document.getElementById('reviewerCount').value || 5);
@@ -804,18 +861,24 @@
 
   document.getElementById('btnAddCriterion').addEventListener('click', () => { criteria.push({ name: '新項目', isPrice: false, subs: [{ name: '子項', weight: 10 }] }); renderCriteria(); });
   document.getElementById('btnResetCriteria').addEventListener('click', () => {
-    criteria = [
-      { name: '過去履約實績', isPrice: false, subs: [{ name: '相關專案實績與成果', weight: 15 }, { name: '履約品質與獲獎紀錄', weight: 5 }] },
-      { name: '執行團隊與計畫內容', isPrice: false, subs: [{ name: '團隊組織與人員學經歷', weight: 15 }, { name: '工作方法與期程規劃', weight: 30 }] },
-      { name: '價格之完整性及合理性', isPrice: true, subs: [{ name: '經費編列合理性與完整性', weight: 25 }] },
-      { name: '簡報及詢答', isPrice: false, subs: [{ name: '簡報表現與詢答完整性', weight: 10 }] }
-    ];
+    criteria = defaultCriteria();
+    criteriaNoticeMsg = '';
+    applyEvalMethodToCriteria(document.getElementById('evalMethod').value);
     renderCriteria();
+    renderPrelim();
+    generateMinutesDoc();
   });
   document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('btnCopyScore').addEventListener('click', () => copyTable('scoreSheetPreview'));
   document.getElementById('btnCopySummary').addEventListener('click', () => copyTable('summarySheetPreview'));
-  ['evalMethod', 'vendorCount', 'reviewerCount', 'passScore'].forEach(id => document.getElementById(id).addEventListener('change', renderCriteria));
+
+  document.getElementById('evalMethod').addEventListener('change', e => {
+    applyEvalMethodToCriteria(e.target.value);
+    renderCriteria();
+    renderPrelim();
+    generateMinutesDoc();
+  });
+  ['vendorCount', 'reviewerCount', 'passScore'].forEach(id => document.getElementById(id).addEventListener('change', renderCriteria));
 
   document.getElementById('criteriaList').addEventListener('change', e => {
     const t = e.target;
@@ -873,6 +936,9 @@
     pendingMinutesTemplate = null;
     document.getElementById('minutesAutoHint').className = 'callout callout-info';
     document.getElementById('minutesAutoHint').textContent = '已改為手動選擇範本。';
+    if (document.getElementById('mnTemplate').value !== 'C.27-3') {
+      syncMinutesMethodFromEval();
+    }
     generateMinutesDoc();
   });
   ['mnRound', 'mnDate', 'mnTime', 'mnPlace', 'mnChair', 'mnRecorder', 'mnTotalMembers', 'mnTotalExperts', 'mnAttendMembers', 'mnAttendExperts', 'mnAttendNames', 'mnAbsentNames', 'mnObservers', 'mnBidders', 'mnMethodText', 'mnOrderResult', 'mnDisqualified', 'mnTieHandling', 'mnAdjournTime', 'mnObjection', 'mnScoreGap', 'mnDiffWg'].forEach(id => {
@@ -882,7 +948,7 @@
   document.getElementById('btnCopyMinutes').addEventListener('click', () => copyText('minutesGeneratedDoc'));
 
   // 分段初始化
-  const inits = [calcCommittee, renderCriteria, renderPrelim, generateNotice, renderAgenda, generateMinutesDoc];
+  const inits = [calcCommittee, syncMinutesMethodFromEval, renderCriteria, renderPrelim, generateNotice, renderAgenda, generateMinutesDoc];
   inits.forEach(fn => { try { fn(); } catch (err) { showErr(err.message); } });
 })();
 </script>
