@@ -221,71 +221,6 @@
 
     .cap-switch button.active { background: var(--primary); color: #fff; }
 
-    /* 評選小幫手跳轉區塊 */
-    .jump-box {
-      margin-top: 10px;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1.5px solid #99f6e4;
-      background: #f0fdfa;
-    }
-
-    .jump-box.warn-mode {
-      border-color: #fdba74;
-      background: #fff7ed;
-    }
-
-    .jump-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #0f766e;
-      margin-bottom: 4px;
-    }
-
-    .jump-box.warn-mode .jump-title {
-      color: #9a3412;
-    }
-
-    .jump-desc {
-      font-size: 0.78rem;
-      color: #334155;
-      margin-bottom: 8px;
-      line-height: 1.45;
-    }
-
-    .jump-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .jump-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      background: #0f766e;
-      color: #fff;
-      text-decoration: none;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .jump-btn:hover { opacity: 0.92; }
-
-    .jump-box.warn-mode .jump-btn {
-      background: #c2410c;
-    }
-
-    .jump-sublink {
-      font-size: 0.78rem;
-      color: #1e3a8a;
-      text-decoration: underline;
-      font-weight: 600;
-    }
-
     .check-list { display: flex; flex-direction: column; gap: 7px; }
 
     .check-item {
@@ -537,6 +472,7 @@
       border-color: #14b8a6;
     }
 
+    /* 【新增 1/2】說明五紅字提醒樣式 */
     .dynamic-hint-box.alert-red {
       background: #fef2f2;
       border-color: #f87171;
@@ -554,6 +490,27 @@
       border-radius: 10px;
       border: 1.5px solid #94a3b8;
       background: #fcfcfd;
+    }
+
+
+    .memo-subtabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .memo-subtab {
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      padding: 6px 14px; border-radius: 8px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+    }
+    .memo-subtab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .memo-pane { display: none; }
+    .memo-pane.active { display: block; }
+    .att-alert {
+      background: #fffbeb; border: 1.5px solid #f59e0b; color: #78350f;
+      border-radius: 10px; padding: 11px 14px; font-size: 0.86rem; margin-bottom: 12px; line-height: 1.65;
+    }
+    .att-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 720px) { .att-grid { grid-template-columns: 1fr; } }
+    .att-textarea {
+      width: 100%; min-height: 300px; font-family: "Microsoft JhengHei", "PMingLiU", monospace;
+      font-size: 0.9rem; line-height: 1.75; padding: 14px; border-radius: 10px;
+      border: 1.5px solid #94a3b8; background: #fffdf7;
     }
 
     .toast {
@@ -626,15 +583,6 @@
             <button type="button" class="chip-btn" data-amt="5500">5,500萬</button>
           </div>
           <div class="helper-note">※ 請填寫含「後續擴充金額」之採購金額（採購法施行細則第6條），金額異動將直接同步級距與簽文。</div>
-
-          <div id="routeJumpBox" class="jump-box">
-            <div id="routeJumpTitle" class="jump-title">評選作業小幫手跳轉</div>
-            <div id="routeJumpDesc" class="jump-desc"></div>
-            <div class="jump-actions">
-              <a id="routeJumpBtn" class="jump-btn" href="https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" target="_blank" rel="noopener noreferrer">前往評選作業小幫手 →</a>
-              <a id="routeSecondaryLink" class="jump-sublink" href="https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" target="_blank" rel="noopener noreferrer">開啟評選頁</a>
-            </div>
-          </div>
         </div>
 
         <div class="form-group">
@@ -753,11 +701,17 @@
         <div class="panel-title">
           <span>4. 招標文件簽（(府)採-A00-003-簽01V2）即時產出</span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="action-btn primary-sm" id="copyMemoBtn">📋 複製完整簽文</button>
+            <button type="button" class="action-btn primary-sm" id="copyMemoBtn">📋 複製目前分頁內容</button>
             <button type="button" class="action-btn" id="dlMemoBtn">⬇ 下載 .txt</button>
           </div>
         </div>
 
+        <div class="memo-subtabs" role="tablist">
+          <button type="button" class="memo-subtab active" data-pane="pane-memo">簽文主文</button>
+          <button type="button" class="memo-subtab" data-pane="pane-att">參考附檔（C.6 報上級核准函稿）</button>
+        </div>
+
+        <div id="pane-memo" class="memo-pane active">
         <div class="calc-box">
           <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">
             等標期、縮短原因（招標期限標準第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
@@ -847,6 +801,34 @@
         </div>
 
         <textarea class="memo-textarea" id="memoOutput"></textarea>
+        </div>
+
+        <div id="pane-att" class="memo-pane">
+          <div class="att-alert">
+            <strong>📌 評選項目辦理提醒（政府採購法第56條、最有利標評選辦法）：</strong><br/>
+            依政府採購法第56條第1項及「最有利標評選辦法」規定，評選項目及子項配分應與採購標的之特性、需求及履約管理相稱，<strong>未列入招標文件之項目不得作為評選參考</strong>；價格或其與綜合評選項目評分之商數得作單獨評選或決標基準。另依第56條第3項，機關採最有利標決標者，應先報經上級機關核准（本附檔參考 C.6 V3.0 108/12/31 函稿，請依機關分層負責及實際案情調整）。
+          </div>
+          <div class="att-grid">
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">上級機關名稱</label>
+              <input type="text" id="attSuperiorOrg" value="○○（上級機關）" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">辦理機關簡稱</label>
+              <input type="text" id="attAgencyName" value="○機關" />
+            </div>
+            <div>
+              <label style="font-size:0.78rem;color:var(--muted);">採最有利標決標理由</label>
+              <input type="text" id="attReason" placeholder="請敘明採購特性及需求、採最有利標決標之理由" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button type="button" class="action-btn primary-sm" id="btnSyncAttFromMemo">↻ 重新依金額／案名帶入</button>
+            <button type="button" class="action-btn" id="copyAttBtn">📋 複製 C.6 函稿</button>
+            <button type="button" class="action-btn" id="dlAttBtn">⬇ 下載 C.6 函稿 .txt</button>
+          </div>
+          <textarea class="att-textarea" id="attC6Output"></textarea>
+        </div>
       </section>
     </div>
   </main>
@@ -854,8 +836,6 @@
   <div class="toast" id="toast">已複製！</div>
 
   <script>
-    const EVALUATION_HELPER_URL = "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html";
-
     const state = {
       type: "service",
       amount: 500,
@@ -1142,56 +1122,6 @@
       return { isSmall, isOverTenthUnderAnn, isAnnToAudit, isAuditToHuge, isHuge };
     }
 
-    function buildEvaluationUrl(amt, tier) {
-      const params = new URLSearchParams({
-        amount: String(amt),
-        type: state.type,
-        tier: tier
-      });
-      return `${EVALUATION_HELPER_URL}?${params.toString()}`;
-    }
-
-    function updateRouteJump(amt, tier) {
-      const box = document.getElementById("routeJumpBox");
-      const title = document.getElementById("routeJumpTitle");
-      const desc = document.getElementById("routeJumpDesc");
-      const btn = document.getElementById("routeJumpBtn");
-      const secLink = document.getElementById("routeSecondaryLink");
-      if (!box || !title || !desc || !btn || !secLink) return;
-
-      const evalUrl = buildEvaluationUrl(amt, tier);
-      const isSpecial = state.emergency || state.coop || state.limitedSpecial;
-
-      if (isSpecial) {
-        box.className = "jump-box warn-mode";
-        title.textContent = "⚠️ 偵測特殊採購情境・仍可前往評選小幫手確認";
-        desc.textContent = `目前金額 ${formatNum(amt)} 萬元且已勾選特殊情境，請先確認是否適用例外程序；若需評選作業仍可開啟評選小幫手。`;
-        btn.href = evalUrl;
-        btn.textContent = "前往評選作業小幫手 →";
-        secLink.href = EVALUATION_HELPER_URL;
-        secLink.textContent = "不帶參數開啟";
-        return;
-      }
-
-      if (tier === "above") {
-        box.className = "jump-box";
-        title.textContent = "✓ 公告金額以上（≧ 150 萬）→ 可銜接評選作業小幫手";
-        desc.textContent = `目前金額 ${formatNum(amt)} 萬元（${TYPE_LABELS[state.type]}），可直接帶入參數前往評選／審查作業小幫手。`;
-        btn.href = evalUrl;
-        btn.textContent = "前往評選作業小幫手 →";
-        secLink.href = EVALUATION_HELPER_URL;
-        secLink.textContent = "不帶參數開啟";
-      } else {
-        box.className = "jump-box warn-mode";
-        title.textContent = "未達公告金額（＜ 150 萬）";
-        desc.textContent = `目前金額 ${formatNum(amt)} 萬元尚未達公告金額（150 萬），若仍需使用評選／審查功能可點選下方按鈕。`;
-        btn.href = evalUrl;
-        btn.textContent = "仍要開評選作業小幫手 →";
-        secLink.href = EVALUATION_HELPER_URL;
-        secLink.textContent = "不帶參數開啟";
-      }
-    }
-
     function getShortenSummary(amt, baseDaysVal) {
       const isAbove = amt >= 150;
       const c9_1 = document.getElementById("chk9_1").checked;
@@ -1302,8 +1232,6 @@
       const th = THRESHOLDS[state.type];
       const hitAudit = amt >= th.audit;
       const hitHuge = amt >= th.huge;
-
-      updateRouteJump(amt, tier);
 
       document.getElementById("statusBanner").innerHTML = `
         <div class="status-top">
@@ -1474,6 +1402,7 @@
 
       document.getElementById("rebidFloorShort").value = sInfo.rebidShortLabel;
 
+      /* 【新增 2/2】說明五固定套用紅字提醒樣式 */
       const box5 = document.getElementById("rebidRangeBox");
       box5.textContent = sInfo.rebidRangeHint;
       box5.className = "dynamic-hint-box alert-red";
@@ -1512,6 +1441,36 @@
       ].join("\n");
 
       document.getElementById("memoOutput").value = memo;
+      renderAttachmentC6({ amtYuan, budgetYuan, caseName, picked });
+    }
+
+    function renderAttachmentC6(ctx) {
+      const el = document.getElementById("attC6Output");
+      if (!el) return;
+      const amtYuan = ctx ? ctx.amtYuan : Math.round((parseFloat(document.getElementById("amountInput").value) || 0) * 10000);
+      const budgetYuan = ctx ? ctx.budgetYuan : Math.round((parseFloat(document.getElementById("budgetWan").value) || 0) * 10000);
+      const caseName = ctx ? ctx.caseName : (document.getElementById("memoCaseName").value.trim() || "○○○（採購案名）");
+      const picked = ctx ? ctx.picked : (METHODS[state.selectedMethodId] || METHODS.aboveOpenLowest);
+      const supOrg = document.getElementById("attSuperiorOrg").value.trim() || "○○（上級機關）";
+      const agency = document.getElementById("attAgencyName").value.trim() || "○機關";
+      const reason = document.getElementById("attReason").value.trim() || "（請敘明採購特性及需求，採最有利標決標之理由）";
+      const isBest = picked.id === "aboveOpenBest" || picked.id === "aboveLimSelected";
+      const warnBest = isBest
+        ? ""
+        : `【提醒】目前帶入之採購方式為「${picked.title}」；若非最有利標決標，請先確認是否須報上級機關核准。
+
+`;
+
+      el.value = warnBest + [
+        `最有利標報上級核准函稿參考本（C.6 V3.0 108/12/31）`,
+        ``,
+        `主旨：檢陳${agency}辦理之「${caseName}」採購案，擬請准予採最有利標決標方式辦理，謹請核示。`,
+        `說明：`,
+        `一、依政府採購法第56條規定辦理。`,
+        `二、本案採購金額為新臺幣 ${formatNum(amtYuan)} 元，預算金額為新臺幣 ${formatNum(budgetYuan)} 元，因${reason}，擬以政府採購法第52條第1項第3款以合於招標文件規定之最有利標為得標廠商，並依政府採購法第56條規定報請 ${supOrg} 核准，請准予採最有利標決標方式辦理。`,
+        ``,
+        `※ 辦理提醒：評選項目及配分應依政府採購法第56條及「最有利標評選辦法」訂定，未列入招標文件之項目不得作為評選參考。`
+      ].join("\n");
     }
 
     function copyText(text, msg) {
@@ -1631,16 +1590,54 @@
         el.addEventListener("change", renderMemo);
       });
 
+      let activeMemoPane = "pane-memo";
+      document.querySelectorAll(".memo-subtab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeMemoPane = btn.dataset.pane;
+          document.querySelectorAll(".memo-subtab").forEach(b => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".memo-pane").forEach(p => p.classList.toggle("active", p.id === activeMemoPane));
+        });
+      });
+
       document.getElementById("copyMemoBtn").addEventListener("click", () => {
-        copyText(document.getElementById("memoOutput").value, "已複製完整招標文件簽！");
+        if (activeMemoPane === "pane-att") {
+          copyText(document.getElementById("attC6Output").value, "已複製 C.6 報上級核准函稿！");
+        } else {
+          copyText(document.getElementById("memoOutput").value, "已複製完整招標文件簽！");
+        }
       });
 
       document.getElementById("dlMemoBtn").addEventListener("click", () => {
-        const blob = new Blob([document.getElementById("memoOutput").value], { type: "text/plain;charset=utf-8" });
+        const isAtt = activeMemoPane === "pane-att";
+        const text = isAtt ? document.getElementById("attC6Output").value : document.getElementById("memoOutput").value;
+        const filename = isAtt ? "C.6最有利標報上級核准函稿.txt" : "招標文件簽_(府)採-A00-003-簽01V2.txt";
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "招標文件簽_(府)採-A00-003-簽01V2.txt";
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      ["attSuperiorOrg", "attAgencyName", "attReason"].forEach(id => {
+        document.getElementById(id).addEventListener("input", () => renderAttachmentC6());
+      });
+      document.getElementById("btnSyncAttFromMemo").addEventListener("click", () => {
+        renderAttachmentC6();
+        showToast("已重新帶入金額與案名！");
+      });
+      document.getElementById("copyAttBtn").addEventListener("click", () => {
+        copyText(document.getElementById("attC6Output").value, "已複製 C.6 報上級核准函稿！");
+      });
+      document.getElementById("dlAttBtn").addEventListener("click", () => {
+        const blob = new Blob([document.getElementById("attC6Output").value], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "C.6最有利標報上級核准函稿.txt";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
