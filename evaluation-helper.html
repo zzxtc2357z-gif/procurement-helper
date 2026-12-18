@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>公告金額以上採購評選作業小幫手（完整穩健版）</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --primary-light: #2b5485;
+      --accent: #0f766e;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --border: #d7dee8;
+      --warn-bg: #fff8e6;
+      --warn-border: #f0b429;
+      --warn-text: #7c4d00;
+      --danger-bg: #fef2f2;
+      --danger-border: #dc2626;
+      --danger-text: #7f1d1d;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --info-bg: #eff6ff;
+      --info-border: #3b82f6;
+      --info-text: #1e3a8a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    #runtimeErrorBar {
+      display: none;
+      background: #991b1b;
+      color: #fff;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+    }
+    .top-alert {
+      background: #7c2d12;
+      color: #fff7ed;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-bottom: 2px solid #fb923c;
+    }
+    .top-alert a, .top-alert button {
+      background: #ffedd5;
+      color: #7c2d12;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding: 20px 16px 16px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    header h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    header p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; background: rgba(255,255,255,0.16); color: #fff;
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin: 16px 0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--primary); border-bottom: 1px solid #e9eef5; padding-bottom: 8px; }
+    .card h3 { margin: 14px 0 8px; font-size: 1rem; color: #2b4560; }
+    .callout { padding: 10px 14px; border-radius: 8px; margin: 10px 0; font-size: 0.9rem; border-left: 4px solid; }
+    .callout-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .callout-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .callout-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .callout-info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+    .callout a { color: inherit; font-weight: 700; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .tab-btn {
+      background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      padding: 8px 14px; border-radius: 8px 8px 0 0; cursor: pointer; font-size: 0.9rem; font-weight: 600;
+    }
+    .tab-btn.active { background: var(--bg); color: var(--primary); border-color: var(--bg); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px;
+      font-family: inherit; font-size: 0.92rem; color: var(--text); background: #fff;
+    }
+    textarea { resize: vertical; min-height: 90px; }
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (max-width: 820px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 7px;
+      border: 1px solid transparent; font-family: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border-color: var(--primary); }
+    .btn-danger { background: #fff; color: #b91c1c; border-color: #fca5a5; }
+    .btn-sm { padding: 4px 9px; font-size: 0.8rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; background: #fff; }
+    th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: middle; }
+    th { background: #eef3f8; color: var(--primary); font-weight: 700; white-space: nowrap; }
+    .center { text-align: center; }
+    .criterion-box { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
+    .subitem-row { display: grid; grid-template-columns: 1fr 110px 64px; gap: 8px; align-items: center; margin-top: 6px; padding-left: 16px; border-left: 3px solid #cbd5e1; }
+    .locked-section { opacity: 0.38; pointer-events: none; user-select: none; }
+    .lock-banner { display: none; background: var(--danger-bg); border: 2px solid var(--danger-border); color: var(--danger-text); border-radius: 12px; padding: 16px; margin: 14px 0; }
+    .lock-banner.show { display: block; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .inline-check { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .inline-check input { width: auto; margin: 0; }
+    .editable-doc {
+      width: 100%; min-height: 220px; padding: 14px; border: 1px solid #b8c4d4; border-radius: 8px;
+      background: #fffdf7; font-family: "PMingLiU", "DFKai-SB", "Noto Serif TC", serif; font-size: 0.96rem; line-height: 1.7; white-space: pre-wrap;
+    }
+    .config-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 10px 12px; margin-top: 10px; display: none; }
+    .config-box.show { display: block; }
+    .subtabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .subtab-btn { padding: 7px 14px; border-radius: 7px; border: 1px solid var(--border); background: #f8fafc; color: var(--text); font-weight: 600; cursor: pointer; }
+    .subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .doc-preview-box { margin-top: 14px; padding: 16px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fffdf7; }
+    .doc-preview-box h3 { margin-top: 0; }
+    @media print {
+      #runtimeErrorBar, .top-alert, header, .no-print, #gateCard { display: none !important; }
+      body { background: #fff; }
+      .tab-panel { display: none !important; }
+      .tab-panel.active { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="runtimeErrorBar"></div>
+
+  <div class="top-alert no-print">
+    <span>⚠️ 若屬<strong>緊急採購、共同供應契約或預約式採購</strong>，請勿使用本頁：</span>
+    <a id="topSpecialLink" href="special-procurement.html">前往特殊採購頁面</a>
+    <a id="topBelowLink" href="below-threshold.html">前往未達公告金額頁面</a>
+    <button type="button" id="btnToggleConfig">設定跳轉連結</button>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="header-row">
+        <div>
+          <h1>公告金額以上採購評選作業小幫手</h1>
+          <p>專供公告金額以上（含查核、巨額）評選／審查階段作業使用</p>
+          <div class="badge-row">
+            <span class="badge">業務／承辦單位權責專用</span>
+            <span class="badge">無外部 CDN 阻塞</span>
+            <span class="badge">支援 CSV 匯出與表格複製</span>
+          </div>
+        </div>
+        <div class="no-print">
+          <button type="button" class="btn btn-outline" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.4);" id="btnPrint">🖨️ 列印目前分頁（A4）</button>
+        </div>
+      </div>
+
+      <div class="tabs no-print" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="tab-committee">1. 成立委員會及工作小組簽</button>
+        <button type="button" class="tab-btn" data-tab="tab-criteria">2. 評選項目與評比表／CSV</button>
+        <button type="button" class="tab-btn" data-tab="tab-prelim">3. 工作小組初審意見</button>
+        <button type="button" class="tab-btn" data-tab="tab-notice">4. 開會通知（委員／廠商）</button>
+        <button type="button" class="tab-btn" data-tab="tab-agenda">5. 評選會議議程</button>
+        <button type="button" class="tab-btn" data-tab="tab-minutes">6. 會議紀錄與異議提醒</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="linkConfigBox" class="config-box no-print">
+      <div class="grid grid-2">
+        <div>
+          <label for="cfgBelowUrl">未達公告金額連結</label>
+          <input type="text" id="cfgBelowUrl" value="below-threshold.html" />
+        </div>
+        <div>
+          <label for="cfgSpecialUrl">特殊採購連結</label>
+          <input type="text" id="cfgSpecialUrl" value="special-procurement.html" />
+        </div>
+      </div>
+    </div>
+
+    <section id="gateCard" class="card">
+      <h2>🔍 引用文句檢核（防呆鎖定）與案件基本資料</h2>
+      <div class="grid grid-2">
+        <div>
+          <label for="quoteInput">請貼上引用文句（檢核後先確認是否鎖定；切換到「6. 會議紀錄」時自動套用對應範本）</label>
+          <textarea id="quoteInput" placeholder="例如：本案採購金額為新臺幣 300 萬元（公告金額以上，勞務採購），擬依政府採購法第22條第1項第9款採限制性招標，準用最有利標辦理評選……"></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnCheckQuote">立即檢核引用文句</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnUnlockTop" style="display:none;">解除鎖定</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnClearQuote">清除</button>
+          </div>
+          <div id="quoteResult"></div>
+        </div>
+        <div>
+          <div class="grid grid-2">
+            <div><label for="caseOrg">機關全銜</label><input type="text" id="caseOrg" placeholder="例如：桃園市政府青年事務局" /></div>
+            <div><label for="caseNo">標案案號</label><input type="text" id="caseNo" placeholder="例如：115-001" /></div>
+          </div>
+          <div style="margin-top:8px;"><label for="caseName">標的名稱</label><input type="text" id="caseName" placeholder="例如：○○年度○○委託專業服務案" /></div>
+          <div class="grid grid-2" style="margin-top:8px;">
+            <div>
+              <label for="caseCategory">採購類別</label>
+              <select id="caseCategory">
+                <option value="勞務">勞務採購</option>
+                <option value="財物">財物採購</option>
+                <option value="工程">工程採購（啟用職安／爭議提醒）</option>
+              </select>
+            </div>
+            <div>
+              <label for="caseTier">採購級距</label>
+              <select id="caseTier">
+                <option value="公告金額以上未達查核金額">公告金額以上未達查核金額</option>
+                <option value="查核金額以上未達巨額">查核金額以上未達巨額</option>
+                <option value="巨額採購">巨額採購（提醒納入 CSR 子項）</option>
+              </select>
+            </div>
+          </div>
+          <div id="tierReminderBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="lockBanner" class="lock-banner no-print">
+      <strong>🚫 本頁已鎖定：</strong>偵測到「未達公告金額／小額採購」，不適用本頁。
+      <div class="btn-row">
+        <a id="lockBelowBtn" class="btn btn-primary" href="below-threshold.html">前往未達公告金額頁面 →</a>
+        <button type="button" class="btn btn-outline" id="btnUnlockBanner">我確認要手動解除鎖定</button>
+      </div>
+    </div>
+
+    <div id="mainWorkspace">
+      <section id="tab-committee" class="tab-panel active">
+        <div class="card">
+          <h2>1. 成立採購評選委員會及工作小組簽</h2>
+          <div class="grid grid-4">
+            <div><label for="commTotal">委員總人數</label><input type="number" id="commTotal" min="5" max="25" value="5" /></div>
+            <div><label for="commExternal">外聘專家學者數</label><input type="number" id="commExternal" min="0" max="25" value="2" /></div>
+            <div><label for="commAttend">出席委員數</label><input type="number" id="commAttend" min="0" max="25" value="5" /></div>
+            <div><label for="commAttendExt">出席外聘專家數</label><input type="number" id="commAttendExt" min="0" max="25" value="2" /></div>
+          </div>
+          <div id="committeeCheckResult"></div>
+          <div class="grid grid-3" style="margin-top:10px;">
+            <div>
+              <label for="commLaw">評選法源／方式</label>
+              <select id="commLaw">
+                <option value="政府採購法第22條第1項第9款（準用最有利標）">22條1項9款（準用最有利標）</option>
+                <option value="政府採購法第22條第1項第10款（設計競賽準用最有利標）">22條1項10款（設計競賽）</option>
+                <option value="政府採購法第56條（適用最有利標）">適用最有利標</option>
+                <option value="政府採購法施行細則第64條之2（評分及格最低標）">評分及格最低標（審查委員會）</option>
+              </select>
+            </div>
+            <div><label for="commWgCount">工作小組人數</label><input type="number" id="commWgCount" min="3" max="15" value="3" /></div>
+            <div>
+              <label for="commListOpen">委員名單狀態</label>
+              <select id="commListOpen">
+                <option value="公開">公開於電子採購網</option>
+                <option value="保密（開始評選前不公開）">未公開（開始評選前予以保密）</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnGenMemo">↻ 重新產生簽文</button>
+            <button type="button" class="btn btn-accent" id="btnCopyMemo">📋 一鍵複製簽文</button>
+          </div>
+          <textarea id="committeeMemoText" class="editable-doc" style="min-height:260px;margin-top:8px;"></textarea>
+        </div>
+      </section>
+
+      <section id="tab-criteria" class="tab-panel">
+        <div class="card">
+          <h2>2. 評選項目設定與評比表／總表</h2>
+          <div class="grid grid-4">
+            <div>
+              <label for="evalMethod">評定方式</label>
+              <select id="evalMethod">
+                <option value="rank_inc">序位法－價格納入評比</option>
+                <option value="rank_exc">序位法－價格不納入評比</option>
+                <option value="rank_fix">序位法－固定價格給付</option>
+                <option value="score_inc">總評分法－價格納入評分</option>
+                <option value="score_exc">總評分法－價格不納入評分</option>
+                <option value="score_fix">總評分法－固定價格給付</option>
+              </select>
+            </div>
+            <div><label for="vendorCount">受評廠商家數</label><input type="number" id="vendorCount" min="1" max="15" value="3" /></div>
+            <div><label for="reviewerCount">評選委員人數</label><input type="number" id="reviewerCount" min="1" max="15" value="5" /></div>
+            <div><label for="passScore">平均合格分數門檻</label><input type="number" id="passScore" min="0" max="100" value="80" /></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddCriterion">＋ 新增主項</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetCriteria">↻ 載入預設項目</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btnExportCsv">📥 匯出評比表 CSV（Excel 可開）</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCopyScore">📋 複製評比表</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCopySummary">📋 複製總表</button>
+          </div>
+          <div id="criteriaList" style="margin-top:12px;"></div>
+          <div id="criteriaCheckBox"></div>
+          <h3>預覽：委員評比／評分表</h3>
+          <div id="scoreSheetPreview" class="table-wrap"></div>
+          <h3>預覽：評比／評分總表</h3>
+          <div id="summarySheetPreview" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section id="tab-prelim" class="tab-panel">
+        <div class="card">
+          <h2>3. 工作小組初審意見</h2>
+          <div id="prelimAlerts"></div>
+          <div class="grid grid-2">
+            <div><label for="prelimVendors">受評廠商名單（逗號分隔）</label><input type="text" id="prelimVendors" value="A廠商, B廠商, C廠商" /></div>
+            <div style="display:flex;align-items:flex-end;gap:14px;padding-bottom:6px;flex-wrap:wrap;">
+              <label class="inline-check"><input type="checkbox" id="chkBlacklist" /> 已確認非拒絕往來廠商</label>
+              <label class="inline-check"><input type="checkbox" id="chkOsha" /> 屬工程採購（職安／爭議）</label>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnSyncPrelim">↻ 同步主項／子項</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btnCopyPrelim">📋 複製初審意見表</button>
+          </div>
+          <div id="prelimTableWrap" class="table-wrap"></div>
+          <div style="margin-top:12px;"><label for="prelimOverallDiff">差異性綜合說明</label><textarea id="prelimOverallDiff"></textarea></div>
+        </div>
+      </section>
+
+      <section id="tab-notice" class="tab-panel">
+        <div class="card">
+          <h2>4. 評選會議開會通知（委員版／廠商版）</h2>
+          <div class="subtabs no-print">
+            <button type="button" class="subtab-btn active" id="noticeTabComm">委員版開會通知</button>
+            <button type="button" class="subtab-btn" id="noticeTabVend">廠商版開會通知</button>
+          </div>
+          <div class="grid grid-3">
+            <div><label for="ntDate">開會日期</label><input type="date" id="ntDate" /></div>
+            <div><label for="ntTime">開會時間</label><input type="time" id="ntTime" value="14:00" /></div>
+            <div><label for="ntPlace">開會地點</label><input type="text" id="ntPlace" /></div>
+          </div>
+          <div class="grid grid-2" style="margin-top:10px;">
+            <div><label for="ntChair">主持人／召集人</label><input type="text" id="ntChair" /></div>
+            <div><label for="ntAttendees" id="ntAttendeesLabel">出席委員</label><input type="text" id="ntAttendees" /></div>
+          </div>
+          <div class="grid grid-2" style="margin-top:10px;">
+            <div><label for="ntVendors">受邀廠商名稱</label><input type="text" id="ntVendors" /></div>
+            <div><label for="ntObservers">列席者</label><input type="text" id="ntObservers" /></div>
+          </div>
+          <div id="privacyWarningBox"></div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnGenNotice">↻ 更新通知單</button>
+            <button type="button" class="btn btn-accent" id="btnCopyNotice">📋 一鍵複製通知單</button>
+          </div>
+          <textarea id="noticeOutput" class="editable-doc" style="min-height:220px;margin-top:8px;"></textarea>
+        </div>
+      </section>
+
+      <section id="tab-agenda" class="tab-panel">
+        <div class="card">
+          <h2>5. 評選會議議程產生器</h2>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btnAddAgenda">＋ 新增議程</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnResetAgenda">↻ 還原預設</button>
+            <button type="button" class="btn btn-accent btn-sm" id="btnCopyAgenda">📋 複製文字版議程</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:160px;">時間段</th><th>議程項目內容</th><th style="width:150px;">執行／說明人員</th><th style="width:130px;" class="no-print">調整</th></tr></thead>
+              <tbody id="agendaTbody"></tbody>
+            </table>
+          </div>
+          <h3>議程文字預覽</h3>
+          <textarea id="agendaTextOutput" class="editable-doc" style="min-height:160px;"></textarea>
+        </div>
+      </section>
+
+      <section id="tab-minutes" class="tab-panel">
+        <div class="card">
+          <h2>6. 評選會議紀錄（差異置換版：C.27-1／C.27-2／C.27-3）</h2>
+          <div id="minutesAutoHint" class="callout callout-info">尚未依引用文句自動帶入範本；切入本頁時若已檢核通過將自動套用。</div>
+          <div class="grid grid-4">
+            <div>
+              <label for="mnTemplate">範本依據</label>
+              <select id="mnTemplate">
+                <option value="C.27-2">C.27-2 準用最有利標</option>
+                <option value="C.27-1">C.27-1 適用最有利標</option>
+                <option value="C.27-3">C.27-3 評分及格最低標</option>
+              </select>
+            </div>
+            <div><label for="mnRound">會議次別</label><input type="text" id="mnRound" value="第2次" /></div>
+            <div><label for="mnDate">會議日期</label><input type="date" id="mnDate" value="2027-01-29" /></div>
+            <div><label for="mnTime">會議時間</label><input type="text" id="mnTime" value="14:00至17:30" /></div>
+          </div>
+          <div class="grid grid-3" style="margin-top:10px;">
+            <div><label for="mnPlace">會議地點</label><input type="text" id="mnPlace" value="第一會議室" /></div>
+            <div><label for="mnChair">主席</label><input type="text" id="mnChair" /></div>
+            <div><label for="mnRecorder">紀錄</label><input type="text" id="mnRecorder" /></div>
+          </div>
+          <div class="grid grid-4" style="margin-top:10px;">
+            <div><label for="mnTotalMembers">委員總數</label><input type="number" id="mnTotalMembers" min="5" max="25" value="5" /></div>
+            <div><label for="mnTotalExperts">專家學者數</label><input type="number" id="mnTotalExperts" min="0" max="25" value="2" /></div>
+            <div><label for="mnAttendMembers">出席委員數</label><input type="number" id="mnAttendMembers" min="0" max="25" value="5" /></div>
+            <div><label for="mnAttendExperts">出席專家學者數</label><input type="number" id="mnAttendExperts" min="0" max="25" value="2" /></div>
+          </div>
+          <div class="grid grid-2" style="margin-top:10px;">
+            <div><label for="mnAttendNames">出席委員名單</label><input type="text" id="mnAttendNames" /></div>
+            <div><label for="mnAbsentNames">請假委員名單</label><input type="text" id="mnAbsentNames" value="無" /></div>
+          </div>
+          <div class="grid grid-2" style="margin-top:10px;">
+            <div><label for="mnObservers">列席人員</label><input type="text" id="mnObservers" /></div>
+            <div><label for="mnBidders">投標廠商名稱</label><input type="text" id="mnBidders" /></div>
+          </div>
+          <div class="grid grid-3" style="margin-top:10px;">
+            <div><label for="mnMethodText">評定方式</label><input type="text" id="mnMethodText" value="序位法，價格納入評比" /></div>
+            <div><label for="mnOrderResult">優勝／最有利標／及格排序</label><input type="text" id="mnOrderResult" /></div>
+            <div><label for="mnDisqualified">不合格／不及格廠商</label><input type="text" id="mnDisqualified" value="無" /></div>
+          </div>
+          <div class="grid grid-2" style="margin-top:10px;">
+            <div><label for="mnTieHandling">同序位／同分處理</label><input type="text" id="mnTieHandling" value="無" /></div>
+            <div><label for="mnAdjournTime">散會時間</label><input type="text" id="mnAdjournTime" value="17時30分" /></div>
+          </div>
+          <h3>異議、不同意見與評分明顯差異檢核</h3>
+          <div class="grid grid-3">
+            <div><label for="mnObjection">委員有無異議或不同意見？</label><input type="text" id="mnObjection" value="無" /></div>
+            <div><label for="mnScoreGap">評選結果有無明顯差異？</label><input type="text" id="mnScoreGap" value="無" /></div>
+            <div><label for="mnDiffWg">與工作小組初審意見有無不同？</label><input type="text" id="mnDiffWg" value="無" /></div>
+          </div>
+          <div id="minutesAlertBox"></div>
+          <div class="btn-row no-print">
+            <button type="button" class="btn btn-primary" id="btnGenMinutes">↻ 產出會議紀錄</button>
+            <button type="button" class="btn btn-accent" id="btnCopyMinutes">📋 一鍵複製會議紀錄</button>
+          </div>
+          <div class="doc-preview-box">
+            <h3>自動產出會議紀錄（可直接在下方微調）</h3>
+            <textarea id="minutesGeneratedDoc" class="editable-doc" style="min-height:300px;"></textarea>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+<script>
+(function () {
+  const errBar = document.getElementById('runtimeErrorBar');
+  function showErr(msg) {
+    if (!errBar) return;
+    errBar.style.display = 'block';
+    errBar.textContent = '⚠️ 腳本錯誤提示：' + msg;
+  }
+  window.addEventListener('error', e => showErr(e.message || '未知錯誤'));
+
+  const MINUTES_DIFFS = {
+    'C.27-1': { docTitle: '適用最有利標評選委員會議紀錄（C.27-1）', board: '評選委員會', action: '評選', methodLabel: '評定方式', winnerTerm: '最有利標', failTerm: '不合格廠商', tieClause: '六、(六) 同序位／同分處理（依投標須知第63點）：', adjournNo: '十' },
+    'C.27-2': { docTitle: '準用最有利標評選委員會議紀錄（C.27-2）', board: '評選委員會', action: '評選', methodLabel: '評定方式', winnerTerm: '優勝廠商', failTerm: '不合格廠商', tieClause: '六、(六) 同序位／同分處理（依投標須知第64點）：', adjournNo: '十' },
+    'C.27-3': { docTitle: '評分及格最低標審查委員會議紀錄（C.27-3）', board: '審查委員會', action: '審查', methodLabel: '審定方式', winnerTerm: '及格廠商', failTerm: '不及格廠商', tieClause: '', adjournNo: '九' }
+  };
+
+  let noticeType = 'committee';
+  let isLocked = false;
+  let pendingMinutesTemplate = null;
+
+  let criteria = [
+    { name: '過去履約實績', isPrice: false, subs: [{ name: '相關專案實績與成果', weight: 15 }, { name: '履約品質與獲獎紀錄', weight: 5 }] },
+    { name: '執行團隊與計畫內容', isPrice: false, subs: [{ name: '團隊組織與人員學經歷', weight: 15 }, { name: '工作方法與期程規劃', weight: 30 }] },
+    { name: '價格之完整性及合理性', isPrice: true, subs: [{ name: '經費編列合理性與完整性', weight: 25 }] },
+    { name: '簡報及詢答', isPrice: false, subs: [{ name: '簡報表現與詢答完整性', weight: 10 }] }
+  ];
+
+  let agendaItems = [
+    { time: '14:00 - 14:05', title: '主席宣布開會並確認法定出席人數', owner: '召集人／承辦單位' },
+    { time: '14:05 - 14:15', title: '宣讀評選委員迴避、保密及公正評選注意事項', owner: '承辦單位' },
+    { time: '14:15 - 14:30', title: '工作小組報告初審意見', owner: '工作小組' },
+    { time: '14:30 - 15:30', title: '受評廠商簡報及詢答（簡報時其他廠商退席）', owner: '受評廠商／評選委員' },
+    { time: '15:30 - 16:00', title: '委員逐項討論、評分／評比及統計複核', owner: '評選委員／工作小組' },
+    { time: '16:00 - 16:15', title: '確認評選結果與決議事項、委員簽名彌封', owner: '全體委員' },
+    { time: '16:15', title: '散會', owner: '召集人' }
+  ];
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, m => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+  function isNoneText(v) {
+    const t = String(v || '').trim().toLowerCase();
+    return !t || ['無', '沒有', '無異議', '無不同意見', '無差異', '否', 'none', 'n/a'].includes(t);
+  }
+  function copyText(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const text = el.value;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => alert('已複製！')).catch(() => fallbackCopy(text));
+    } else fallbackCopy(text);
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    alert('已複製！');
+  }
+  function copyTable(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const range = document.createRange();
+    range.selectNode(el);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    document.execCommand('copy');
+    sel.removeAllRanges();
+    alert('已複製表格！');
+  }
+
+  function setLocked(lock) {
+    isLocked = lock;
+    document.getElementById('lockBanner').classList.toggle('show', lock);
+    document.getElementById('mainWorkspace').classList.toggle('locked-section', lock);
+    document.getElementById('btnUnlockTop').style.display = lock ? 'inline-flex' : 'none';
+  }
+
+  function isLowestBidQuote(txt) {
+    return /最低標/.test(txt) || txt.includes('52條第1項第1款') || txt.includes('第52條第1項第1款');
+  }
+
+  function detectTemplate(txt) {
+    if (txt.includes('評分及格最低標') || txt.includes('64條之2')) return 'C.27-3';
+    if (isLowestBidQuote(txt)) return 'C.27-3';
+    if (txt.includes('準用最有利標') || txt.includes('22條第1項第9款') || txt.includes('第9款') || txt.includes('第10款')) return 'C.27-2';
+    if (txt.includes('最有利標')) return 'C.27-1';
+    return 'C.27-2';
+  }
+
+  function activateTab(tabId) {
+    if (isLocked) return;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+    if (tabId === 'tab-minutes' && pendingMinutesTemplate) {
+      const txt = (document.getElementById('quoteInput').value || '').trim();
+      document.getElementById('mnTemplate').value = pendingMinutesTemplate;
+      const hint = document.getElementById('minutesAutoHint');
+      if (isLowestBidQuote(txt) && !txt.includes('評分及格最低標') && !txt.includes('64條之2')) {
+        hint.className = 'callout callout-info';
+        hint.textContent = '偵測為最低標決標：本案免辦理評選，僅有開標、決標（或流標／廢標）紀錄；已自動選用 C.27-3 評分及格最低標範本供參考。';
+      } else {
+        hint.className = 'callout callout-ok';
+        hint.textContent = '已依引用文句自動套用：' + MINUTES_DIFFS[pendingMinutesTemplate].docTitle;
+      }
+      generateMinutesDoc();
+    }
+  }
+
+  function checkQuote() {
+    const txt = (document.getElementById('quoteInput').value || '').trim();
+    const res = document.getElementById('quoteResult');
+    if (!txt) {
+      pendingMinutesTemplate = null;
+      setLocked(false);
+      res.innerHTML = '';
+      return;
+    }
+    if (['未達公告金額', '逾公告金額十分之一', '小額採購', '公開取得報價單', '公開取得企劃書'].some(k => txt.includes(k))) {
+      pendingMinutesTemplate = null;
+      setLocked(true);
+      res.innerHTML = '<div class="callout callout-danger"><strong>已鎖定：</strong>屬未達公告金額／小額採購，請先確認是否解除鎖定。</div>';
+      return;
+    }
+    setLocked(false);
+    pendingMinutesTemplate = detectTemplate(txt);
+    const sp = document.getElementById('cfgSpecialUrl').value.trim() || 'special-procurement.html';
+    const warn = ['緊急採購', '共同供應契約', '共通性採購', '預約式採購'].some(k => txt.includes(k))
+      ? `<div class="callout callout-warn">建議改前往 <a href="${esc(sp)}">特殊採購頁面</a>。</div>` : '';
+    if (isLowestBidQuote(txt) && !txt.includes('評分及格最低標') && !txt.includes('64條之2')) {
+      const mnSel = document.getElementById('mnTemplate');
+      if (mnSel) mnSel.value = 'C.27-3';
+      const hint = document.getElementById('minutesAutoHint');
+      if (hint) {
+        hint.className = 'callout callout-info';
+        hint.textContent = '偵測為最低標決標：本案免辦理評選，僅有開標、決標（或流標／廢標）紀錄；已自動選用 C.27-3 評分及格最低標範本供參考。';
+      }
+      generateMinutesDoc();
+      res.innerHTML = warn + `<div class="callout callout-info"><strong>最低標決標提醒：</strong>最低標<strong>不用辦理評選</strong>，實務上只會有開標、決標（或流標／廢標）紀錄。已自動選用 <strong>C.27-3 評分及格最低標</strong> 範本（若非評分及格最低標，請改以開／決標紀錄為主）。</div>`;
+    } else {
+      res.innerHTML = warn + `<div class="callout callout-ok"><strong>檢核通過：</strong>預判範本為 <strong>${MINUTES_DIFFS[pendingMinutesTemplate].docTitle}</strong>，切至分頁 6 時自動套用。</div>`;
+    }
+  }
+
+  function calcCommittee() {
+    const total = +document.getElementById('commTotal').value || 0;
+    const ext = +document.getElementById('commExternal').value || 0;
+    const attend = +document.getElementById('commAttend').value || 0;
+    const attendExt = +document.getElementById('commAttendExt').value || 0;
+    const msgs = [];
+    if (total < 5) msgs.push('總人數至少 5 人');
+    if (ext < Math.ceil(total / 3)) msgs.push(`外聘專家建議至少 ${Math.ceil(total / 3)} 人`);
+    if (attend < Math.ceil(total / 2)) msgs.push(`出席至少 ${Math.ceil(total / 2)} 人`);
+    if (attendExt < Math.max(2, Math.ceil(attend / 3))) msgs.push(`出席外聘至少 ${Math.max(2, Math.ceil(attend / 3))} 人`);
+    document.getElementById('committeeCheckResult').innerHTML = msgs.length
+      ? `<div class="callout callout-danger">⚠️ ${msgs.join('；')}</div>`
+      : `<div class="callout callout-ok">✅ 人數符合法定門檻。</div>`;
+    generateCommitteeMemo();
+  }
+
+  function generateCommitteeMemo() {
+    const org = document.getElementById('caseOrg').value || '（機關全銜）';
+    const name = document.getElementById('caseName').value || '（標的名稱）';
+    const no = document.getElementById('caseNo').value || '（案號）';
+    const law = document.getElementById('commLaw').value;
+    const total = document.getElementById('commTotal').value || 5;
+    const ext = document.getElementById('commExternal').value || 2;
+    const wg = document.getElementById('commWgCount').value || 3;
+    const listOpen = document.getElementById('commListOpen').value;
+    document.getElementById('committeeMemoText').value =
+`主旨：為辦理「${name}」（案號：${no}），擬成立採購評選委員會及工作小組，謹請 鑒核。
+說明：
+一、依${law}辦理。
+二、委員 ${total} 人（外聘專家學者 ${ext} 人），由${org}遴聘。
+三、委員名單：${listOpen}。
+四、工作小組 ${wg} 人。`;
+  }
+
+  function getFlatSubs() {
+    const rows = [];
+    criteria.forEach((c, i) => c.subs.forEach(s => rows.push({ main: `${i + 1}. ${c.name}`, sub: s.name, weight: +s.weight || 0 })));
+    return rows;
+  }
+
+  function renderCriteria() {
+    document.getElementById('criteriaList').innerHTML = criteria.map((c, mi) => {
+      const sum = c.subs.reduce((a, b) => a + (+b.weight || 0), 0);
+      return `<div class="criterion-box">
+        <div style="display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;">
+          <input type="text" class="c-name" data-mi="${mi}" value="${esc(c.name)}" />
+          <label class="inline-check" style="margin:0;"><input type="checkbox" class="c-price" data-mi="${mi}" ${c.isPrice ? 'checked' : ''} /> 價格</label>
+          <span class="badge" style="background:#e2e8f0;color:#1e3a5f;">小計 ${sum}%</span>
+          <button type="button" class="btn btn-danger btn-sm c-del" data-mi="${mi}">刪除</button>
+        </div>
+        ${c.subs.map((s, si) => `<div class="subitem-row">
+          <input type="text" class="s-name" data-mi="${mi}" data-si="${si}" value="${esc(s.name)}" />
+          <input type="number" class="s-weight" data-mi="${mi}" data-si="${si}" value="${s.weight}" />
+          <button type="button" class="btn btn-danger btn-sm s-del" data-mi="${mi}" data-si="${si}">刪</button>
+        </div>`).join('')}
+        <div style="margin-top:8px;padding-left:16px;"><button type="button" class="btn btn-outline btn-sm s-add" data-mi="${mi}">＋ 子項</button></div>
+      </div>`;
+    }).join('');
+
+    const total = criteria.reduce((a, c) => a + c.subs.reduce((x, y) => x + (+y.weight || 0), 0), 0);
+    document.getElementById('criteriaCheckBox').innerHTML = total === 100
+      ? '<div class="callout callout-ok">配分總計 100%。</div>'
+      : `<div class="callout callout-danger">配分總計 ${total}%（應為 100%）。</div>`;
+
+    const vCount = Math.max(1, +document.getElementById('vendorCount').value || 3);
+    const rCount = Math.max(1, +document.getElementById('reviewerCount').value || 5);
+    const vendors = Array.from({ length: vCount }, (_, i) => '廠商' + String.fromCharCode(65 + i));
+    const flat = getFlatSubs();
+
+    document.getElementById('scoreSheetPreview').innerHTML =
+      `<table><thead><tr><th>主項</th><th>子項</th><th class="center">配分</th>${vendors.map(v => `<th class="center">${v}</th>`).join('')}</tr></thead><tbody>` +
+      flat.map(r => `<tr><td>${esc(r.main)}</td><td>${esc(r.sub)}</td><td class="center">${r.weight}</td>${vendors.map(() => '<td></td>').join('')}</tr>`).join('') +
+      `</tbody></table>`;
+
+    document.getElementById('summarySheetPreview').innerHTML =
+      `<table><thead><tr><th>廠商</th>${Array.from({ length: rCount }, (_, i) => `<th class="center">委員${i + 1}</th>`).join('')}<th class="center">平均</th></tr></thead><tbody>` +
+      vendors.map(v => `<tr><td>${v}</td>${Array.from({ length: rCount }, () => '<td></td>').join('')}<td></td></tr>`).join('') +
+      `</tbody></table>`;
+  }
+
+  function exportCsv() {
+    const vCount = Math.max(1, +document.getElementById('vendorCount').value || 3);
+    const vendors = Array.from({ length: vCount }, (_, i) => '廠商' + String.fromCharCode(65 + i));
+    const rows = [['主項', '子項', '配分', ...vendors]];
+    getFlatSubs().forEach(r => rows.push([r.main, r.sub, r.weight, ...vendors.map(() => '')]));
+    const csv = '\uFEFF' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (document.getElementById('caseName').value || '評比表') + '.csv';
+    a.click();
+  }
+
+  function renderPrelim() {
+    const isEng = document.getElementById('caseCategory').value === '工程' || document.getElementById('chkOsha').checked;
+    document.getElementById('prelimAlerts').innerHTML =
+      '<div class="callout callout-info">請確認非採購法第 103 條拒絕往來廠商。</div>' +
+      (isEng ? '<div class="callout callout-warn">工程採購請查核職安及爭議紀錄。</div>' : '');
+    const vendors = (document.getElementById('prelimVendors').value || 'A廠商,B廠商').split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    const flat = getFlatSubs();
+    document.getElementById('prelimTableWrap').innerHTML =
+      `<table><thead><tr><th>主項</th><th>子項</th>${vendors.map(v => `<th>${esc(v)}</th>`).join('')}<th>差異摘要</th></tr></thead><tbody>` +
+      flat.map(r => `<tr><td>${esc(r.main)}</td><td>${esc(r.sub)}</td>${vendors.map(() => '<td contenteditable="true"></td>').join('')}<td contenteditable="true"></td></tr>`).join('') +
+      `</tbody></table>`;
+  }
+
+  function generateNotice() {
+    const org = document.getElementById('caseOrg').value || '（機關全銜）';
+    const name = document.getElementById('caseName').value || '（標的名稱）';
+    const no = document.getElementById('caseNo').value || '（案號）';
+    const date = document.getElementById('ntDate').value || '○○年○○月○○日';
+    const time = document.getElementById('ntTime').value || '14:00';
+    const place = document.getElementById('ntPlace').value || '（地點）';
+    const chair = document.getElementById('ntChair').value || '召集人';
+    const att = document.getElementById('ntAttendees').value || (noticeType === 'committee' ? '各評選委員' : '（廠商代表）');
+    const vendors = document.getElementById('ntVendors').value || '（廠商名稱）';
+    const obs = document.getElementById('ntObservers').value || '工作小組';
+    document.getElementById('noticeOutput').value = noticeType === 'committee'
+      ? `【開會通知單（委員版）】\n機關：${org}\n案名：「${name}」（${no}）\n時間：${date} ${time}\n地點：${place}\n主持：${chair}\n出席：${att}\n列席：${obs}`
+      : `【開會通知單（廠商版）】\n機關：${org}\n案名：「${name}」（${no}）\n時間：${date} ${time}\n地點：${place}\n主持：召集人\n受邀：${vendors}\n列席：${obs}`;
+    const warn = noticeType === 'vendor' && ((chair && !['召集人', '副召集人'].includes(chair)) || (att && !['評選委員', '委員'].includes(att)));
+    document.getElementById('privacyWarningBox').innerHTML = warn ? '<div class="callout callout-warn">🔒 廠商版請勿揭露委員姓名。</div>' : '';
+  }
+
+  function renderAgenda() {
+    document.getElementById('agendaTbody').innerHTML = agendaItems.map((it, i) => `<tr>
+      <td><input type="text" class="ag-time" data-i="${i}" value="${esc(it.time)}" /></td>
+      <td><input type="text" class="ag-title" data-i="${i}" value="${esc(it.title)}" /></td>
+      <td><input type="text" class="ag-owner" data-i="${i}" value="${esc(it.owner)}" /></td>
+      <td class="center no-print"><button type="button" class="btn btn-danger btn-sm ag-del" data-i="${i}">刪</button></td>
+    </tr>`).join('');
+    const name = document.getElementById('caseName').value || '（標的名稱）';
+    document.getElementById('agendaTextOutput').value = [`「${name}」評選會議議程`, '', ...agendaItems.map((it, i) => `${i + 1}. 【${it.time}】${it.title}（${it.owner}）`)].join('\n');
+  }
+
+  function generateMinutesDoc() {
+    const tpl = document.getElementById('mnTemplate').value;
+    const d = MINUTES_DIFFS[tpl] || MINUTES_DIFFS['C.27-2'];
+    const val = id => (document.getElementById(id)?.value || '').trim();
+    const absent = Math.max(0, (+val('mnTotalMembers') || 0) - (+val('mnAttendMembers') || 0));
+    const obj = val('mnObjection') || '無';
+    const gap = val('mnScoreGap') || '無';
+    const diffWg = val('mnDiffWg') || '無';
+    const tie = val('mnTieHandling') || '無';
+    const alerts = [];
+    if (!isNoneText(obj)) alerts.push('委員有異議或不同意見，應載入紀錄或附意見書。');
+    if (!isNoneText(gap)) alerts.push('評選結果有明顯差異，應依規定處理。');
+    if (!isNoneText(diffWg)) alerts.push('與工作小組初審意見不同，應敘明理由。');
+    document.getElementById('minutesAlertBox').innerHTML = alerts.length ? `<div class="callout callout-warn">${alerts.join('<br/>')}</div>` : '';
+
+    document.getElementById('minutesGeneratedDoc').value = [
+      `次別：${val('mnRound') || '第○次'}｜${val('caseOrg') || '（機關全銜）'}「${val('caseName') || '（案名）'}」（${val('caseNo') || '案號'}）`,
+      d.docTitle,
+      `時間：${val('mnDate')} ${val('mnTime')} 地點：${val('mnPlace')}`,
+      `主席：${val('mnChair') || '召集人'} 紀錄：${val('mnRecorder') || '承辦人'}`,
+      `出席：${val('mnAttendNames') || '○○○'} 請假：${val('mnAbsentNames')}（缺席 ${absent} 人）`,
+      `${d.board}：總額 ${val('mnTotalMembers')}（專家 ${val('mnTotalExperts')}），出席 ${val('mnAttendMembers')}（專家 ${val('mnAttendExperts')}）。`,
+      `一、${d.methodLabel}：${tpl === 'C.27-3' ? '總評分法（價格不納入評分）' : val('mnMethodText')}`,
+      `六、${d.action}紀要：異議 ${obj}／差異 ${gap}／初審不同 ${diffWg}。`,
+      d.tieClause ? `${d.tieClause}${isNoneText(tie) ? '無。' : tie}` : '',
+      `七、結果：${d.winnerTerm}排序 ${val('mnOrderResult') || '○○○'}；${d.failTerm}：${val('mnDisqualified')}。`,
+      `九、個別委員意見：${isNoneText(obj) ? '無' : obj}。`,
+      `${d.adjournNo}、散會（${val('mnAdjournTime')}）。`
+    ].filter(Boolean).join('\n');
+  }
+
+  // 事件綁定
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => activateTab(b.dataset.tab)));
+  document.getElementById('btnToggleConfig').addEventListener('click', () => document.getElementById('linkConfigBox').classList.toggle('show'));
+  document.getElementById('btnPrint').addEventListener('click', () => window.print());
+  document.getElementById('btnCheckQuote').addEventListener('click', checkQuote);
+  document.getElementById('btnClearQuote').addEventListener('click', () => { document.getElementById('quoteInput').value = ''; checkQuote(); });
+  document.getElementById('btnUnlockTop').addEventListener('click', () => setLocked(false));
+  document.getElementById('btnUnlockBanner').addEventListener('click', () => setLocked(false));
+  document.getElementById('cfgBelowUrl').addEventListener('change', e => { const v = e.target.value.trim() || 'below-threshold.html'; document.getElementById('topBelowLink').href = v; document.getElementById('lockBelowBtn').href = v; });
+  document.getElementById('cfgSpecialUrl').addEventListener('change', e => { document.getElementById('topSpecialLink').href = e.target.value.trim() || 'special-procurement.html'; });
+
+  ['caseOrg', 'caseNo', 'caseName'].forEach(id => document.getElementById(id).addEventListener('input', () => { generateCommitteeMemo(); generateNotice(); renderAgenda(); generateMinutesDoc(); }));
+  document.getElementById('caseTier').addEventListener('change', e => {
+    document.getElementById('tierReminderBox').innerHTML = e.target.value === '巨額採購' ? '<div class="callout callout-warn">巨額採購請納入 CSR 子項。</div>' : '';
+  });
+  document.getElementById('caseCategory').addEventListener('change', renderPrelim);
+  document.getElementById('chkOsha').addEventListener('change', renderPrelim);
+
+  ['commTotal', 'commExternal', 'commAttend', 'commAttendExt'].forEach(id => document.getElementById(id).addEventListener('input', calcCommittee));
+  ['commLaw', 'commWgCount', 'commListOpen'].forEach(id => document.getElementById(id).addEventListener('change', generateCommitteeMemo));
+  document.getElementById('btnGenMemo').addEventListener('click', generateCommitteeMemo);
+  document.getElementById('btnCopyMemo').addEventListener('click', () => copyText('committeeMemoText'));
+
+  document.getElementById('btnAddCriterion').addEventListener('click', () => { criteria.push({ name: '新項目', isPrice: false, subs: [{ name: '子項', weight: 10 }] }); renderCriteria(); });
+  document.getElementById('btnResetCriteria').addEventListener('click', () => {
+    criteria = [
+      { name: '過去履約實績', isPrice: false, subs: [{ name: '相關專案實績與成果', weight: 15 }, { name: '履約品質與獲獎紀錄', weight: 5 }] },
+      { name: '執行團隊與計畫內容', isPrice: false, subs: [{ name: '團隊組織與人員學經歷', weight: 15 }, { name: '工作方法與期程規劃', weight: 30 }] },
+      { name: '價格之完整性及合理性', isPrice: true, subs: [{ name: '經費編列合理性與完整性', weight: 25 }] },
+      { name: '簡報及詢答', isPrice: false, subs: [{ name: '簡報表現與詢答完整性', weight: 10 }] }
+    ];
+    renderCriteria();
+  });
+  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnCopyScore').addEventListener('click', () => copyTable('scoreSheetPreview'));
+  document.getElementById('btnCopySummary').addEventListener('click', () => copyTable('summarySheetPreview'));
+  ['evalMethod', 'vendorCount', 'reviewerCount', 'passScore'].forEach(id => document.getElementById(id).addEventListener('change', renderCriteria));
+
+  document.getElementById('criteriaList').addEventListener('change', e => {
+    const t = e.target;
+    const mi = +t.dataset.mi, si = +t.dataset.si;
+    if (t.classList.contains('c-name')) criteria[mi].name = t.value;
+    if (t.classList.contains('c-price')) criteria[mi].isPrice = t.checked;
+    if (t.classList.contains('s-name')) criteria[mi].subs[si].name = t.value;
+    if (t.classList.contains('s-weight')) criteria[mi].subs[si].weight = +t.value || 0;
+    renderCriteria();
+  });
+  document.getElementById('criteriaList').addEventListener('click', e => {
+    const t = e.target;
+    const mi = +t.dataset.mi, si = +t.dataset.si;
+    if (t.classList.contains('c-del')) { criteria.splice(mi, 1); renderCriteria(); }
+    if (t.classList.contains('s-add')) { criteria[mi].subs.push({ name: '新子項', weight: 5 }); renderCriteria(); }
+    if (t.classList.contains('s-del')) { criteria[mi].subs.splice(si, 1); renderCriteria(); }
+  });
+
+  document.getElementById('btnSyncPrelim').addEventListener('click', renderPrelim);
+  document.getElementById('prelimVendors').addEventListener('change', renderPrelim);
+  document.getElementById('btnCopyPrelim').addEventListener('click', () => copyTable('prelimTableWrap'));
+
+  document.getElementById('noticeTabComm').addEventListener('click', () => { noticeType = 'committee'; document.getElementById('noticeTabComm').classList.add('active'); document.getElementById('noticeTabVend').classList.remove('active'); document.getElementById('ntAttendeesLabel').textContent = '出席委員'; generateNotice(); });
+  document.getElementById('noticeTabVend').addEventListener('click', () => { noticeType = 'vendor'; document.getElementById('noticeTabVend').classList.add('active'); document.getElementById('noticeTabComm').classList.remove('active'); document.getElementById('ntAttendeesLabel').textContent = '出席人員（勿揭露委員姓名）'; generateNotice(); });
+  ['ntDate', 'ntTime', 'ntPlace', 'ntChair', 'ntAttendees', 'ntVendors', 'ntObservers'].forEach(id => document.getElementById(id).addEventListener('input', generateNotice));
+  document.getElementById('btnGenNotice').addEventListener('click', generateNotice);
+  document.getElementById('btnCopyNotice').addEventListener('click', () => copyText('noticeOutput'));
+
+  document.getElementById('btnAddAgenda').addEventListener('click', () => { agendaItems.push({ time: '16:00 - 16:10', title: '新議程', owner: '承辦單位' }); renderAgenda(); });
+  document.getElementById('btnResetAgenda').addEventListener('click', () => {
+    agendaItems = [
+      { time: '14:00 - 14:05', title: '主席宣布開會並確認法定出席人數', owner: '召集人／承辦單位' },
+      { time: '14:05 - 14:15', title: '宣讀評選委員迴避、保密及公正評選注意事項', owner: '承辦單位' },
+      { time: '14:15 - 14:30', title: '工作小組報告初審意見', owner: '工作小組' },
+      { time: '14:30 - 15:30', title: '受評廠商簡報及詢答（簡報時其他廠商退席）', owner: '受評廠商／評選委員' },
+      { time: '15:30 - 16:00', title: '委員逐項討論、評分／評比及統計複核', owner: '評選委員／工作小組' },
+      { time: '16:00 - 16:15', title: '確認評選結果與決議事項、委員簽名彌封', owner: '全體委員' },
+      { time: '16:15', title: '散會', owner: '召集人' }
+    ];
+    renderAgenda();
+  });
+  document.getElementById('btnCopyAgenda').addEventListener('click', () => copyText('agendaTextOutput'));
+  document.getElementById('agendaTbody').addEventListener('change', e => {
+    const t = e.target, i = +t.dataset.i;
+    if (t.classList.contains('ag-time')) agendaItems[i].time = t.value;
+    if (t.classList.contains('ag-title')) agendaItems[i].title = t.value;
+    if (t.classList.contains('ag-owner')) agendaItems[i].owner = t.value;
+    renderAgenda();
+  });
+  document.getElementById('agendaTbody').addEventListener('click', e => {
+    if (e.target.classList.contains('ag-del')) { agendaItems.splice(+e.target.dataset.i, 1); renderAgenda(); }
+  });
+
+  document.getElementById('mnTemplate').addEventListener('change', () => {
+    pendingMinutesTemplate = null;
+    document.getElementById('minutesAutoHint').className = 'callout callout-info';
+    document.getElementById('minutesAutoHint').textContent = '已改為手動選擇範本。';
+    generateMinutesDoc();
+  });
+  ['mnRound', 'mnDate', 'mnTime', 'mnPlace', 'mnChair', 'mnRecorder', 'mnTotalMembers', 'mnTotalExperts', 'mnAttendMembers', 'mnAttendExperts', 'mnAttendNames', 'mnAbsentNames', 'mnObservers', 'mnBidders', 'mnMethodText', 'mnOrderResult', 'mnDisqualified', 'mnTieHandling', 'mnAdjournTime', 'mnObjection', 'mnScoreGap', 'mnDiffWg'].forEach(id => {
+    document.getElementById(id).addEventListener('change', generateMinutesDoc);
+  });
+  document.getElementById('btnGenMinutes').addEventListener('click', generateMinutesDoc);
+  document.getElementById('btnCopyMinutes').addEventListener('click', () => copyText('minutesGeneratedDoc'));
+
+  // 分段初始化
+  const inits = [calcCommittee, renderCriteria, renderPrelim, generateNotice, renderAgenda, generateMinutesDoc];
+  inits.forEach(fn => { try { fn(); } catch (err) { showErr(err.message); } });
+})();
+</script>
+</body>
+</html>
