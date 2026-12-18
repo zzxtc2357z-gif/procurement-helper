@@ -513,11 +513,11 @@
 
   function esc(s) {
     return String(s || '').replace(/[&<>"']/g, m => ({
-      '&': '&',
-      '<': '<',
-      '>': '>',
-      '"': '"',
-      "'": '''
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
     }[m]));
   }
   function isNoneText(v) {
@@ -574,6 +574,8 @@
   }
 
   function syncMinutesMethodFromEval() {
+    const tpl = document.getElementById('mnTemplate')?.value || 'C.27-2';
+    if (tpl === 'C.27-3') return;
     const methodVal = document.getElementById('evalMethod')?.value || 'rank_inc';
     const label = EVAL_METHOD_LABELS[methodVal] || '序位法，價格納入評比';
     const mnInput = document.getElementById('mnMethodText');
@@ -626,9 +628,7 @@
           hint.textContent = '已依引用文句自動套用：' + MINUTES_DIFFS[pendingMinutesTemplate].docTitle;
         }
       }
-      if (document.getElementById('mnTemplate').value !== 'C.27-3') {
-        syncMinutesMethodFromEval();
-      }
+      syncMinutesMethodFromEval();
       generateMinutesDoc();
     }
   }
@@ -936,9 +936,7 @@
     pendingMinutesTemplate = null;
     document.getElementById('minutesAutoHint').className = 'callout callout-info';
     document.getElementById('minutesAutoHint').textContent = '已改為手動選擇範本。';
-    if (document.getElementById('mnTemplate').value !== 'C.27-3') {
-      syncMinutesMethodFromEval();
-    }
+    syncMinutesMethodFromEval();
     generateMinutesDoc();
   });
   ['mnRound', 'mnDate', 'mnTime', 'mnPlace', 'mnChair', 'mnRecorder', 'mnTotalMembers', 'mnTotalExperts', 'mnAttendMembers', 'mnAttendExperts', 'mnAttendNames', 'mnAbsentNames', 'mnObservers', 'mnBidders', 'mnMethodText', 'mnOrderResult', 'mnDisqualified', 'mnTieHandling', 'mnAdjournTime', 'mnObjection', 'mnScoreGap', 'mnDiffWg'].forEach(id => {
