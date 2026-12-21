@@ -1331,7 +1331,7 @@
           <td>
             <input type="text" value="${escapeHtml(isLockedPrice ? FIXED_PRICE_NAME : c.name)}" ${isLockedPrice ? 'readonly' : ''}
                             oninput="criteria[${i}].name=this.value; saveState(); updateWordingHint(); updateIctHint();" />
-            ${isLockedPrice ? '<div class="muted" style="font-size:0.75rem;color:#92400e;">固定欄位（20%～50%）</div>' : ''}
+            ${isLockedPrice ? '<div class="muted" style="font-size:0.75rem;color:#92400e;">固定欄位（公版建議約20%～50%）</div>' : ''}
           </td>
                     <td><input type="text" value="${escapeHtml(c.desc)}" oninput="criteria[${i}].desc=this.value; saveState(); updateWordingHint(); updateIctHint();" /></td>
           <td><input type="number" class="num" value="${c.weight}" min="0" max="100" oninput="criteria[${i}].weight=Number(this.value||0); updateCriteriaTotal(); saveState();" /></td>
@@ -1922,8 +1922,10 @@ ${isSelect ? '（註：目前為「評選委員會」模式，請確認法源適
       calcPriceChecks();
       updateScopeHint();
       updateIctHint();
-      updateWordingHint();
+            updateWordingHint();
       checkC26Wording();
+      if (val('scoreSheetDraft')) showPrivacyHints('scoreSheetPrivacyHint');
+      if (val('meetingMinutesDraft')) showPrivacyHints('minutesPrivacyHint');
     }
     function resetAll() {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
