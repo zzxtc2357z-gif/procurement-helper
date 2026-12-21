@@ -1330,10 +1330,10 @@
         <tr class="${isLockedPrice ? 'price-fixed-row' : ''}">
           <td>
             <input type="text" value="${escapeHtml(isLockedPrice ? FIXED_PRICE_NAME : c.name)}" ${isLockedPrice ? 'readonly' : ''}
-              oninput="criteria[${i}].name=this.value; saveState();" />
+                            oninput="criteria[${i}].name=this.value; saveState(); updateWordingHint(); updateIctHint();" />
             ${isLockedPrice ? '<div class="muted" style="font-size:0.75rem;color:#92400e;">固定欄位（20%～50%）</div>' : ''}
           </td>
-          <td><input type="text" value="${escapeHtml(c.desc)}" oninput="criteria[${i}].desc=this.value; saveState();" /></td>
+                    <td><input type="text" value="${escapeHtml(c.desc)}" oninput="criteria[${i}].desc=this.value; saveState(); updateWordingHint(); updateIctHint();" /></td>
           <td><input type="number" class="num" value="${c.weight}" min="0" max="100" oninput="criteria[${i}].weight=Number(this.value||0); updateCriteriaTotal(); saveState();" /></td>
           <td><input type="text" value="${escapeHtml(c.adj || '無')}" oninput="criteria[${i}].adj=this.value; saveState();" /></td>
           <td class="center">
@@ -1518,7 +1518,7 @@
 二、${t}方式：採「${method}」，合格分數門檻為 ${pass} 分；經${g}出席委員過半數決定為符合需要者，始得辦理後續議價／比價。
 三、${t}項目及配分比例（合計 100%）：
 ${items}
-${isPriceIncludedMethod() ? '   ※ 本案價格納入評選／審，價格項目占比依法應介於 20% 至 50% 之間。\n' : ''}四、廠商簡報與答詢：依抽籤順序或須知規定進行簡報及答詢。
+${isPriceIncludedMethod() ? '   ※ ※ 本案價格納入評選／審，價格項目占比參考公版建議區間 20% 至 50%，並依招標文件與簽准內容辦理。\n' : ''}四、廠商簡報與答詢：依抽籤順序或須知規定進行簡報及答詢。
 五、保密與迴避：委員應公正辦理，遵守保密及利益迴避規定（含3年內曾任受評廠商董監事迴避）。`;
       saveState(); showToast(`已產生${t}須知草稿`);
     }
