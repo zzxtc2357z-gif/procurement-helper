@@ -897,7 +897,12 @@
   function renderAgenda() {
     document.getElementById('agendaTbody').innerHTML = agendaItems.map((it, i) => `<tr>
       <td><input type="text" class="ag-time" data-i="${i}" value="${esc(it.time)}" /></td>
-      <td><input type="text" class="ag-title" data-i="${i}" value="${esc(it.title)}" /></td>
+      <td>
+        <input type="text" class="ag-title" data-i="${i}" value="${esc(it.title)}" />
+        ${it.title.includes('審議規則第14條')
+          ? `<div class="no-print" style="margin-top:4px;"><a href="https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=A0030102&flno=14" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;color:#1e3a5f;text-decoration:underline;">🔗 採購評選委員會審議規則第14條（全國法規資料庫）</a></div>`
+          : ''}
+      </td>
       <td><input type="text" class="ag-owner" data-i="${i}" value="${esc(it.owner)}" /></td>
       <td class="center no-print"><button type="button" class="btn btn-danger btn-sm ag-del" data-i="${i}">刪</button></td>
     </tr>`).join('');
