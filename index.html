@@ -22,7 +22,7 @@
       --radius: 12px;
     }
 
-- { box-sizing: border-box; }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -783,7 +783,7 @@
         <div id="pane-memo" class="memo-pane active">
           <div class="calc-box">
             <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">
-              等標期、縮短原因（招標期限標準第4條第1項準用第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
+              等標期、縮短原因（招標期限標準第5條／第4條第1項準用第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
             </div>
             <div id="term4Notice" class="helper-note" style="margin-bottom:8px;color:#0f766e;font-weight:700;"></div>
 
@@ -971,6 +971,7 @@
       term2:        { name: "招標期限標準第2條", url: lawUrl("A0030093", "2") },
       term4:        { name: "招標期限標準第4條", url: lawUrl("A0030093", "4") },
       term4_1:      { name: "招標期限標準第4條之1", url: lawUrl("A0030093", "4-1") },
+      term5:        { name: "招標期限標準第5條", url: lawUrl("A0030093", "5") },
       term8:        { name: "招標期限標準第8條", url: lawUrl("A0030093", "8") },
       term9:        { name: "招標期限標準第9條", url: lawUrl("A0030093", "9") }
     };
@@ -1054,11 +1055,11 @@
         cats: ["service", "goods"],
         tiers: ["under"],
         prefTag: "quality",
-        laws: [LAWS.act23, LAWS.act49, LAWS.underAnn2],
-        scenario: "逾小額上限、未達150萬元，需綜合考量企劃內容、創意、執行能力或實績，擇符合需要者議價。",
+        laws: [LAWS.act23, LAWS.act49, LAWS.underAnn2, LAWS.term5],
+        scenario: "逾小額上限、未達150萬元，需綜合考量企劃內容、創意、執行能力或實績，擇符合需要者議價（等標期依招標期限標準第5條訂定5日以上合理期限）。",
         example: "活動策劃、培力課程、宣導影片、研究或顧問服務。",
         quote: (amtWan, typeLabel) =>
-          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第49條及本府未達公告金額採購招標辦法規定，公開取得書面報價單及企劃書，擇符合需要者辦理議價。`
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第49條、本府未達公告金額採購招標辦法及招標期限標準第5條規定，公開取得書面報價單及企劃書，擇符合需要者辦理議價。`
       },
       underLowest: {
         id: "underLowest",
@@ -1068,11 +1069,11 @@
         cats: ["service", "goods", "works"],
         tiers: ["under"],
         prefTag: "price",
-        laws: [LAWS.act23, LAWS.act49, LAWS.act52, LAWS.underAnn2],
-        scenario: "逾小額上限、未達150萬元，規格明確，以合於招標文件規定且價格最低者決標。",
+        laws: [LAWS.act23, LAWS.act49, LAWS.act52, LAWS.underAnn2, LAWS.term5],
+        scenario: "逾小額上限、未達150萬元，規格明確，以合於招標文件規定且價格最低者決標（等標期依招標期限標準第5條訂定5日以上合理期限）。",
         example: "制式設備、定期保養、場地租借、規格明確工程。",
         quote: (amtWan, typeLabel) =>
-          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第49條、第52條第1項第1款及本府未達公告金額採購招標辦法規定，公開取得書面報價單以最低標決標。`
+          `本案採購金額為新臺幣 ${formatNum(amtWan)} 萬元（未達公告金額，${typeLabel}），擬依政府採購法第49條、第52條第1項第1款、本府未達公告金額採購招標辦法及招標期限標準第5條規定，公開取得書面報價單以最低標決標。`
       },
       underOpenLowest: {
         id: "underOpenLowest",
@@ -1190,7 +1191,10 @@
       return `公告金額以上（${formatNum(amount)}萬 ≧ 150萬）`;
     }
 
-    function defaultBaseDaysByAmount(amt, type) {
+    function defaultBaseDaysByAmount(amt, type, methodId = state.selectedMethodId) {
+      if (amt < 150 && (methodId === "underProposal" || methodId === "underLowest")) {
+        return 5;
+      }
       const th = THRESHOLDS[type];
       if (amt < 150) return 7;
       if (amt < th.audit) return 14;
@@ -1320,10 +1324,21 @@
     }
 
     function selectMethod(methodId, triggerGuard = false) {
-      if (state.selectedMethodId !== methodId && methodId === "aboveOpenBest") {
+      const prevId = state.selectedMethodId;
+      if (prevId !== methodId && methodId === "aboveOpenBest") {
         state.c6AckForBest = false;
       }
       state.selectedMethodId = methodId;
+
+      const amt = Math.max(0, parseFloat(document.getElementById("amountInput").value) || 0);
+      const prevDefault = defaultBaseDaysByAmount(amt, state.type, prevId);
+      const nextDefault = defaultBaseDaysByAmount(amt, state.type, methodId);
+      const baseInp = document.getElementById("baseDays");
+      if (baseInp && Number(baseInp.value) === prevDefault) {
+        baseInp.value = nextDefault;
+        state.manualFinal4 = false;
+      }
+
       render();
       if (triggerGuard && methodId === "aboveOpenBest" && !state.c6AckForBest) {
         updateC6GuardModal(true);
@@ -1358,6 +1373,7 @@
       const th = THRESHOLDS[state.type];
       const hitAudit = amt >= th.audit;
       const hitHuge = amt >= th.huge;
+      const isTerm5Method = amt < 150 && (state.selectedMethodId === "underProposal" || state.selectedMethodId === "underLowest");
 
       document.getElementById("statusBanner").innerHTML = `
         <div class="status-top">
@@ -1369,7 +1385,7 @@
           </div>
         </div>
         <div style="font-size:0.84rem;color:#1e3a8a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
-          <span>招標期限標準第2條基準等標期建議：<strong>${defaultBaseDaysByAmount(amt, state.type)} 日</strong>（點選下方任一採購方式即可帶入招標文件簽）。</span>
+          <span>${isTerm5Method ? "招標期限標準第5條合理等標期建議" : "招標期限標準第2條基準等標期建議"}：<strong>${defaultBaseDaysByAmount(amt, state.type, state.selectedMethodId)} 日</strong>（點選下方任一採購方式即可帶入招標文件簽）。</span>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             ${amt >= 150 ? `<span style="font-size:0.78rem;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:3px 8px;border-radius:6px;">※ 請先「複製引用文句」，再到公告金額以上頁面</span>` : ""}
             <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html"}" target="_blank" rel="noopener noreferrer" title="${amt >= 150 ? "請先點選下方卡片的「複製引用句」，再前往公告金額以上頁面" : ""}">
@@ -1532,16 +1548,21 @@
 
       const picked = METHODS[state.selectedMethodId] || METHODS.aboveOpenLowest;
       const isArt4Selected = picked.id === "aboveLimSelected";
+      const isTerm5Selected = amtWan < 150 && (picked.id === "underProposal" || picked.id === "underLowest");
       const b = getMemoBracketFlags(amtWan, state.type, state.smallCap);
-      const baseDaysVal = document.getElementById("baseDays").value || defaultBaseDaysByAmount(amtWan, state.type);
+      const baseDaysVal = document.getElementById("baseDays").value || defaultBaseDaysByAmount(amtWan, state.type, picked.id);
       const reasonDaysVal = document.getElementById("reasonDays").value.trim() || "合理等標期理由";
       const shorten4 = document.getElementById("shortenDay4").value.trim() || "○";
 
       const term4Notice = document.getElementById("term4Notice");
       if (term4Notice) {
-        term4Notice.textContent = isArt4Selected
-          ? "※ 目前採購方式為第22條第1項第9款/第10款公開評選：說明四將套用「招標期限標準第4條第1項準用第2條」體例。"
-          : "";
+        if (isArt4Selected) {
+          term4Notice.textContent = "※ 目前採購方式為第22條第1項第9款/第10款公開評選：說明四將套用「招標期限標準第4條第1項準用第2條」體例。";
+        } else if (isTerm5Selected) {
+          term4Notice.textContent = "※ 目前為未達公告金額公開取得書面報價單／企劃書：說明四將套用「招標期限標準第5條（5日以上合理期限）」體例。";
+        } else {
+          term4Notice.textContent = "";
+        }
       }
 
       if (!state.manualFinal4) {
@@ -1583,7 +1604,9 @@
       const bracketName = getBracketName(amtWan, state.type);
       const item4Line = isArt4Selected
         ? `四、依「招標期限標準」第4條第1項準用同法第2條規定，機關依政府採購法第22條第1項第9款（或第10款）規定辦理公開評選，查本案屬${bracketName}之${TYPE_LABELS[state.type]}，等標期限不得少於${baseDaysVal}日${document.getElementById("chkGpa40").checked ? "（另已達GPA第11條第3項門檻者，基準等標期為40日）" : ""}。考量本案(${reasonDaysVal})，惟依同法第9條規定辦理縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），爰本案等標期擬訂為${final4}日。`
-        : `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`;
+        : isTerm5Selected
+          ? `四、本案屬未達公告金額採購，依政府採購法第49條及「招標期限標準」第5條規定，公開徵求廠商書面報價或企劃書，應訂定5日以上之合理期限（本次參考基準${baseDaysVal}日）。考量本案(${reasonDaysVal})，${sInfo.hasShortenSelection ? `併依第9條／GPA規定縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），` : ""}故本案等標期擬訂為${final4}日。`
+          : `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`;
 
       const memo = [
         `簽 於 ${memoUnit}`,
@@ -1667,7 +1690,8 @@
           state.type = btn.dataset.type;
           document.getElementById("baseDays").value = defaultBaseDaysByAmount(
             parseFloat(document.getElementById("amountInput").value) || 0,
-            state.type
+            state.type,
+            state.selectedMethodId
           );
           state.manualFinal4 = false;
           render();
@@ -1678,7 +1702,7 @@
       amtInp.addEventListener("input", () => {
         const v = parseFloat(amtInp.value) || 0;
         document.getElementById("budgetWan").value = v;
-        document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type);
+        document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type, state.selectedMethodId);
         state.manualFinal4 = false;
         render();
       });
@@ -1688,7 +1712,7 @@
           const v = parseFloat(btn.dataset.amt) || 0;
           amtInp.value = v;
           document.getElementById("budgetWan").value = v;
-          document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type);
+          document.getElementById("baseDays").value = defaultBaseDaysByAmount(v, state.type, state.selectedMethodId);
           state.manualFinal4 = false;
           render();
         });
@@ -1824,9 +1848,10 @@
         state.type = "service";
         state.manualFinal4 = false;
         state.c6AckForBest = false;
+        state.selectedMethodId = "aboveOpenLowest";
         amtInp.value = 500;
         document.getElementById("budgetWan").value = 500;
-        document.getElementById("baseDays").value = defaultBaseDaysByAmount(500, "service");
+        document.getElementById("baseDays").value = defaultBaseDaysByAmount(500, "service", state.selectedMethodId);
         document.getElementById("shortenDay4").value = "○";
         document.getElementById("finalDay4").value = "○";
         document.getElementById("rebidDay5").value = "○";
@@ -1836,7 +1861,6 @@
         state.emergency = false;
         state.limitedSpecial = false;
         state.pref = null;
-        state.selectedMethodId = "aboveOpenLowest";
 
         document.querySelectorAll("#typeGroup .type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === "service"));
         ["chkCoop", "chkDisablePriority", "chkIndigenous", "chkEmergency", "chkLimitedSpecial"].forEach(id => {
