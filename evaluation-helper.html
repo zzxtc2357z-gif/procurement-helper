@@ -265,6 +265,12 @@
             <div><label for="commAttendExt">出席外聘專家數</label><input type="number" id="commAttendExt" min="0" max="25" value="2" /></div>
           </div>
           <div id="committeeCheckResult"></div>
+          <div class="callout callout-warn">
+  <label class="inline-check" style="margin:0;">
+    <input type="checkbox" id="chkNotBanned" />
+    已於政府電子採購網檢核，委員均非「不得遴選為採購評選委員之人員名單」
+  </label>
+</div>
           <div class="grid grid-3" style="margin-top:10px;">
             <div>
               <label for="commLaw">評選法源／方式</label>
@@ -319,11 +325,26 @@
             <button type="button" class="btn btn-outline btn-sm" id="btnCopySummary">📋 複製總表</button>
           </div>
           <div id="criteriaList" style="margin-top:12px;"></div>
+          <div style="margin-top:10px;">
+  <label class="inline-check">
+    <input type="checkbox" id="chkIct" /> 本案屬資通系統籌獲／資訊服務採購（啟用資安配分檢核）
+  </label>
+</div>
           <div id="criteriaCheckBox"></div>
           <h3>預覽：委員評比／評分表</h3>
           <div id="scoreSheetPreview" class="table-wrap"></div>
           <h3>預覽：評比／評分總表</h3>
-          <div id="summarySheetPreview" class="table-wrap"></div>
+                    <div id="summarySheetPreview" class="table-wrap"></div>
+          <div class="callout callout-warn">
+            <strong>備註紅線提醒：</strong>
+            ① 評選結果彙總總表，除涉及個別廠商商業機密者外，投標廠商得申請閱覽、抄寫、複印或攝影，備註<strong>不得寫「不提供」</strong>。
+            ② 若本案不採行協商措施，備註<strong>不要寫</strong>「未達合格分不得列為協商及議價對象」。
+          </div>
+<div class="callout callout-warn">
+  <strong>備註紅線提醒：</strong>
+  ① 評選結果彙總總表，除涉及個別廠商商業機密者外，投標廠商得申請閱覽、抄寫、複印或攝影，備註<strong>不得寫「不提供」</strong>。
+  ② 若本案不採行協商措施，備註<strong>不要寫</strong>「未達合格分不得列為協商及議價對象」。
+</div>
         </div>
       </section>
 
@@ -489,6 +510,17 @@
   let isLocked = false;
   let pendingMinutesTemplate = null;
   let criteriaNoticeMsg = '';
+  let lastPrivacyWarn = false;
+
+  function renderNoticeWarnings() {
+    const txt = document.getElementById('noticeOutput').value;
+    let html = lastPrivacyWarn ? '<div class="callout callout-warn">🔒 廠商版請勿揭露委員姓名。</div>' : '';
+    if (noticeType === 'vendor' && /視同放棄|不得參與評選|取消資格|不予評選|喪失.*資格/.test(txt)) {
+      html += '<div class="callout callout-danger">⚠️ 通知單含「視同放棄／不得參與評選」等字眼：廠商未出席簡報及現場詢答，不影響其投標文件之有效性，請修改用語。</div>';
+    }
+    lastPrivacyWarn = warn;
+renderNoticeWarnings();
+  }
 
   function defaultCriteria() {
     return [
@@ -503,7 +535,7 @@
 
   let agendaItems = [
     { time: '14:00 - 14:05', title: '主席宣布開會並確認法定出席人數', owner: '召集人／承辦單位' },
-    { time: '14:05 - 14:15', title: '宣讀評選委員迴避、保密及公正評選注意事項', owner: '承辦單位' },
+    { time: '14:05 - 14:15', title: '宣讀評選委員辭職／解聘（審議規則第14條）、保密及公正評選注意事項', owner: '承辦單位' },
     { time: '14:15 - 14:30', title: '工作小組報告初審意見', owner: '工作小組' },
     { time: '14:30 - 15:30', title: '受評廠商簡報及詢答（簡報時其他廠商退席）', owner: '受評廠商／評選委員' },
     { time: '15:30 - 16:00', title: '委員逐項討論、評分／評比及統計複核', owner: '評選委員／工作小組' },
@@ -697,14 +729,17 @@
     const ext = document.getElementById('commExternal').value || 2;
     const wg = document.getElementById('commWgCount').value || 3;
     const listOpen = document.getElementById('commListOpen').value;
+    const bannedLine = document.getElementById('chkNotBanned').checked
+  ? '已於政府電子採購網檢核，擬聘委員均非「不得遴選為採購評選委員之人員名單」。'
+  : '（待辦）簽核前請至政府電子採購網檢核擬聘委員是否屬「不得遴選為採購評選委員之人員名單」。';
     document.getElementById('committeeMemoText').value =
 `主旨：為辦理「${name}」（案號：${no}），擬成立採購評選委員會及工作小組，謹請 鑒核。
 說明：
 一、依${law}辦理。
 二、委員 ${total} 人（外聘專家學者 ${ext} 人），由${org}遴聘。
 三、委員名單：${listOpen}。
-四、工作小組 ${wg} 人。`;
-  }
+四、工作小組 ${wg} 人。
+五、${bannedLine}`;
 
   function getFlatSubs() {
     const rows = [];
@@ -733,10 +768,74 @@
 
     const total = criteria.reduce((a, c) => a + c.subs.reduce((x, y) => x + (+y.weight || 0), 0), 0);
     const noticeHtml = criteriaNoticeMsg ? `<div class="callout callout-info">${esc(criteriaNoticeMsg)}</div>` : '';
-    const sumHtml = total === 100
+        const sumHtml = total === 100
       ? '<div class="callout callout-ok">配分總計 100%。</div>'
       : `<div class="callout callout-danger">配分總計 ${total}%（應為 100%）。</div>`;
-    document.getElementById('criteriaCheckBox').innerHTML = noticeHtml + sumHtml;
+
+    // ===== 評選辦法防呆檢核 =====
+    const subSum = c => c.subs.reduce((a, b) => a + (+b.weight || 0), 0);
+    const methodNow = document.getElementById('evalMethod').value;
+    const priceIncluded = methodNow === 'rank_inc' || methodNow === 'score_inc';
+    const checks = [];
+
+    // (1) 價格占比 20%~50%（辦法第16條第3項）
+    if (priceIncluded) {
+      const priceItems = criteria.filter(c => c.isPrice);
+      if (!priceItems.length) {
+        checks.push('<div class="callout callout-danger">⚠️ 目前選擇「價格納入評比／評分」，但尚未勾選任何「價格」主項。</div>');
+      } else {
+        const pw = priceItems.reduce((a, c) => a + subSum(c), 0);
+        checks.push(pw >= 20 && pw <= 50
+          ? `<div class="callout callout-ok">價格占比 ${pw}%，符合 20%～50% 規定（辦法第16條第3項）。</div>`
+          : `<div class="callout callout-danger">⚠️ 價格占比 ${pw}%，須介於 20%～50%（《最有利標評選辦法》第16條第3項）。</div>`);
+        const mixed = [];
+        priceItems.forEach(c => c.subs.forEach(s => {
+          if (/創意|加值|回饋|服務|簡報|詢答/.test(s.name)) mixed.push(s.name);
+        }));
+        if (mixed.length) {
+          checks.push(`<div class="callout callout-warn">⚠️ 價格主項下疑似混入非價格子項（${esc(mixed.join('、'))}），價格項目應僅評比價格（經費編列之合理性），請移至其他主項。</div>`);
+        }
+      }
+    }
+
+    // (2) 簡報及詢答 <= 20%，且應單獨列項（辦法第10條第2項）
+    let pres = 0, presSeparate = false;
+    criteria.forEach(c => {
+      if (/簡報|詢答/.test(c.name)) { pres += subSum(c); presSeparate = true; }
+      else c.subs.forEach(s => { if (/簡報|詢答/.test(s.name)) pres += (+s.weight || 0); });
+    });
+    if (pres > 20) {
+      checks.push(`<div class="callout callout-danger">⚠️ 簡報及詢答合計 ${pres}%，不得逾 20%（《最有利標評選辦法》第10條第2項）。</div>`);
+    }
+    if (pres > 0 && !presSeparate) {
+      checks.push('<div class="callout callout-warn">⚠️ 簡報／詢答應單獨列為主項評分，以免廠商未出席時無法明確給予 0 分。</div>');
+    } else if (pres === 0) {
+      checks.push('<div class="callout callout-info">提醒：未設「簡報及詢答」項目；如需辦理簡報，請單獨列項（配分不得逾 20%）。</div>');
+    }
+
+    // (3) 不得列「回饋」項目
+    const feedbackHits = [];
+    criteria.forEach(c => {
+      if (/回饋/.test(c.name)) feedbackHits.push(c.name);
+      c.subs.forEach(s => { if (/回饋/.test(s.name)) feedbackHits.push(s.name); });
+    });
+    if (feedbackHits.length) {
+      checks.push(`<div class="callout callout-warn">⚠️ 項目名稱含「回饋」（${esc(feedbackHits.join('、'))}）：依資訊服務採購作業指引，評選項目不得列「回饋」項目，建議改列具體評選內容。</div>`);
+    }
+
+    // (3) 資通案件資安配分
+    if (document.getElementById('chkIct').checked) {
+      const secW = criteria.reduce((a, c) => {
+        let w = /資安|資通安全|資訊安全/.test(c.name) ? subSum(c) : 0;
+        if (!w) c.subs.forEach(s => { if (/資安|資通安全|資訊安全/.test(s.name)) w += (+s.weight || 0); });
+        return a + w;
+      }, 0);
+      checks.push(secW >= 10
+        ? `<div class="callout callout-ok">資安配分 ${secW}%，已達 10% 以上。</div>`
+        : `<div class="callout callout-warn">⚠️ 資安配分目前 ${secW}%：涉資通系統籌獲案，資安作為配分至少占總分 10%（資通系統或服務占比低於 10% 者，至少 5%），請依資通系統籌獲各階段資安強化措施確認。</div>`);
+    }
+
+    document.getElementById('criteriaCheckBox').innerHTML = noticeHtml + sumHtml + checks.join('');
 
     const vCount = Math.max(1, +document.getElementById('vendorCount').value || 3);
     const rCount = Math.max(1, +document.getElementById('reviewerCount').value || 5);
@@ -751,6 +850,7 @@
     document.getElementById('summarySheetPreview').innerHTML =
       `<table><thead><tr><th>廠商</th>${Array.from({ length: rCount }, (_, i) => `<th class="center">委員${i + 1}</th>`).join('')}<th class="center">平均</th></tr></thead><tbody>` +
       vendors.map(v => `<tr><td>${v}</td>${Array.from({ length: rCount }, () => '<td></td>').join('')}<td></td></tr>`).join('') +
+      `<tr><td colspan="${rCount + 2}" style="text-align:left;">備註：本表簽報機關首長或其授權人員核定後，除涉及個別廠商之商業機密者外，投標廠商得申請閱覽、抄寫、複印或攝影。平均總評分未達合格分數者，不列入合格廠商，不予排序。</td></tr>` +
       `</tbody></table>`;
   }
 
@@ -873,7 +973,9 @@
     renderPrelim();
     generateMinutesDoc();
   });
-  document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+  document.getElementById('chkIct').addEventListener('change', renderCriteria);
+    document.getElementById('chkIct').addEventListener('change', renderCriteria);
   document.getElementById('btnCopyScore').addEventListener('click', () => copyTable('scoreSheetPreview'));
   document.getElementById('btnCopySummary').addEventListener('click', () => copyTable('summarySheetPreview'));
 
@@ -910,13 +1012,14 @@
   document.getElementById('noticeTabVend').addEventListener('click', () => { noticeType = 'vendor'; document.getElementById('noticeTabVend').classList.add('active'); document.getElementById('noticeTabComm').classList.remove('active'); document.getElementById('ntAttendeesLabel').textContent = '出席人員（勿揭露委員姓名）'; generateNotice(); });
   ['ntDate', 'ntTime', 'ntPlace', 'ntChair', 'ntAttendees', 'ntVendors', 'ntObservers'].forEach(id => document.getElementById(id).addEventListener('input', generateNotice));
   document.getElementById('btnGenNotice').addEventListener('click', generateNotice);
+    document.getElementById('noticeOutput').addEventListener('input', renderNoticeWarnings);
   document.getElementById('btnCopyNotice').addEventListener('click', () => copyText('noticeOutput'));
 
   document.getElementById('btnAddAgenda').addEventListener('click', () => { agendaItems.push({ time: '16:00 - 16:10', title: '新議程', owner: '承辦單位' }); renderAgenda(); });
   document.getElementById('btnResetAgenda').addEventListener('click', () => {
     agendaItems = [
       { time: '14:00 - 14:05', title: '主席宣布開會並確認法定出席人數', owner: '召集人／承辦單位' },
-      { time: '14:05 - 14:15', title: '宣讀評選委員迴避、保密及公正評選注意事項', owner: '承辦單位' },
+      { time: '14:05 - 14:15', title: '宣讀評選委員辭職／解聘（審議規則第14條）、保密及公正評選注意事項', owner: '承辦單位' },
       { time: '14:15 - 14:30', title: '工作小組報告初審意見', owner: '工作小組' },
       { time: '14:30 - 15:30', title: '受評廠商簡報及詢答（簡報時其他廠商退席）', owner: '受評廠商／評選委員' },
       { time: '15:30 - 16:00', title: '委員逐項討論、評分／評比及統計複核', owner: '評選委員／工作小組' },
