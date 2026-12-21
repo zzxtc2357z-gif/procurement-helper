@@ -532,7 +532,6 @@
     .eval-jump-btn.below { background: #0f766e; border-color: #0f766e; }
     .eval-jump-btn.below:hover { background: #0d9488; }
 
-    /* 最有利標防呆彈窗 */
     .c6-guard-backdrop {
       position: fixed;
       inset: 0;
@@ -784,12 +783,13 @@
         <div id="pane-memo" class="memo-pane active">
           <div class="calc-box">
             <div style="font-weight:700;color:#1e3a8a;margin-bottom:8px;">
-              等標期、縮短原因（招標期限標準第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
+              等標期、縮短原因（招標期限標準第4條第1項準用第2條、第9條、GPA第11條第5項）及流標重行招標（第8條／採購法第48條）設定
             </div>
+            <div id="term4Notice" class="helper-note" style="margin-bottom:8px;color:#0f766e;font-weight:700;"></div>
 
             <div class="two-col" style="margin-bottom:10px;">
               <div>
-                <label style="font-size:0.78rem;color:var(--muted);">招標期限標準第2條基準等標期（自動帶入，可微調）</label>
+                <label style="font-size:0.78rem;color:var(--muted);">基準等標期（自動帶入，可微調）</label>
                 <input type="number" id="baseDays" min="1" value="14" />
               </div>
               <div>
@@ -969,6 +969,8 @@
       coopLaw5:     { name: "共同供應契約實施辦法第5條", url: lawUrl("A0030081", "5") },
       coopLaw7:     { name: "共同供應契約實施辦法第7條", url: lawUrl("A0030081", "7") },
       term2:        { name: "招標期限標準第2條", url: lawUrl("A0030093", "2") },
+      term4:        { name: "招標期限標準第4條", url: lawUrl("A0030093", "4") },
+      term4_1:      { name: "招標期限標準第4條之1", url: lawUrl("A0030093", "4-1") },
       term8:        { name: "招標期限標準第8條", url: lawUrl("A0030093", "8") },
       term9:        { name: "招標期限標準第9條", url: lawUrl("A0030093", "9") }
     };
@@ -1024,7 +1026,7 @@
         cats: ["service", "goods", "works"],
         tiers: ["small", "under", "above"],
         prefTag: null,
-        laws: [LAWS.act105],
+        laws: [LAWS.act105, LAWS.term4_1],
         scenario: "因人民生命、身體、健康、財產遭遇緊急危難，需緊急處置之採購。",
         example: "災害搶險搶修、緊急調度物資或機具。",
         quote: (amtWan, typeLabel) =>
@@ -1108,7 +1110,7 @@
         cats: ["service"],
         tiers: ["above"],
         prefTag: "quality",
-        laws: [LAWS.act22, LAWS.act56, LAWS.term2],
+        laws: [LAWS.act22, LAWS.act56, LAWS.term4, LAWS.term2],
         scenario: "150萬元以上勞務採購，屬專業／技術／資訊服務或設計競賽，經公開評選優勝廠商後議價。",
         example: "資訊系統建置維運、大型活動／展覽統包、顧問或技術服務。",
         quote: (amtWan, typeLabel) =>
@@ -1194,6 +1196,14 @@
       if (amt < th.audit) return 14;
       if (amt < th.huge) return 21;
       return 28;
+    }
+
+    function getBracketName(amt, type) {
+      const th = THRESHOLDS[type];
+      if (amt < 150) return "未達公告金額";
+      if (amt < th.audit) return "公告金額以上未達查核金額";
+      if (amt < th.huge) return "查核金額以上未達巨額";
+      return "巨額";
     }
 
     function getMemoBracketFlags(amt, type, smallCap) {
@@ -1521,10 +1531,18 @@
       const chkTransferPwd = document.getElementById("chkTransferPwd").checked;
 
       const picked = METHODS[state.selectedMethodId] || METHODS.aboveOpenLowest;
+      const isArt4Selected = picked.id === "aboveLimSelected";
       const b = getMemoBracketFlags(amtWan, state.type, state.smallCap);
       const baseDaysVal = document.getElementById("baseDays").value || defaultBaseDaysByAmount(amtWan, state.type);
       const reasonDaysVal = document.getElementById("reasonDays").value.trim() || "合理等標期理由";
       const shorten4 = document.getElementById("shortenDay4").value.trim() || "○";
+
+      const term4Notice = document.getElementById("term4Notice");
+      if (term4Notice) {
+        term4Notice.textContent = isArt4Selected
+          ? "※ 目前採購方式為第22條第1項第9款/第10款公開評選：說明四將套用「招標期限標準第4條第1項準用第2條」體例。"
+          : "";
+      }
 
       if (!state.manualFinal4) {
         document.getElementById("finalDay4").value = calcFinalDay4();
@@ -1562,6 +1580,10 @@
         : `五、□倘招標結果未達3家合格廠商投標而流標，擬同意辦理第2次或第2次以上招標，並依政府採購法第48條及「招標期限標準」第8條規定，等標期縮短至${rebid5}日（${sInfo.rebidRangeMemoText}），且開標不受未達3家廠商之限制。`;
 
       const transferPwdText = chkTransferPwd ? "■移請本府工務局" : "□移請本府工務局";
+      const bracketName = getBracketName(amtWan, state.type);
+      const item4Line = isArt4Selected
+        ? `四、依「招標期限標準」第4條第1項準用同法第2條規定，機關依政府採購法第22條第1項第9款（或第10款）規定辦理公開評選，查本案屬${bracketName}之${TYPE_LABELS[state.type]}，等標期限不得少於${baseDaysVal}日${document.getElementById("chkGpa40").checked ? "（另已達GPA第11條第3項門檻者，基準等標期為40日）" : ""}。考量本案(${reasonDaysVal})，惟依同法第9條規定辦理縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），爰本案等標期擬訂為${final4}日。`
+        : `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`;
 
       const memo = [
         `簽 於 ${memoUnit}`,
@@ -1571,7 +1593,7 @@
         `一、${descText}`,
         `二、本案採購金額為新臺幣 ${formatNum(amtYuan)} 元整（約 ${formatNum(amtWan)} 萬元，${TYPE_LABELS[state.type]}），屬(${tierCheckLine})，(□但屬公共工程招標文件公開閱覽制度實施要點第2點第○款除外，免辦理公開閱覽)，擬依${picked.quote(amtWan, TYPE_LABELS[state.type])}`,
         `三、本案預算金額為新臺幣 ${formatNum(budgetYuan)} 元整（約 ${formatNum(budgetWan)} 萬元），所需經費擬由${yearOrg}預算「${planText}」核實支應${nonCurrLine}。（詳附件○）`,
-        `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`,
+        item4Line,
         rebidSection,
         `六、檢陳本案招標文件(投標須知、契約條款等)。（詳附件○）`,
         `擬辦：本案如奉核可，擬依政府採購法及相關規定(${transferPwdText})辦理後續招標事宜。`,
