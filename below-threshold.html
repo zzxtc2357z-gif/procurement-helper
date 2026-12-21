@@ -470,7 +470,9 @@
           <span style="font-size:0.85rem;font-weight:600;color:#374151;">疊加特殊法規：</span>
           <label><input type="checkbox" id="flagIndigenous" onchange="updateVisibility()" /> 第六類：履約地點位於原住民地區</label>
           <label><input type="checkbox" id="flagPriority" onchange="updateVisibility()" /> 第七類：優先採購身心障礙福利機構／庇護工場</label>
+          <label><input type="checkbox" id="flagIct" onchange="updateIctHint(); saveState()" /> 資通案參考（顯示資安提醒）</label>
         </div>
+        <div id="ictHint" class="callout hidden no-print"></div>
 
         <div class="switch-row">
           <div>
@@ -493,6 +495,7 @@
           如您確定改採「評選委員會」用語或準用／適用最有利標程序，請確認已符合採購法第 94 條（委員 5 人以上、外聘專家學者不得少於 1/3、工作小組至少 3 人等）及相關上級核准規定。
         </div>
 
+        <div id="evalScopeHint" class="callout callout-warn hidden no-print"></div>
         <div id="cat4Hint" class="callout callout-warn hidden">
           政策提醒（5.3）：未達公告金額採購仍應優先考量依採購法第 49 條公開取得 3 家以上書面報價或企劃書方式辦理；如採公開招標最低標，參採公告金額以上 2.1 程序。
           <span class="badge badge-warn">4-A 參採附件提醒</span>
@@ -617,6 +620,7 @@
           <span id="criteriaWarn" class="badge badge-ok">合計正確（100%）</span>
           <span id="priceWeightBadge" class="badge badge-ok hidden">價格配分檢核</span>
         </div>
+        <div id="criteriaWordHint" class="no-print"></div>
 
         <h3 id="noticeHeading">評審須知草稿生成器</h3>
         <div class="inline-group">
@@ -727,6 +731,7 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="genScoreSheetsDraft()">產生／更新 C.19 評分表及總表草稿</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="copyText('scoreSheetDraft')">複製草稿</button>
         </div>
+        <div id="scoreSheetPrivacyHint" class="callout hidden no-print"></div>
         <textarea id="scoreSheetDraft" style="margin-top:8px; min-height:240px;" placeholder="點擊上方按鈕產生委員評分表（含彌封簽名欄）、評分總表（含標價／總評分／平均總評分／是否合格／其他記事）與同分處理表..." oninput="saveState()"></textarea>
       </div>
     </section>
@@ -782,14 +787,16 @@
           <button type="button" class="btn btn-primary btn-sm" onclick="genC26Notice()">產生／更新 C.26（廠商）</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="copyText('c26NoticeDraft')">複製 C.26</button>
         </div>
-        <textarea id="c26NoticeDraft" style="margin-top:8px;" oninput="saveState()"></textarea>
+        <div id="c26WarnBox" class="no-print"></div>
+<textarea id="c26NoticeDraft" style="margin-top:8px;" oninput="saveState(); checkC26Wording()"></textarea>
 
         <h3 id="meetingMinutesHeading">C.27-4 會議紀錄草稿（V7.0 對齊）</h3>
         <div class="inline-group">
           <button type="button" class="btn btn-primary btn-sm" onclick="genMeetingMinutes()">產生／更新 C.27-4 紀錄</button>
           <button type="button" class="btn btn-outline btn-sm" onclick="copyText('meetingMinutesDraft')">複製紀錄</button>
         </div>
-        <textarea id="meetingMinutesDraft" style="margin-top:8px;" oninput="saveState()"></textarea>
+        <div id="minutesPrivacyHint" class="callout hidden no-print"></div>
+<textarea id="meetingMinutesDraft" style="margin-top:8px;" oninput="saveState()"></textarea>
 
         <h3>C.29 會議紀錄通知函稿（V4.0 對齊）</h3>
         <div class="inline-group">
@@ -985,7 +992,7 @@
     const FIXED_PRICE_NAME = '價格（計畫經費編列之合理性）';
     const FIELD_IDS = [
       'caseCategory', 'procurementType', 'caseName', 'caseNo', 'budgetAmount',
-      'agencyName', 'monitorRule', 'bidRulePoint', 'flagIndigenous', 'flagPriority',
+      'agencyName', 'monitorRule', 'bidRulePoint', 'flagIndigenous', 'flagPriority', 'flagIct',
       'evalEnabled', 'evalTermMode', 'estimatedAmount', 'floorPrice', 'lowestBid',
       'chkFloorSkip', 'chkB131', 'chkEvalConf',
       'evalMethod', 'passScore', 'evalDate', 'evalTime', 'evalNoticeDraft',
@@ -1055,7 +1062,77 @@
         showToast('此為預留連結：可於程式碼 LINK_CONFIG.specialProcurementUrl 填入實際網址');
       }
     }
+// ===== 未達公告金額新增提醒功能 =====
+    function updateScopeHint() {
+      const box = document.getElementById('evalScopeHint');
+      if (!box) return;
+      const isSelect = val('evalTermMode') === 'select';
+      const budget = parseFloat(val('budgetAmount'));
+      const est = parseFloat(val('estimatedAmount'));
+      const over = (!Number.isNaN(budget) && budget >= ANNOUNCEMENT_THRESHOLD) || (!Number.isNaN(est) && est >= ANNOUNCEMENT_THRESHOLD);
+      if (isSelect || over) {
+        box.innerHTML = '<strong>📌 分流提醒：</strong>若本案採「參考最有利標精神」辦理，仍以招標文件及簽准內容為準，免強制套用採購法第 94 條成立評選委員會；若金額已達公告金額以上或改採準用／適用最有利標，請改至「公告金額以上」頁面並依該程序辦理。';
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
 
+    function updateIctHint() {
+      const box = document.getElementById('ictHint');
+      if (!box) return;
+      const type = val('procurementType');
+      const manual = val('flagIct');
+      let auto = false;
+      if (type === '勞務' || type === '財物') {
+        const re = /資安|資通|資訊系統/;
+        auto = criteria.some(c => re.test(c.name || '') || re.test(c.desc || ''));
+      }
+      if (manual || auto) {
+        box.className = 'callout callout-warn no-print';
+        box.innerHTML = '<strong>🔐 資通／資安提醒：</strong>' + (auto && !manual ? '項目或說明含「資安、資通、資訊系統」字樣。' : '') +
+          '請依本案招標文件及機關資安要求確認是否需列資安項目及配分；公告金額以上案件的相關法定比率，未達公告金額案件不當然適用。';
+      } else {
+        box.className = 'callout hidden no-print';
+        box.innerHTML = '';
+      }
+    }
+
+    function updateWordingHint() {
+      const box = document.getElementById('criteriaWordHint');
+      if (!box) return;
+      const re = /回饋|贈送|免費加碼/;
+      const hits = [];
+      criteria.forEach(c => {
+        if (re.test(c.name || '') || re.test(c.desc || '')) hits.push(c.name || '(未命名)');
+      });
+      box.innerHTML = hits.length
+        ? `<div class="callout callout-warn no-print">⚠️ 項目「${escapeHtml(hits.join('、'))}」含「回饋、贈送、免費加碼」等字眼：建議避免列回饋條款，改列具體履約或服務內容。</div>`
+        : '';
+    }
+
+    function checkC26Wording() {
+      const box = document.getElementById('c26WarnBox');
+      const el = document.getElementById('c26NoticeDraft');
+      if (!box || !el) return;
+      const txt = el.value;
+      if (/視同放棄|取消資格|不得參與/.test(txt)) {
+        box.innerHTML = '<div class="callout callout-danger no-print">⚠️ 通知單含「視同放棄／取消資格／不得參與」等字眼：未出席簡報或答詢是否影響投標效力、如何計分，應依本案招標文件規定，避免誤寫。</div>';
+      } else {
+        box.innerHTML = '';
+      }
+    }
+
+    function showPrivacyHints(target) {
+      const msg = '<strong>🔒 閱覽與遮蔽提醒：</strong>涉及個別廠商商業機密、個人資料或委員身分之內容應予遮蔽；閱覽、抄寫、複印等依規定及招標文件辦理。';
+      const targets = target ? [target] : ['scoreSheetPrivacyHint', 'minutesPrivacyHint'];
+      targets.forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.className = 'callout no-print';
+        b.innerHTML = msg;
+      });
+    }
     function isPriceIncludedMethod() {
       return val('evalMethod').includes('價格納入');
     }
@@ -1288,6 +1365,11 @@
       } else {
         priceBadge.classList.add('hidden');
       }
+    } else {
+        priceBadge.classList.add('hidden');
+      }
+      updateWordingHint();
+      updateIctHint();
     }
 
     function addCriterion() { criteria.push({ name: '新項目', desc: '', weight: 0, adj: '無', fixedPrice: false }); renderCriteria(); saveState(); }
