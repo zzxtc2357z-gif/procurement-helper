@@ -650,7 +650,7 @@
     }
     setLocked(false);
     pendingMinutesTemplate = detectTemplate(txt);
-    const sp = document.getElementById('cfgSpecialUrl').value.trim() || '[https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html](https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html)';
+    const sp = document.getElementById('cfgSpecialUrl').addEventListener('change', e => { document.getElementById('topSpecialLink').href = e.target.value.trim() || 'https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html'; });
     const warn = ['緊急採購', '共同供應契約', '共通性採購', '預約式採購'].some(k => txt.includes(k))
       ? `<div class="callout callout-warn">建議改前往 <a href="${esc(sp)}">特殊採購頁面</a>。</div>` : '';
     if (isLowestBidQuote(txt) && !txt.includes('評分及格最低標') && !txt.includes('64條之2')) {
