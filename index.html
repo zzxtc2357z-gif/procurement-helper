@@ -22,7 +22,7 @@
       --radius: 12px;
     }
 
-    * { box-sizing: border-box; }
+- { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -1360,9 +1360,12 @@
         </div>
         <div style="font-size:0.84rem;color:#1e3a8a;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;">
           <span>招標期限標準第2條基準等標期建議：<strong>${defaultBaseDaysByAmount(amt, state.type)} 日</strong>（點選下方任一採購方式即可帶入招標文件簽）。</span>
-          <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html"}" target="_blank" rel="noopener noreferrer">
-            ${amt >= 150 ? "↗ 前往公告金額以上評選作業小幫手" : "↗ 前往未達公告金額採購小幫手"}
-          </a>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+            ${amt >= 150 ? `<span style="font-size:0.78rem;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:3px 8px;border-radius:6px;">※ 請先「複製引用文句」，再到公告金額以上頁面</span>` : ""}
+            <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html"}" target="_blank" rel="noopener noreferrer" title="${amt >= 150 ? "請先點選下方卡片的「複製引用句」，再前往公告金額以上頁面" : ""}">
+              ${amt >= 150 ? "↗ 前往公告金額以上評選作業小幫手" : "↗ 前往未達公告金額採購小幫手"}
+            </a>
+          </div>
         </div>
       `;
 
@@ -1377,7 +1380,7 @@
       }
       const belowJumpHtml = amt < 150
         ? `<div class="warn-box" style="background:#f0fdfa;border-color:#14b8a6;color:#0f766e;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-             <div><strong>目前金額屬未達公告金額（${formatNum(amt)} 萬元 &lt; 150 萬元）：</strong>可直接跳轉至未達公告金額採購小幫手辦理後續檢核與草稿。</div>
+             <div><strong>目前金額屬未達公告金額（${formatNum(amt)} 萬元 < 150 萬元）：</strong>可直接跳轉至未達公告金額採購小幫手辦理後續檢核與草稿。</div>
              <a class="eval-jump-btn below" href="https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html" target="_blank" rel="noopener noreferrer">↗ 前往未達公告金額採購小幫手</a>
            </div>`
         : "";
@@ -1492,8 +1495,8 @@
               <button type="button" class="action-btn copy-quote-btn" data-quote="${quoteText}">📋 複製引用句</button>
             </div>
             ${["aboveOpenBest", "aboveLimSelected", "aboveOpenScorePrice", "underProposal"].includes(m.id) ? `
-             <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html"}" target="_blank" rel="noopener noreferrer">
-                ${amt >= 150 ? "↗ 評選作業小幫手（公告金額以上）" : "↗ 未達公告金額採購小幫手"}
+             <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html"}" target="_blank" rel="noopener noreferrer" title="${amt >= 150 ? "請先點選左側「複製引用句」，再前往公告金額以上頁面" : ""}">
+                ${amt >= 150 ? "↗ 先複製引用文句，再前往評選作業小幫手（公告金額以上）" : "↗ 未達公告金額採購小幫手"}
               </a>
             ` : ""}
           </div>
@@ -1834,4 +1837,3 @@
   </script>
 </body>
 </html>
-```[cite: 31]
