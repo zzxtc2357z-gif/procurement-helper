@@ -434,7 +434,7 @@
           </div>
           <div>
             <label for="procurementType">採購類別</label>
-            <select id="procurementType" onchange="saveState()">
+            <select id="procurementType" onchange="updateIctHint(); saveState()">
               <option value="勞務">勞務採購</option>
               <option value="財物">財物採購</option>
               <option value="工程">工程採購</option>
@@ -590,7 +590,7 @@
 
         <div id="priceRatioReminder" class="callout callout-warn hidden">
           <strong>📌 價格納入評選／審提醒（依公版 C.17 / C.19）：</strong>
-          已自動固定「<strong>價格（計畫經費編列之合理性）</strong>」欄位（不可刪除），請確保其配分占比介於 <strong>20% 至 50%</strong> 之間。
+          已自動固定「<strong>價格（計畫經費編列之合理性）</strong>」欄位（不可刪除），公版建議其配分占比約 <strong>20% 至 50%</strong>；未達公告金額案件請依招標文件與簽准內容核對。
         </div>
 
         <div class="table-wrap" style="margin-top:8px;">
@@ -1202,7 +1202,8 @@
       if (tabId === 'page-meeting') updateMeetingSyncBadge();
     }
 
-    function checkAnnouncementThreshold() {
+        function checkAnnouncementThreshold() {
+      updateScopeHint();
       const budget = parseFloat(val('budgetAmount'));
       const est = parseFloat(val('estimatedAmount'));
       const reasons = [];
@@ -1235,8 +1236,9 @@
     function onEvalTermModeChange() {
       const isSelect = val('evalTermMode') === 'select';
       document.getElementById('evalTermWarning').classList.toggle('hidden', !isSelect);
-      if (isSelect) showToast('已切換為「評選委員會」模式，請參閱紅色警語核對法源');
+            if (isSelect) showToast('已切換為「評選委員會」模式，請參閱紅色警語核對法源');
       updateEvalLabels();
+      updateScopeHint();
       saveState();
     }
     function updateEvalLabels() {
@@ -1262,8 +1264,10 @@
       document.getElementById('secCat5').classList.toggle('hidden', !show5);
       document.getElementById('secCat6').classList.toggle('hidden', !show6);
       document.getElementById('secCat7').classList.toggle('hidden', !show7);
-      document.getElementById('specialEmptyHint').classList.toggle('hidden', show5 || show6 || show7);
+            document.getElementById('specialEmptyHint').classList.toggle('hidden', show5 || show6 || show7);
       updateEvalLabels();
+      updateScopeHint();
+      updateIctHint();
       saveState();
     }
 
@@ -1355,17 +1359,14 @@
         const priceItem = criteria.find(c => c.fixedPrice || c.name.includes('價格'));
         const pw = priceItem ? Number(priceItem.weight || 0) : 0;
         priceBadge.classList.remove('hidden');
-        if (pw >= 20 && pw <= 50) {
-          priceBadge.textContent = `✓ 價格占比符合規定（${pw}%，20%～50%）`;
+                if (pw >= 20 && pw <= 50) {
+          priceBadge.textContent = `✓ 價格占比在參考區間內（${pw}%，C.17／C.19 建議 20%～50%）`;
           priceBadge.className = 'badge badge-ok';
         } else {
-          priceBadge.textContent = `⚠ 價格占比須介於 20%～50%（目前 ${pw}%）`;
-          priceBadge.className = 'badge badge-danger';
+          priceBadge.textContent = `⚠ 價格占比 ${pw}% 超出公版 C.17／C.19 建議區間（20%～50%），請依招標文件與簽准內容核對`;
+          priceBadge.className = 'badge badge-warn';
         }
       } else {
-        priceBadge.classList.add('hidden');
-      }
-    } else {
         priceBadge.classList.add('hidden');
       }
       updateWordingHint();
@@ -1612,6 +1613,7 @@ ${members.map(m => `  ${m.name}（${m.title || '職稱／職業'}）：${m.prese
 三、總評分／序位相同之處理（對齊附表）
 1. 適用最有利標：若總評分最高者有二家以上相同，依投標須知第63點規定決定最有利標（比配分最高之評選項目得分合計）。
 2. 準用最有利標：若總評分最高者有二家以上相同，依投標須知第64點規定決定優勝廠商序位。`;
+            showPrivacyHints('scoreSheetPrivacyHint');
       saveState(); showToast('已產生對齊 C.19 V8.0 的評分表及總表草稿');
     }
 
@@ -1674,6 +1676,7 @@ ${isSelect ? '（註：目前為「評選委員會」模式，請確認法源適
 1. 廠商於簡報現場不得發放簡報或補充資料；未參加簡報者，該簡報項目以零分計算。
 2. 請準時與會，簡報順序依抽籤決定之順序或須知規定辦理。
 3. 為響應紙杯減量，請自備環保杯。`;
+            checkC26Wording();
       saveState(); showToast('已產生 C.26 廠商簡報通知草稿');
     }
 
@@ -1717,6 +1720,7 @@ ${isSelect ? '（註：目前為「評選委員會」模式，請確認法源適
 九、個別委員意見：${val('meetingNote') || '無'}
 十、散會。
 備註：保密及不得私下接洽規定同通知單；委員簽名格依出席／請假註記。`;
+            showPrivacyHints('minutesPrivacyHint');
       saveState(); showToast('已產生 C.27-4 會議紀錄草稿（已自動同步評定方式）');
     }
 
@@ -1914,8 +1918,12 @@ ${isSelect ? '（註：目前為「評選委員會」模式，請確認法源適
       renderScores();
       updateVisibility();
       updateMeetingSyncBadge();
-      checkAnnouncementThreshold();
+            checkAnnouncementThreshold();
       calcPriceChecks();
+      updateScopeHint();
+      updateIctHint();
+      updateWordingHint();
+      checkC26Wording();
     }
     function resetAll() {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
