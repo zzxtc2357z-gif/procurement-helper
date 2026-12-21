@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>特殊採購智慧小幫手 v3｜緊急採購 × 共同供應契約</title>
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --primary-border: #bfdbfe;
+      --accent: #0f766e;
+      --accent-light: #f0fdfa;
+      --accent-border: #99f6e4;
+      --warn: #b45309;
+      --warn-light: #fffbeb;
+      --warn-border: #fde68a;
+      --danger: #b91c1c;
+      --danger-light: #fef2f2;
+      --danger-border: #fca5a5;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 18px 28px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 { margin: 0; font-size: 1.38rem; letter-spacing: 0.4px; }
+    header p { margin: 4px 0 0; font-size: 0.88rem; opacity: 0.92; }
+
+    .privacy-badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-nav-link {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .header-nav-link:hover {
+      background: rgba(255, 255, 255, 0.32);
+      border-color: #fff;
+    }
+
+    .container {
+      max-width: 1380px;
+      margin: 20px auto;
+      padding: 0 18px 56px;
+    }
+
+    .top-panel {
+      background: var(--card);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 14px;
+      align-items: end;
+    }
+
+    @media (max-width: 960px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 10px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      flex: 1;
+      min-width: 240px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn span.sub {
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0.85;
+    }
+
+    .tab-btn.active.emergency-tab {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: var(--danger);
+      box-shadow: 0 2px 10px rgba(185, 28, 28, 0.12);
+    }
+
+    .tab-btn.active.coop-tab {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+      box-shadow: 0 2px 10px rgba(15, 118, 110, 0.12);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .pane { display: none; }
+    .pane.active { display: block; }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="number"].big-num { font-size: 1.05rem; font-weight: 700; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 720px) {
+      .two-col, .three-col { grid-template-columns: 1fr; }
+    }
+
+    .type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .type-choice {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .type-choice.active.emg {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+
+    .type-choice.active.coop {
+      border-color: var(--accent);
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip-btn:hover { background: var(--primary-light); border-color: #93c5fd; color: var(--primary); }
+
+    .check-list { display: flex; flex-direction: column; gap: 7px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .check-item:hover { background: #f8fafc; }
+    .check-item input { margin-top: 3px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .check-item .item-body { flex: 1; min-width: 0; }
+    .check-item small { display: block; color: var(--muted); font-size: 0.76rem; }
+
+    .law-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    @media (max-width: 720px) { .law-grid { grid-template-columns: 1fr; } }
+
+    .law-link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .law-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .law-pill:hover { background: #dbeafe; border-color: #60a5fa; }
+
+    .alert-box {
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.84rem;
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+    .alert-danger { background: var(--danger-light); border: 1.5px solid var(--danger-border); color: #7f1d1d; }
+    .alert-warn { background: var(--warn-light); border: 1.5px solid var(--warn-border); color: #78350f; }
+    .alert-ok { background: var(--accent-light); border: 1.5px solid var(--accent-border); color: #134e4a; }
+    .alert-info { background: var(--primary-light); border: 1.5px solid var(--primary-border); color: #1e3a8a; }
+
+    .toggle-box {
+      border: 1.5px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      margin-top: 10px;
+    }
+
+    .toggle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .toggle-body { margin-top: 10px; display: none; }
+    .toggle-body.show { display: block; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .badge-green { background: #ccfbf1; color: #0f766e; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+
+    .output-textarea {
+      width: 100%;
+      min-height: 460px;
+      font-family: "Microsoft JhengHei", "PMingLiU", monospace;
+      font-size: 0.88rem;
+      line-height: 1.72;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1.5px solid #94a3b8;
+      background: #fcfcfd;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .action-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #0f172a;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .action-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .action-btn.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .action-btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .helper-note { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+    .sticky-col { position: sticky; top: 14px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 14px;
+      max-width: 620px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .modal-head {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head h3 { margin: 0; font-size: 1.05rem; }
+    .modal-close {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-body { padding: 18px; font-size: 0.9rem; line-height: 1.7; }
+    .modal-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .modal-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 1100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>特殊採購智慧小幫手 v3｜緊急採購 × 共同供應契約</h1>
+        <p>雙分頁自由切換・每條法規可點選檢視重點與跳轉全國法規資料庫單條／全文・含檢核狀態一併匯出簽稿</p>
+      </div>
+      <div class="header-actions">
+        <a class="header-nav-link" href="https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html" target="_blank" rel="noopener noreferrer">↗ 未達公告金額評審小幫手</a>
+        <a class="header-nav-link" href="https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" target="_blank" rel="noopener noreferrer">↗ 公告金額以上評選小幫手</a>
+        <div class="privacy-badge">100% 純本機運算・不傳送任何案件資料</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 頂部共用基本條件 -->
+    <section class="top-panel">
+      <div class="top-grid">
+        <div>
+          <label class="field-label" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;">
+            採購類型（僅提供兩種，點選後自動跳轉對應分頁，仍可自行切換）
+          </label>
+          <div class="type-switch" id="specialTypeSwitch">
+            <button type="button" class="type-choice active emg" data-tab="emergency">🚨 緊急採購</button>
+            <button type="button" class="type-choice" data-tab="coop">📦 共同供應契約</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="commonNature" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;">採購標的性質（影響查核金額門檻）</label>
+          <select id="commonNature">
+            <option value="service">勞務採購（查核 1,000 萬／巨額 2,000 萬）</option>
+            <option value="goods">財物採購（查核 5,000 萬／巨額 1 億）</option>
+            <option value="works">工程採購（查核 5,000 萬／巨額 2 億）※共契不適用</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="commonAmount" style="display:block;font-size:0.84rem;font-weight:700;margin-bottom:6px;">採購／訂購金額（萬元）</label>
+          <input type="number" id="commonAmount" class="big-num" min="0" step="0.1" value="80" />
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" data-amt="8">8萬</button>
+            <button type="button" class="chip-btn" data-amt="15">15萬</button>
+            <button type="button" class="chip-btn" data-amt="80">80萬</button>
+            <button type="button" class="chip-btn" data-amt="160">160萬</button>
+            <button type="button" class="chip-btn" data-amt="1200">1,200萬</button>
+            <button type="button" class="chip-btn" data-amt="5500">5,500萬</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col" style="margin-top:12px;">
+        <div>
+          <label class="field-label" for="commonOrg" style="display:block;font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:4px;">簽於機關／單位（可自訂）</label>
+          <input type="text" id="commonOrg" value="○○○○（機關名稱／單位）" />
+        </div>
+        <div>
+          <label class="field-label" for="commonCase" style="display:block;font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:4px;">採購案名</label>
+          <input type="text" id="commonCase" value="○○○採購案" />
+        </div>
+      </div>
+
+      <div id="commonTierBar" style="margin-top:10px;font-size:0.83rem;color:#334155;"></div>
+    </section>
+
+    <!-- 雙分頁標籤（使用者可自行切換） -->
+    <div class="tab-bar" role="tablist">
+      <button type="button" class="tab-btn active emergency-tab" data-tab="emergency" id="tabBtnEmergency">
+        <span>🚨 第一類：緊急採購（第105條第1項第1／2款、第22條第1項第3款）</span>
+        <span class="sub">法源分流・不適用條文・監辦・時效</span>
+      </button>
+      <button type="button" class="tab-btn coop-tab" data-tab="coop" id="tabBtnCoop">
+        <span>📦 第二類：共通性採購（共同供應契約）</span>
+        <span class="sub">查核上限・附加採購檢核・監辦判定</span>
+      </button>
+    </div>
+
+    <!-- 分頁一：緊急採購 -->
+    <section class="pane active" id="pane-emergency">
+      <div class="main-grid">
+        <div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>1. 法源分流與緊急處置事實</span>
+              <span class="badge badge-red" id="emgBasisBadge">105條第1項第2款</span>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="emgBasis">適用法源</label>
+              <select id="emgBasis">
+                <option value="105_2">政府採購法第105條第1項第2款（人民生命、身體、健康或財產遭遇緊急危難）</option>
+                <option value="105_1">政府採購法第105條第1項第1款（國家戰爭、天然災害、癘疫或重大變故）</option>
+                <option value="22_3">政府採購法第22條第1項第3款（遇不可預見之緊急事故，採限制性招標）</option>
+              </select>
+            </div>
+
+            <div id="emgBasisAlert" class="alert-box alert-danger"></div>
+
+            <div class="form-group" id="emgCmdWrap" style="display:none;">
+              <label class="check-item">
+                <input type="checkbox" id="emgPresidentCmd" />
+                <div class="item-body">
+                  <strong>已確認總統依憲法發布緊急命令（105-1-1 必要要件）</strong>
+                  <small>依特別採購招標決標處理辦法第4條，須確認總統業依憲法發布緊急命令並經機關首長核准。</small>
+                </div>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="emgFact">個案原因事實／情境背景與緊急處置必要性</label>
+              <textarea id="emgFact" rows="3" placeholder="請具體闡述緊急危難或不可預見緊急事故之原因事實、時效急迫性，以及須透過緊急採購以達採購目的之情形。"></textarea>
+            </div>
+
+            <div class="three-col">
+              <div class="form-group">
+                <label class="field-label" for="emgAwardMode">決標對象方式</label>
+                <select id="emgAwardMode">
+                  <option value="single">限制性招標－邀請1家議價</option>
+                  <option value="multi">限制性招標－邀請2家以上比價</option>
+                  <option value="open">公告徵求／公開或選擇性招標（縮短等標期）</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="emgPriceMode">底價方式</label>
+                <select id="emgPriceMode">
+                  <option value="withBase">訂定底價</option>
+                  <option value="noBase">不訂底價</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="emgPrinciple">決標原則</label>
+                <select id="emgPrinciple">
+                  <option value="lowest">最低標</option>
+                  <option value="scoreLowest">評分及格最低標</option>
+                  <option value="best">最有利標</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="emgBestAlert" class="alert-box alert-warn" style="display:none;"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>2. 簽准文件「得不適用條文」勾選（10.3 附表項次一～十九）</span>
+              <div class="btn-row">
+                <button type="button" class="chip-btn" id="btnEmgSelectCommon">勾選常用彈性條文</button>
+                <button type="button" class="chip-btn" id="btnEmgClearLaws">全部取消</button>
+              </div>
+            </div>
+
+            <div class="alert-box alert-warn">
+              <strong>⚠️ 不得免除底線（特別採購招標決標處理辦法第2、4、5條）：</strong><br/>
+              點選各條可開啟重點說明與全國法規資料庫單條／全文連結：
+              <div class="law-link-row" style="margin-top:6px;">
+                <button type="button" class="law-pill" data-open-law="act:34">📖 第34條（保密）</button>
+                <button type="button" class="law-pill" data-open-law="act:50">📖 第50條（不開標／不決標）</button>
+                <button type="button" class="law-pill" data-open-law="act:58">📖 第58條（標價偏低）</button>
+                <button type="button" class="law-pill" data-open-law="act:59">📖 第59條（禁止不當行為）</button>
+                <button type="button" class="law-pill" data-open-law="act:60">📖 第60條（未說明視同放棄）</button>
+                <button type="button" class="law-pill" data-open-law="act:61">📖 第61條（決標公告）</button>
+                <button type="button" class="law-pill" data-open-law="act:62">📖 第62條（決標彙送）</button>
+                <button type="button" class="law-pill" data-open-law="act:94">📖 第94條（評選委員會）</button>
+              </div>
+              <div style="margin-top:6px;"><strong>未記載於簽准文件者，仍應適用採購法規定。</strong></div>
+            </div>
+
+            <div class="law-grid" id="emgLawGrid"></div>
+
+            <div class="helper-note" style="margin-top:8px;">
+              ※ 點擊「📖 第XX條」不會改變勾選狀態。附表原件瑕疵備註：10.3 附表項次缺「十」、項次十七跨欄錯位，且未另列第31、32條（押標金／保證金發還與不發還，免收時請併予留意）。
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">
+              <span>3. 契約替代、監辦與檢核清單</span>
+            </div>
+            <div class="check-list" id="emgChecklist">
+              <label class="check-item">
+                <input type="checkbox" class="emg-chk" data-label="已確認不及簽約時，先以書面、電報或傳真協議作為履約依據" />
+                <div class="item-body"><strong>不及簽約替代協議</strong><small>特別採購招標決標處理辦法第6條第1款</small></div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="emg-chk" data-label="已確認不及確定總價時，先確定單價及工作範圍，並維護公款支用安全性" />
+                <div class="item-body"><strong>不及定總價替代條件</strong><small>特別採購招標決標處理辦法第6條第2、3款</small></div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="emg-chk" data-label="已通知主（會）計／有關單位或上級機關監辦（電話通知後補書面或作成紀錄）" />
+                <div class="item-body">
+                  <strong>監辦通知與補文紀錄</strong>
+                  <small>採購法第12、13條；查核以上得授權自辦事後報備</small>
+                  <div class="law-link-row">
+                    <button type="button" class="law-pill" data-open-law="act:13">📖 採購法第13條</button>
+                    <button type="button" class="law-pill" data-open-law="bid:all">📖 招標期限標準（全文）</button>
+                  </div>
+                </div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="emg-chk" data-label="決標後依規定辦理決標公告（公告以上30日內）或定期彙送（逾公告十分之一），並記載第105條依據" />
+                <div class="item-body">
+                  <strong>決標公告／彙送記載第105條依據</strong>
+                  <small>採購法第61、62條；處理辦法第7條</small>
+                  <div class="law-link-row">
+                    <button type="button" class="law-pill" data-open-law="act:61">📖 第61條</button>
+                    <button type="button" class="law-pill" data-open-law="act:62">📖 第62條</button>
+                    <button type="button" class="law-pill" data-open-law="act:105">📖 第105條</button>
+                  </div>
+                </div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="emg-chk" data-label="履約過程辦理分段查驗／點收紀錄，驗收合格始交付使用" />
+                <div class="item-body">
+                  <strong>分段查驗與驗收紀錄</strong>
+                  <small>採購法第70條；先行使用者須先辦理部分驗收或分段查驗</small>
+                  <div class="law-link-row"><button type="button" class="law-pill" data-open-law="act:70">📖 第70條</button></div>
+                </div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="emg-chk" data-label="如涉被拒絕往來廠商投標／決標／分包，已依第103條第2項報經上級機關核准" />
+                <div class="item-body">
+                  <strong>拒絕往來廠商例外（有需求時）</strong>
+                  <small>採購法第103條第2項及其施行細則第112條之1第2項</small>
+                  <div class="law-link-row"><button type="button" class="law-pill" data-open-law="act:103">📖 第103條</button></div>
+                </div>
+              </label>
+            </div>
+
+            <!-- 選填開關：地方搶修時效模組 -->
+            <div class="toggle-box">
+              <label class="toggle-header">
+                <span>
+                  <input type="checkbox" id="toggleRepairModule" style="width:auto;margin-right:6px;accent-color:var(--primary);" />
+                  開啟「地方災害／緊急事件搶修時效檢核」（選填・參考臺北市搶修作業要點）
+                </span>
+                <span class="badge badge-blue">預設關閉</span>
+              </label>
+              <div class="toggle-body" id="repairModuleBody">
+                <div class="helper-note" style="margin-bottom:8px;">
+                  ※ 非臺北市案件或非屬搶修性質，請依所屬機關最新內規調整或保持關閉。
+                </div>
+                <div class="two-col">
+                  <div class="form-group">
+                    <label class="field-label" for="repairRuleName">引用地方要點／內規名稱</label>
+                    <input type="text" id="repairRuleName" value="臺北市政府災害及緊急事件搶修作業要點" />
+                  </div>
+                  <div class="form-group">
+                    <label class="field-label" for="repairEventDate">災害發生／發現日期</label>
+                    <input type="date" id="repairEventDate" />
+                  </div>
+                </div>
+                <div id="repairTimelineBox" class="alert-box alert-info"></div>
+                <div class="check-list">
+                  <label class="check-item">
+                    <input type="checkbox" class="emg-chk" data-label="［搶修］72小時內完成會勘拍照、擬訂搶修方案及概估經費簽核（或動支預備金）" />
+                    <div class="item-body"><strong>72 小時內：會勘存證＋搶修方案＋經費簽核</strong><small>搶修過程亦須拍照或攝影紀錄</small></div>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" class="emg-chk" data-label="［搶修］會勘認定須搶修者，30日內完成圖說資料（特殊情況簽准酌延）" />
+                    <div class="item-body"><strong>30 日內：完成搶修圖說資料</strong></div>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" class="emg-chk" data-label="［搶修］圖說完成後14日內辦理議價或比價作業；契約未定前得報准先付六成估驗款" />
+                    <div class="item-body"><strong>14 日內：議價／比價（契約未完成前得先計付六成估驗款）</strong><small>未達公告金額十分之一之緊急搶修免訂契約書</small></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側即時產出 -->
+        <div class="sticky-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>緊急採購簽辦草稿（含檢核清單狀態）</span>
+              <div class="btn-row">
+                <button type="button" class="action-btn danger" id="copyEmgBtn">📋 複製簽稿</button>
+                <button type="button" class="action-btn" id="dlEmgBtn">⬇ 下載 .txt</button>
+              </div>
+            </div>
+            <div id="emgMonitorHint" class="alert-box alert-info"></div>
+            <textarea class="output-textarea" id="emgOutput"></textarea>
+            <div class="helper-note">※ 本工具依據工程會 112/06/09 V3.0 緊急採購指引及特別採購招標決標處理辦法整理，單條法規連結係依全國法規資料庫（MOJ）規則拼接，開啟後請以最新畫面為準。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 分頁二：共同供應契約 -->
+    <section class="pane" id="pane-coop">
+      <div class="main-grid">
+        <div>
+          <div class="panel">
+            <div class="panel-title">
+              <span>1. 共契訂購基本條件與上限檢核</span>
+              <span class="badge badge-green" id="coopStatusBadge">可評估下訂</span>
+            </div>
+
+            <div class="law-link-row" style="margin-bottom:10px;">
+              <button type="button" class="law-pill" data-open-law="act:93">📖 採購法第93條</button>
+              <button type="button" class="law-pill" data-open-law="coop:4">📖 共契辦法第4條</button>
+              <button type="button" class="law-pill" data-open-law="coop:6">📖 共契辦法第6條</button>
+              <button type="button" class="law-pill" data-open-law="coop:8">📖 共契辦法第8條</button>
+              <button type="button" class="law-pill" data-open-law="coop:9">📖 共契辦法第9條</button>
+              <button type="button" class="law-pill" data-open-law="coop:11">📖 共契辦法第11條</button>
+              <button type="button" class="law-pill" data-open-law="coop:13">📖 共契辦法第13條</button>
+              <button type="button" class="law-pill" data-open-law="act:101">📖 採購法第101條</button>
+            </div>
+
+            <div id="coopHardAlerts"></div>
+
+            <div class="two-col">
+              <div class="form-group">
+                <label class="field-label" for="coopContractNo">契約案號／立約項目</label>
+                <input type="text" id="coopContractNo" placeholder="例如：LP5-115XXX（電腦／辦公用品）" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="coopVendor">擇定訂約廠商名稱</label>
+                <input type="text" id="coopVendor" placeholder="例如：○○股份有限公司" />
+              </div>
+            </div>
+
+            <div class="three-col">
+              <div class="form-group">
+                <label class="field-label" for="coopExtraAmount">附加採購金額（萬元）</label>
+                <input type="number" id="coopExtraAmount" min="0" step="0.1" value="0" />
+                <div class="helper-note">不得逾 15 萬且不得逾訂購標的金額</div>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="coopBulk">是否達該契約「大量訂購」門檻</label>
+                <select id="coopBulk">
+                  <option value="no">否（未達大量訂購門檻）</option>
+                  <option value="yes">是（已達大量訂購門檻）</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="coopVendorCount">可供應／徵詢訂約廠商家數</label>
+                <select id="coopVendorCount">
+                  <option value="1">1 家（議價性質）</option>
+                  <option value="2">2 家以上（比價性質）</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="coopReason">擇定訂約廠商理由（總金額逾 10 萬元須於系統勾填）</label>
+              <input type="text" id="coopReason" value="價格、規格、保固及履約服務最符合機關需求" />
+            </div>
+
+            <div id="coopMonitorBox" class="alert-box alert-info"></div>
+
+            <!-- 選填開關：跨機關／查核例外／機關內規設定 -->
+            <div class="toggle-box">
+              <label class="toggle-header">
+                <span>
+                  <input type="checkbox" id="toggleCoopCustom" style="width:auto;margin-right:6px;accent-color:var(--accent);" />
+                  開啟「機關內規／查核金額核准例外／查價紀錄」設定（選填）
+                </span>
+                <span class="badge badge-blue">預設關閉</span>
+              </label>
+              <div class="toggle-body" id="coopCustomBody">
+                <div class="two-col">
+                  <div class="form-group">
+                    <label class="field-label" for="coopOrderOrg">訂約機關（可自訂）</label>
+                    <input type="text" id="coopOrderOrg" value="臺灣銀行（採購部）" />
+                  </div>
+                  <div class="form-group">
+                    <label class="field-label" for="coopSystemName">電子採購系統名稱</label>
+                    <input type="text" id="coopSystemName" value="政府電子採購網－共同供應契約系統" />
+                  </div>
+                </div>
+                <div class="check-list">
+                  <label class="check-item">
+                    <input type="checkbox" id="coopSuperiorApproved" />
+                    <div class="item-body"><strong>已報經上級機關核准（單筆達查核金額以上例外）</strong><small>共同供應契約實施辦法第6條但書</small></div>
+                  </label>
+                  <label class="check-item">
+                    <input type="checkbox" id="coopMarketHigher" />
+                    <div class="item-body"><strong>⚠️ 發現契約價格高於市場行情</strong><small>勾選後系統將跳出「不得利用該契約下訂，並應通報訂約機關」警語</small></div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title"><span>2. 共契作業檢核清單</span></div>
+            <div class="check-list" id="coopChecklist">
+              <label class="check-item">
+                <input type="checkbox" class="coop-chk" data-label="已於系統查詢契約有效期（含後續擴充最長2年）及各標的每次最高訂購數量／金額" />
+                <div class="item-body">
+                  <strong>確認可供訂購期間與上限</strong>
+                  <small>共同供應契約實施辦法第6、11條</small>
+                  <div class="law-link-row">
+                    <button type="button" class="law-pill" data-open-law="coop:6">📖 共契辦法第6條</button>
+                    <button type="button" class="law-pill" data-open-law="coop:11">📖 共契辦法第11條</button>
+                  </div>
+                </div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="coop-chk" data-label="已辦理市場查價，確認契約價格未高於市場行情" />
+                <div class="item-body"><strong>市場查價確認</strong><small>發現高於市場行情不得下訂，並應通報訂約機關</small></div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="coop-chk" data-label="有附加採購時，已確認與訂購標的相關，且未逾公告金額十分之一（15萬）及訂購標的金額" />
+                <div class="item-body"><strong>附加採購雙重上限確認</strong><small>無附加採購可略過</small></div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="coop-chk" data-label="訂購總金額超過10萬元，已於電子採購系統勾填擇定訂約廠商之理由" />
+                <div class="item-body"><strong>系統勾填擇定廠商理由</strong><small>工程企字第09600149250號函</small></div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="coop-chk" data-label="如涉大量訂購議定優惠條件，已依採購法第13條辦理監辦（有開會者作成紀錄）" />
+                <div class="item-body">
+                  <strong>大量訂購監辦與紀錄</strong>
+                  <small>工程企字第09900415803號函、第09900449640號函</small>
+                  <div class="law-link-row">
+                    <button type="button" class="law-pill" data-open-law="act:13">📖 採購法第13條</button>
+                    <button type="button" class="law-pill" data-open-law="act:46">📖 採購法第46條</button>
+                  </div>
+                </div>
+              </label>
+              <label class="check-item">
+                <input type="checkbox" class="coop-chk" data-label="後續驗收通知主（會）計及（或）有關單位派員，並確認促銷／減讓優惠已一併適用" />
+                <div class="item-body">
+                  <strong>驗收通知監辦與促銷條款</strong>
+                  <small>共同供應契約實施辦法第4、8條</small>
+                  <div class="law-link-row">
+                    <button type="button" class="law-pill" data-open-law="coop:4">📖 共契辦法第4條</button>
+                    <button type="button" class="law-pill" data-open-law="coop:8">📖 共契辦法第8條</button>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右側即時產出 -->
+        <div class="sticky-col">
+          <div class="panel">
+            <div class="panel-title">
+              <span>共同供應契約訂購簽稿（含檢核清單狀態）</span>
+              <div class="btn-row">
+                <button type="button" class="action-btn accent" id="copyCoopBtn">📋 複製簽稿</button>
+                <button type="button" class="action-btn" id="dlCoopBtn">⬇ 下載 .txt</button>
+              </div>
+            </div>
+            <textarea class="output-textarea" id="coopOutput"></textarea>
+            <div class="helper-note">※ 本工具依據共同供應契約實施辦法及附件 8.2 / 8.2.2 整理（部分函釋版本為 98／108 年），實務請併查最新採購法規與政府電子採購網公告。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 法條重點 Modal -->
+  <div class="modal-backdrop" id="lawModal" role="dialog" aria-modal="true" aria-labelledby="lawModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="lawModalTitle">法規重點檢視</h3>
+        <button type="button" class="modal-close" id="lawModalClose">✕ 關閉</button>
+      </div>
+      <div class="modal-body">
+        <div id="lawModalContent"></div>
+        <div class="modal-links" id="lawModalLinks"></div>
+        <div class="modal-note">
+          ※ 單條超連結係依全國法規資料庫（<code>LawSingle.aspx?pcode=...&amp;flno=...</code>）規則組裝；若遇法規修正、條號異動或項次細分，請改點「開啟該法規全文總覽」核對最新條文。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已複製！</div>
+
+  <script>
+    const MOJ_LAWS = {
+      act:  { name: "政府採購法", pcode: "A0030057" },
+      coop: { name: "共同供應契約實施辦法", pcode: "A0030081" },
+      bid:  { name: "招標期限標準", pcode: "A0030093" }
+    };
+
+    function mojSingleUrl(pcode, articleNo) {
+      const flno = String(articleNo).trim().replace(/\s+/g, "").replace("之", "-");
+      return `https://law.moj.gov.tw/LawClass/LawSingle.aspx?pcode=${pcode}&flno=${encodeURIComponent(flno)}`;
+    }
+
+    function mojAllUrl(pcode) {
+      return `https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=${pcode}`;
+    }
+
+    const LAW_SUMMARIES = {
+      "act:13": "監辦規定：公告金額以上採購之開標、比價、議價、決標及驗收，由主（會）計及有關單位會同監辦；未達公告金額採購由直轄市／縣市政府或中央未達公告金額採購監辦辦法規定辦理。",
+      "act:19": "公告金額以上採購，除依第20條及第22條辦理者外，應公開招標。緊急採購簽准不適用本條時，得改採其他招標方式。",
+      "act:22": "限制性招標法定情形（含第1項第3款遇不可預見之緊急事故）。簽准不適用第22條時，得彈性採議價或比價辦理。",
+      "act:23": "未達公告金額招標方式。簽准不適用時，得彈性以議價或比價辦理。",
+      "act:25": "共同投標規定。緊急採購簽准不適用時，同業共同投標不受限制。",
+      "act:26": "技術規格訂定不得限制競爭。緊急採購簽准不適用時，得依緊急需求指定規格或廠牌以爭取時效。",
+      "act:28": "等標期規定（授權招標期限標準）。緊急採購簽准不適用時，得縮短等標期。",
+      "act:29": "招標文件領取、投標方式與地點規定。緊急採購簽准不適用時，得彈性處理期限、方式及地點。",
+      "act:30": "押標金及保證金規定。緊急採購簽准不適用時，得免收押標金、保證金或二者全免（併留意第31、32條）。",
+      "act:33": "投標文件應密封及書面送達等規定。緊急採購簽准不適用時，得補正投標文件。",
+      "act:34": "【不得免除底線】保密規定：招標、開標、審標及底價等應予保密，不得免除。",
+      "act:35": "替代方案規定。緊急採購簽准不適用時，得採行替代方案。",
+      "act:36": "基本資格及特定資格訂定規定。緊急採購簽准不適用時，不受原資格訂定限制。",
+      "act:37": "不得不當限制競爭之資格規定。緊急採購簽准不適用時，得依急迫需求彈性訂定。",
+      "act:41": "招標文件釋疑規定。緊急採購簽准不適用時，釋疑期限與程序得彈性處理。",
+      "act:46": "底價訂定考量因素、程序及時機。緊急採購簽准不適用時不受限制；共契大量訂購議定優惠條件時不適用本條（惟參酌訂定尚無不可）。",
+      "act:47": "不訂底價規定。緊急採購簽准不適用時，不訂底價不受原法定條件限制。",
+      "act:48": "三家以上合格廠商投標始得開標。緊急採購簽准不適用時，投標廠商家數不受三家限制。",
+      "act:49": "公開取得報價單或企劃書（未達公告金額）相關規定。緊急採購簽准不適用時不受三家限制。",
+      "act:50": "【不得免除底線】不開標、不決標或撤銷決標、終止／解除契約情形（如偽造文件、重大影響採購公正等）。",
+      "act:53": "超底價決標與比減價格次數規定（原則不逾3次、超底價不逾8%）。簽准不適用時得放寬次數、比率或免報上級核准。",
+      "act:54": "不訂底價評審委員會與建議金額相關規定。簽准不適用時不受三次比減或原評審限制。",
+      "act:55": "協商措施規定。緊急採購簽准不適用時，得免預告採行協商措施。",
+      "act:56": "最有利標規定。依105-1-2簽准不適用第56條時免報上級核准，但評選委員會組成仍適用第94條。",
+      "act:58": "【不得免除底線】總標價或部分標價偏低顯不合理、有降低品質或不能誠信履約之虞時之處理程序。",
+      "act:59": "【不得免除底線】禁止廠商以支付佣金、比例金、仲介費等不正利益促成採購契約成立。",
+      "act:60": "【不得免除底線】廠商未依機關通知期限辦理說明、減價或提出擔保者，視同放棄。",
+      "act:61": "【不得免除底線】公告金額以上決標後，應於一定期間內刊登決標公告並書面通知各投標廠商。",
+      "act:62": "【不得免除底線】決標資料應定期彙送主管機關。",
+      "act:70": "工程／財物／勞務履約品質管理、分段查驗與點收驗收相關規定。",
+      "act:93": "共同供應契約法源：各機關得就具有共通需求特性之財物或勞務，與廠商簽訂共同供應契約。",
+      "act:94": "採購評選委員會之組成（專家學者比例、召集等）。105-1-2 緊急採購採最有利標時，本條仍應適用。",
+      "act:101": "拒絕往來廠商通知與刊登政府採購公報事由；共同供應契約依第12條原則由訂約機關統一處理。",
+      "act:103": "拒絕往來廠商一定期間不得投標或作為決標對象或分包廠商；第2項為報上級核准例外。",
+      "act:105": "特別採購規定（第1項第1款國家重大變故緊急命令、第1項第2款人民生命身體健康財產緊急危難等）。",
+      "coop:4": "共同供應契約招標文件應載明事項；期間屆滿或終止前發出之訂購通知均屬有效；廠商對一般大眾促銷優於契約時應一併適用機關。",
+      "coop:6": "適用機關在可供訂購數量／金額範圍內下訂；查核金額以上不得利用共契訂購，但經上級機關核准者不在此限。",
+      "coop:8": "適用機關下訂程序應依契約明訂方式為之；後續驗收及付款以逕與廠商為之為原則，驗收時應通知主會計及有關單位。",
+      "coop:9": "機關得洽廠商提供更優惠價格或條件；廠商以更優條件供應不特定對象時，訂約機關得協議變更契約或終止契約。",
+      "coop:11": "共同供應契約可供訂購期間（含後續擴充）最長以二年為限；訂約機關應控管總訂購金額。",
+      "coop:13": "履約爭議由與訂約廠商發生爭議之機關處理之。",
+      "bid:all": "招標期限標準：規範公開招標、選擇性招標及限制性招標之等標期與計算方式（搭配採購法第28條檢核）。"
+    };
+
+    const THRESHOLDS = {
+      service: { announce: 150, audit: 1000, huge: 2000, label: "勞務採購" },
+      goods:   { announce: 150, audit: 5000, huge: 10000, label: "財物採購" },
+      works:   { announce: 150, audit: 5000, huge: 20000, label: "工程採購" }
+    };
+
+    const EMG_LAWS = [
+      { id: "l1",  no: "項次一",   art: "第19條",            refs: ["act:19"], desc: "公告金額以上得不採公開招標", common: true },
+      { id: "l2",  no: "項次二",   art: "第22條、第23條",    refs: ["act:22","act:23"], desc: "限制性招標得採議價或比價辦理", common: true },
+      { id: "l3",  no: "項次三",   art: "第25條",            refs: ["act:25"], desc: "同業共同投標不受限制", common: false },
+      { id: "l4",  no: "項次四",   art: "第26條",            refs: ["act:26"], desc: "訂定技術規格不受第26條限制", common: false },
+      { id: "l5",  no: "項次五",   art: "第28條",            refs: ["act:28","bid:all"], desc: "縮短等標期", common: true },
+      { id: "l6",  no: "項次六",   art: "第30條",            refs: ["act:30"], desc: "免收押標金、保證金或二者全免", common: true },
+      { id: "l7",  no: "項次七",   art: "第29條、第30條",    refs: ["act:29","act:30"], desc: "領標及投標期限、方式及地點彈性處理", common: false },
+      { id: "l8",  no: "項次八",   art: "第33條",            refs: ["act:33"], desc: "得補正投標文件", common: true },
+      { id: "l9",  no: "項次九",   art: "第35條",            refs: ["act:35"], desc: "採行替代方案", common: false },
+      { id: "l10", no: "項次十*",  art: "第36條、第37條",    refs: ["act:36","act:37"], desc: "訂定投標廠商資格不受限制", common: false },
+      { id: "l11", no: "項次十一", art: "第41條",            refs: ["act:41"], desc: "招標文件請求釋疑、答復釋疑", common: false },
+      { id: "l12", no: "項次十二", art: "第46條",            refs: ["act:46"], desc: "訂定底價考量因素、程序及時機不受限制", common: true },
+      { id: "l13", no: "項次十三", art: "第47條",            refs: ["act:47"], desc: "不訂底價不受限制", common: false },
+      { id: "l14", no: "項次十四", art: "第48條、第49條",    refs: ["act:48","act:49"], desc: "投標廠商家數不受三家限制", common: true },
+      { id: "l15", no: "項次十五", art: "第53條、第54條、第56條", refs: ["act:53","act:54","act:56"], desc: "比減價格或綜合評選次數不受三次限制", common: false },
+      { id: "l16", no: "項次十六", art: "第53條",            refs: ["act:53"], desc: "超底價比率不受8%限制", common: false },
+      { id: "l17", no: "項次十七*",art: "第54條",            refs: ["act:54"], desc: "不訂底價評審委員會不受限制；建議金額由主持人員決定、得逾建議金額決標", common: false },
+      { id: "l18", no: "項次十八", art: "第55條",            refs: ["act:55"], desc: "採行協商措施免預告", common: false },
+      { id: "l19", no: "項次十九", art: "第53條、第55條、第56條", refs: ["act:53","act:55","act:56"], desc: "免報上級機關核准（最有利標／超底價等）", common: false }
+    ];
+
+    let activeTab = "emergency";
+
+    function fmt(v) {
+      return Number(v || 0).toLocaleString("zh-Hant-TW", { maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2000);
+    }
+
+    function copyText(text, msg) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(msg);
+    }
+
+    function downloadTxt(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function openLawModal(refKey) {
+      const [lawKey, art] = refKey.split(":");
+      const law = MOJ_LAWS[lawKey];
+      if (!law) return;
+      const title = art === "all" ? `${law.name}（全文檢視）` : `${law.name} 第${art}條`;
+      const summary = LAW_SUMMARIES[refKey] || "請開啟全國法規資料庫核對最新條文內容。";
+
+      document.getElementById("lawModalTitle").textContent = title;
+      document.getElementById("lawModalContent").innerHTML = `<p style="margin:0;">${summary}</p>`;
+
+      const linksHtml = [];
+      if (art !== "all") {
+        linksHtml.push(`<a class="action-btn primary" target="_blank" rel="noopener noreferrer" href="${mojSingleUrl(law.pcode, art)}">↗ 開啟單條連結（MOJ 第${art}條）</a>`);
+      }
+      linksHtml.push(`<a class="action-btn accent" target="_blank" rel="noopener noreferrer" href="${mojAllUrl(law.pcode)}">↗ 開啟該法規全文總覽（MOJ）</a>`);
+      document.getElementById("lawModalLinks").innerHTML = linksHtml.join("");
+
+      document.getElementById("lawModal").classList.add("open");
+    }
+
+    function closeLawModal() {
+      document.getElementById("lawModal").classList.remove("open");
+    }
+
+    function switchTab(tab, syncSwitch = true) {
+      activeTab = tab;
+      document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + tab));
+      document.getElementById("tabBtnEmergency").classList.toggle("active", tab === "emergency");
+      document.getElementById("tabBtnCoop").classList.toggle("active", tab === "coop");
+
+      if (syncSwitch) {
+        document.querySelectorAll("#specialTypeSwitch .type-choice").forEach(btn => {
+          const isMe = btn.dataset.tab === tab;
+          btn.classList.toggle("active", isMe);
+          btn.classList.toggle("emg", isMe && tab === "emergency");
+          btn.classList.toggle("coop", isMe && tab === "coop");
+        });
+      }
+      renderAll();
+    }
+
+    function buildEmgLawGrid() {
+      const grid = document.getElementById("emgLawGrid");
+      grid.innerHTML = EMG_LAWS.map(l => {
+        const pills = l.refs.map(r => {
+          const [k, a] = r.split(":");
+          const label = a === "all" ? `📖 ${MOJ_LAWS[k].name}` : `📖 第${a}條`;
+          return `<button type="button" class="law-pill" data-open-law="${r}">${label}</button>`;
+        }).join("");
+        return `
+          <label class="check-item">
+            <input type="checkbox" class="emg-law-chk" data-art="${l.art}" data-desc="${l.desc}" data-no="${l.no}" ${l.common ? "checked" : ""} />
+            <div class="item-body">
+              <strong>${l.no}｜${l.art}</strong>
+              <small>${l.desc}</small>
+              <div class="law-link-row">${pills}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function getTierInfo(amt, nature) {
+      const th = THRESHOLDS[nature];
+      let tier = "未達公告金額（＜150萬）";
+      if (amt >= th.huge) tier = `巨額採購（≧${fmt(th.huge)}萬）`;
+      else if (amt >= th.audit) tier = `查核金額以上未達巨額（≧${fmt(th.audit)}萬）`;
+      else if (amt >= 150) tier = "公告金額以上未達查核金額（≧150萬）";
+      else if (amt <= 15) tier = "小額採購級距（≦15萬）";
+      return { th, tier, isAboveAnn: amt >= 150, isAudit: amt >= th.audit, isHuge: amt >= th.huge };
+    }
+
+    function addDays(dateStr, days) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d.getTime())) return "";
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function renderAll() {
+      const amt = Math.max(0, parseFloat(document.getElementById("commonAmount").value) || 0);
+      const nature = document.getElementById("commonNature").value;
+      const org = document.getElementById("commonOrg").value.trim() || "○○○○（機關名稱／單位）";
+      const caseName = document.getElementById("commonCase").value.trim() || "○○○採購案";
+      const info = getTierInfo(amt, nature);
+
+      document.getElementById("commonTierBar").innerHTML =
+        `目前級距：<strong>${info.th.label}・${info.tier}</strong>（約新臺幣 <strong>${fmt(Math.round(amt * 10000))}</strong> 元整）`;
+
+      renderEmergency({ amt, info, org, caseName, nature });
+      renderCoop({ amt, info, org, caseName, nature });
+    }
+
+    function renderEmergency({ amt, info, org, caseName }) {
+      const basis = document.getElementById("emgBasis").value;
+      const fact = document.getElementById("emgFact").value.trim() || "（請填寫緊急危難或不可預見緊急事故之原因事實與時效急迫性）";
+      const awardMode = document.getElementById("emgAwardMode").value;
+      const priceMode = document.getElementById("emgPriceMode").value;
+      const principle = document.getElementById("emgPrinciple").value;
+      const cmdChecked = document.getElementById("emgPresidentCmd").checked;
+      const repairOn = document.getElementById("toggleRepairModule").checked;
+
+      const basisMap = {
+        "105_2": { badge: "105條第1項第2款", name: "政府採購法第105條第1項第2款", alert: "適用於人民之生命、身體、健康或財產遭遇緊急危難，需緊急處置之採購事項；得依特別採購招標決標處理辦法，於簽准文件載明不適用第2章招標及第3章決標條文（惟第34、50、58～62條不得免除）。" },
+        "105_1": { badge: "105條第1項第1款", name: "政府採購法第105條第1項第1款", alert: "適用於國家遇有戰爭、天然災害、癘疫或財政經濟上有重大變故；依處理辦法第4條，須先確認「總統業依憲法發布緊急命令」並經機關首長核准。" },
+        "22_3":  { badge: "22條第1項第3款",  name: "政府採購法第22條第1項第3款",  alert: "屬限制性招標，須依施行細則第23條之1敘明個案情形簽准；得以比價方式辦理者優先比價。請注意：本款各階段仍應依採購法規定辦理，不適用第105條免除第2、3章條文之特別規定。" }
+      };
+
+      document.getElementById("emgBasisBadge").textContent = basisMap[basis].badge;
+      document.getElementById("emgBasisAlert").textContent = basisMap[basis].alert;
+      document.getElementById("emgCmdWrap").style.display = basis === "105_1" ? "block" : "none";
+
+      const bestAlert = document.getElementById("emgBestAlert");
+      if (principle === "best") {
+        bestAlert.style.display = "block";
+        bestAlert.innerHTML = basis === "105_2"
+          ? "<strong>最有利標提醒（105-1-2）：</strong>簽准不適用第56條時<strong>免報經上級機關核准</strong>，但<strong>採購評選委員會之組成仍適用第94條規定</strong>。"
+          : "<strong>最有利標提醒：</strong>請確認是否須依政府採購法第56條第3項報請上級機關核准（如已依105-1-1簽准免除第56條除外）。";
+      } else {
+        bestAlert.style.display = "none";
+      }
+
+      const monitorBox = document.getElementById("emgMonitorHint");
+      if (info.isAudit) {
+        monitorBox.innerHTML = "<strong>監辦提醒（查核金額以上）：</strong>上級機關得派員監辦、採書面審核監辦，或授權機關自行監辦（事後報備）；通知監辦得以電話先行並補書面或紀錄。";
+      } else if (info.isAboveAnn) {
+        monitorBox.innerHTML = "<strong>監辦提醒（公告金額以上）：</strong>由主（會）計及有關單位會同監辦，得採書面審核監辦或依特殊情形簽准不派員監辦；通知得以電話先行並補書面或紀錄。";
+      } else {
+        monitorBox.innerHTML = "<strong>監辦提醒（未達公告金額）：</strong>依採購法第13條第2項辦法辦理，得採書面審核監辦或依特殊情形不派員監辦；通知得以電話先行並補書面或紀錄。";
+      }
+
+      const selectedLaws = Array.from(document.querySelectorAll(".emg-law-chk:checked"))
+        .map(el => `・${el.dataset.art}：${el.dataset.desc}`);
+
+      const checks = Array.from(document.querySelectorAll("#pane-emergency .emg-chk"))
+        .filter(el => repairOn || !el.dataset.label.startsWith("［搶修］"))
+        .map(el => `${el.checked ? "☑" : "☐"} ${el.dataset.label}`);
+
+      let repairSection = "";
+      if (repairOn) {
+        const ruleName = document.getElementById("repairRuleName").value.trim() || "機關災害及緊急事件搶修要點";
+        const evDate = document.getElementById("repairEventDate").value;
+        const d3 = evDate ? addDays(evDate, 3) : "（發生後72小時內）";
+        const d30 = evDate ? addDays(evDate, 30) : "（發生後30日內）";
+        const d44 = evDate ? addDays(evDate, 44) : "（圖說完成後14日內）";
+        document.getElementById("repairTimelineBox").innerHTML =
+          `<strong>${ruleName} 時效參考：</strong><br/>` +
+          `• 72小時內（${d3} 前）：會勘存證、擬訂搶修方案、經費簽核或動支預備金。<br/>` +
+          `• 30日內（${d30} 前）：完成搶修圖說資料（特殊情況經首長核定酌延）。<br/>` +
+          `• 圖說完成後14日內（參考 ${d44}）：辦理議價或比價作業。`;
+        repairSection = `\n四、搶修時效檢核（依「${ruleName}」）：72小時內完成會勘與經費簽核（${d3}）、30日內完成圖說（${d30}）、圖說完成後14日內議比價（參考 ${d44}）。`;
+      }
+
+      const awardText = { single: "限制性招標（邀請1家議價）", multi: "限制性招標（邀請2家以上比價）", open: "公告徵求／公開或選擇性招標（縮短等標期）" }[awardMode];
+      const priceText = priceMode === "withBase" ? "訂有底價" : "不訂底價";
+      const princText = { lowest: "最低標", scoreLowest: "評分及格最低標", best: "最有利標" }[principle];
+
+      const lawBlock = basis === "22_3"
+        ? "・本案採第22條第1項第3款辦理，不適用第105條免除第2、3章條文規定，各階段仍依採購法辦理。"
+        : (selectedLaws.length ? selectedLaws.join("\n") : "・（尚未勾選不適用條文；提醒：未記載於簽准文件者仍應適用採購法規定）");
+
+      const cmdNote = (basis === "105_1" && !cmdChecked)
+        ? "\n【警告】尚未勾選「已確認總統依憲法發布緊急命令」，請確認是否符合105條第1項第1款要件！"
+        : "";
+
+      const memo = [
+        `簽 於 ${org}`,
+        ``,
+        `主旨：為辦理「${caseName}」（緊急採購），擬依${basisMap[basis].name}採「${awardText}／${priceText}／${princText}」辦理，簽請核准。`,
+        `說明：`,
+        `一、緊急處置必要性與事實背景：${fact}${cmdNote}`,
+        `二、採購金額為新臺幣 ${fmt(Math.round(amt * 10000))} 元整（約 ${fmt(amt)} 萬元，${info.tier}）。`,
+        `三、簽准得不適用政府採購法第2章及第3章之條文：`,
+        lawBlock,
+        `※ 不得免除條文：第34條、第50條及第58條至第62條仍應適用（未記載者亦同）。${repairSection}`,
+        ``,
+        `【作業檢核清單狀態】`,
+        checks.join("\n"),
+        ``,
+        `擬辦：陳核後依核准事項辦理採購、監辦通知與後續履約驗收事宜；決標後依規定刊登決標公告或彙送決標資料，並載明所依據之第105條情形。`
+      ].join("\n");
+
+      document.getElementById("emgOutput").value = memo;
+    }
+
+    function renderCoop({ amt, info, org, caseName, nature }) {
+      const extraAmt = Math.max(0, parseFloat(document.getElementById("coopExtraAmount").value) || 0);
+      const totalAmt = amt + extraAmt;
+      const bulk = document.getElementById("coopBulk").value === "yes";
+      const vendorCount = document.getElementById("coopVendorCount").value;
+      const contractNo = document.getElementById("coopContractNo").value.trim() || "（請填入契約案號／立約項目）";
+      const vendor = document.getElementById("coopVendor").value.trim() || "（請填入訂約廠商名稱）";
+      const reason = document.getElementById("coopReason").value.trim() || "價格、規格、保固及履約服務最符合機關需求";
+      const supApproved = document.getElementById("coopSuperiorApproved").checked;
+      const marketHigher = document.getElementById("coopMarketHigher").checked;
+      const orderOrg = document.getElementById("coopOrderOrg").value.trim() || "臺灣銀行（採購部）";
+      const sysName = document.getElementById("coopSystemName").value.trim() || "政府電子採購網－共同供應契約系統";
+
+      const hardAlerts = [];
+      let blocked = false;
+
+      if (nature === "works") {
+        blocked = true;
+        hardAlerts.push(`<div class="alert-box alert-danger"><strong>⚠️ 性質不符提醒：</strong>共同供應契約（採購法第93條）原則適用於具共通需求特性之<strong>財物或勞務</strong>，不適用於工程採購。</div>`);
+      }
+      if (marketHigher) {
+        blocked = true;
+        hardAlerts.push(`<div class="alert-box alert-danger"><strong>⛔ 禁止下訂警語：</strong>契約價格高於市場行情者，<strong>不得利用該契約辦理採購</strong>，並應通報訂約機關（${orderOrg}）。</div>`);
+      }
+      if (info.isAudit) {
+        if (!supApproved) blocked = true;
+        hardAlerts.push(`<div class="alert-box ${supApproved ? "alert-warn" : "alert-danger"}"><strong>${supApproved ? "⚠️ 查核金額以上例外：" : "⛔ 查核金額上限提醒："}</strong>單筆採購達查核金額（${fmt(info.th.audit)}萬）以上，原則不得利用共同供應契約訂購（系統亦通案控管），<strong>須經上級機關核准</strong>始得例外辦理。</div>`);
+      }
+      if (extraAmt > 0) {
+        const overTenth = extraAmt > 15;
+        const overMain = extraAmt > amt;
+        if (overTenth || overMain) {
+          blocked = true;
+          hardAlerts.push(`<div class="alert-box alert-danger"><strong>⛔ 附加採購超標：</strong>附加採購金額（${fmt(extraAmt)}萬）${overTenth ? "已逾公告金額十分之一（15萬）" : ""}${overTenth && overMain ? "且" : ""}${overMain ? "已逾訂購標的金額（" + fmt(amt) + "萬）" : ""}，不符規定！</div>`);
+        } else {
+          hardAlerts.push(`<div class="alert-box alert-ok"><strong>✓ 附加採購檢核通過：</strong>${fmt(extraAmt)}萬 ≤ 15萬 且 ≤ 訂購標的金額 ${fmt(amt)}萬。</div>`);
+        }
+      }
+
+      document.getElementById("coopHardAlerts").innerHTML = hardAlerts.join("");
+      const badge = document.getElementById("coopStatusBadge");
+      badge.textContent = blocked ? "須留意阻擋／例外" : "檢核通過・可辦理";
+      badge.className = "badge " + (blocked ? "badge-red" : "badge-green");
+
+      let monitorMsg = "";
+      if (totalAmt <= 10) {
+        monitorMsg = `單筆訂購總額 ${fmt(totalAmt)} 萬（10萬元以下）：依契約單價訂購，<strong>不適用</strong>採購法第13條監辦規定。`;
+      } else if (!bulk) {
+        monitorMsg = `單筆訂購總額 ${fmt(totalAmt)} 萬（未達大量訂購門檻）：依契約單價訂購，<strong>不適用</strong>採購法第13條監辦規定；但總金額逾10萬元，須於系統勾填擇定廠商理由。`;
+      } else if (info.isAudit) {
+        monitorMsg = `單筆訂購總額 ${fmt(totalAmt)} 萬（已達查核金額）：原則不得下訂，若經上級機關核准辦理，請依核准條件及上級監辦規定辦理。`;
+      } else if (totalAmt < 150) {
+        monitorMsg = `單筆訂購總額 ${fmt(totalAmt)} 萬（逾10萬未達公告金額，且<strong>達大量訂購門檻</strong>）：${vendorCount === "1" ? "僅1家具議價性質" : "2家以上具比價性質"}，<strong>適用</strong>採購法第13條第2項監辦規定（有開會者應作成紀錄，不適用第46條底價規定）。`;
+      } else {
+        monitorMsg = `單筆訂購總額 ${fmt(totalAmt)} 萬（公告金額以上未達查核金額，且<strong>達大量訂購門檻</strong>）：${vendorCount === "1" ? "僅1家具議價性質" : "2家以上具比價性質"}，<strong>適用</strong>採購法第13條第1項監辦規定（主會計及有關單位會同監辦；有開會者應作成紀錄）。`;
+      }
+      document.getElementById("coopMonitorBox").innerHTML = `<strong>監辦與擇定理由判定：</strong><br/>${monitorMsg}`;
+
+      const checks = Array.from(document.querySelectorAll("#pane-coop .coop-chk"))
+        .map(el => `${el.checked ? "☑" : "☐"} ${el.dataset.label}`);
+
+      const memo = [
+        `簽 於 ${org}`,
+        ``,
+        `主旨：為辦理「${caseName}」，擬利用共同供應契約（${contractNo}）向「${vendor}」下訂採購，簽請核准。`,
+        `說明：`,
+        `一、依據政府採購法第93條及共同供應契約實施辦法辦理，由訂約機關「${orderOrg}」透過「${sysName}」執行下訂。`,
+        `二、訂購標的金額：新臺幣 ${fmt(Math.round(amt * 10000))} 元整（約 ${fmt(amt)} 萬元）；附加採購金額：新臺幣 ${fmt(Math.round(extraAmt * 10000))} 元整（約 ${fmt(extraAmt)} 萬元）；合計總額：約 ${fmt(totalAmt)} 萬元。`,
+        `三、擇定訂約廠商理由（總金額逾10萬元須於系統勾填）：${reason}。`,
+        `四、監辦判定：${monitorMsg.replace(/<[^>]+>/g, "")}`,
+        ``,
+        `【作業檢核清單狀態】`,
+        checks.join("\n"),
+        ``,
+        `擬辦：陳核後依共同供應契約程序辦理訂購，並於後續驗收時通知主（會）計及有關單位派員監辦。`
+      ].join("\n");
+
+      document.getElementById("coopOutput").value = memo;
+    }
+
+    function init() {
+      buildEmgLawGrid();
+
+      // 法條彈窗委派（點擊不觸發勾選框切換）
+      document.addEventListener("click", e => {
+        const pill = e.target.closest("[data-open-law]");
+        if (pill) {
+          e.preventDefault();
+          e.stopPropagation();
+          openLawModal(pill.dataset.openLaw);
+        }
+      });
+      document.getElementById("lawModalClose").addEventListener("click", closeLawModal);
+      document.getElementById("lawModal").addEventListener("click", e => {
+        if (e.target.id === "lawModal") closeLawModal();
+      });
+
+      document.querySelectorAll("#specialTypeSwitch .type-choice").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab, true));
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab, false));
+      });
+      document.querySelectorAll(".quick-chips .chip-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("commonAmount").value = btn.dataset.amt;
+          renderAll();
+        });
+      });
+
+      ["commonNature", "commonAmount", "commonOrg", "commonCase",
+       "emgBasis", "emgPresidentCmd", "emgFact", "emgAwardMode", "emgPriceMode", "emgPrinciple",
+       "repairRuleName", "repairEventDate",
+       "coopContractNo", "coopVendor", "coopExtraAmount", "coopBulk", "coopVendorCount", "coopReason",
+       "coopOrderOrg", "coopSystemName", "coopSuperiorApproved", "coopMarketHigher"
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", renderAll);
+        el.addEventListener("change", renderAll);
+      });
+
+      document.getElementById("emgLawGrid").addEventListener("change", renderAll);
+      document.getElementById("emgChecklist").addEventListener("change", renderAll);
+      document.getElementById("coopChecklist").addEventListener("change", renderAll);
+
+      document.getElementById("btnEmgSelectCommon").addEventListener("click", () => {
+        document.querySelectorAll(".emg-law-chk").forEach((el, idx) => { el.checked = EMG_LAWS[idx].common; });
+        renderAll();
+      });
+      document.getElementById("btnEmgClearLaws").addEventListener("click", () => {
+        document.querySelectorAll(".emg-law-chk").forEach(el => { el.checked = false; });
+        renderAll();
+      });
+
+      document.getElementById("toggleRepairModule").addEventListener("change", e => {
+        document.getElementById("repairModuleBody").classList.toggle("show", e.target.checked);
+        renderAll();
+      });
+      document.getElementById("toggleCoopCustom").addEventListener("change", e => {
+        document.getElementById("coopCustomBody").classList.toggle("show", e.target.checked);
+        renderAll();
+      });
+
+      document.getElementById("copyEmgBtn").addEventListener("click", () => copyText(document.getElementById("emgOutput").value, "已複製緊急採購簽稿！"));
+      document.getElementById("dlEmgBtn").addEventListener("click", () => downloadTxt("特殊採購_緊急採購簽辦草稿.txt", document.getElementById("emgOutput").value));
+
+      document.getElementById("copyCoopBtn").addEventListener("click", () => copyText(document.getElementById("coopOutput").value, "已複製共同供應契約簽稿！"));
+      document.getElementById("dlCoopBtn").addEventListener("click", () => downloadTxt("特殊採購_共同供應契約訂購簽稿.txt", document.getElementById("coopOutput").value));
+
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
