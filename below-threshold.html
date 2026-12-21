@@ -3,21 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>未達公告金額採購作業／評審小幫手 v2</title>
+  <title>未達公告金額採購作業／評審小幫手 v2.6（C.19對齊與連動版）</title>
   <style>
     :root {
+      --primary: #1f4e79;
+      --primary-light: #2b6cb0;
+      --primary-soft: #e8f0f7;
+      --accent: #2e7d6b;
       --bg: #f4f6f9;
       --card: #ffffff;
-      --primary: #1f4e79;
-      --primary-light: #e8f0f7;
-      --accent: #2e7d6b;
-      --warn-bg: #fff8e6;
-      --warn-border: #e6b800;
-      --danger-bg: #fdf2f2;
-      --danger-border: #d9534f;
       --text: #1f2937;
       --muted: #6b7280;
       --border: #d1d5db;
+      --warn-bg: #fff8e6;
+      --warn-border: #e6b800;
+      --warn-text: #7c4d00;
+      --danger-bg: #fdf2f2;
+      --danger-border: #d9534f;
+      --danger-text: #7f1d1d;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
       --radius: 10px;
     }
     * { box-sizing: border-box; }
@@ -28,25 +34,123 @@
       color: var(--text);
       line-height: 1.55;
     }
-    header {
-      background: linear-gradient(135deg, #1f4e79, #2b6cb0);
+    #runtimeErrorBar {
+      display: none;
+      background: #991b1b;
       color: #fff;
-      padding: 20px 24px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+    }
+    .top-alert {
+      background: #7f1d1d;
+      color: #fef2f2;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2px solid #ef4444;
+    }
+    .top-alert a.alert-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      color: #7f1d1d;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.86rem;
+      white-space: nowrap;
+    }
+    .top-alert a.alert-link:hover {
+      background: #fee2e2;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: 20px 16px 0;
       box-shadow: 0 2px 8px rgba(0,0,0,0.12);
     }
-    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
-    header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
     .container {
       max-width: 1180px;
-      margin: 20px auto 52px;
+      margin: 0 auto;
       padding: 0 16px;
     }
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.42rem; }
+    header p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    header .badge {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-sec { background: #e5e7eb; color: #374151; }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+    .tab-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-bottom: none;
+      padding: 8px 14px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--primary);
+      border-color: var(--bg);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
-      margin-bottom: 12px;
+      margin: 16px 0 10px;
     }
     .card {
       background: var(--card);
@@ -64,35 +168,19 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      border-bottom: 1px solid #eef2f7;
+      padding-bottom: 8px;
     }
     .card h3 {
       margin: 16px 0 8px;
       font-size: 0.98rem;
-      color: #1f4e79;
+      color: var(--primary);
       border-bottom: 1px solid #e5e7eb;
       padding-bottom: 4px;
     }
-    .badge {
-      display: inline-block;
-      font-size: 0.74rem;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--primary-light);
-      color: var(--primary);
-      font-weight: 600;
-    }
-    .badge-warn { background: #fef3c7; color: #92400e; }
-    .badge-danger { background: #fee2e2; color: #991b1b; }
-    .badge-sec { background: #e5e7eb; color: #374151; }
-    .badge-ok { background: #d1fae5; color: #065f46; }
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
     label {
@@ -111,8 +199,13 @@
       font-family: inherit;
       background: #fff;
     }
+    input[readonly] {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 600;
+    }
     textarea {
-      min-height: 150px;
+      min-height: 170px;
       resize: vertical;
       line-height: 1.5;
     }
@@ -120,7 +213,7 @@
     .inline-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       margin-top: 8px;
     }
@@ -138,15 +231,17 @@
       font-size: 0.88rem;
       margin: 10px 0;
       border-left: 4px solid var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-soft);
     }
     .callout-warn {
       background: var(--warn-bg);
       border-left-color: var(--warn-border);
+      color: var(--warn-text);
     }
     .callout-danger {
       background: var(--danger-bg);
       border-left-color: var(--danger-border);
+      color: var(--danger-text);
     }
     .btn {
       display: inline-flex;
@@ -159,6 +254,7 @@
       font-weight: 600;
       cursor: pointer;
       font-family: inherit;
+      text-decoration: none;
       transition: opacity 0.15s ease;
     }
     .btn:hover { opacity: 0.9; }
@@ -167,6 +263,14 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-outline { background: #fff; color: #374151; border-color: var(--border); }
     .btn-danger { background: #b91c1c; color: #fff; }
+    .btn-header {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border-color: rgba(255,255,255,0.42);
+    }
+    .btn-header:hover {
+      background: rgba(255,255,255,0.24);
+    }
     .hidden { display: none !important; }
     .checklist label {
       display: flex;
@@ -198,6 +302,9 @@
       border-radius: 8px;
       margin-top: 10px;
     }
+    .price-fixed-row {
+      background: #fffbeb;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -220,27 +327,17 @@
     .center { text-align: center; }
     .muted { color: var(--muted); font-size: 0.84rem; }
     a.ext-link { color: var(--primary); font-weight: 600; word-break: break-all; }
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 12px 0 8px;
-    }
-    .tab-btn {
-      padding: 6px 12px;
-      border: 1px solid var(--border);
+    details.panel {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
       background: #f8fafc;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #374151;
-      font-family: inherit;
+      margin-top: 10px;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
+    details.panel summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
     }
     .toast {
       position: fixed;
@@ -257,150 +354,190 @@
       z-index: 999;
     }
     .toast.show { opacity: 1; }
+    @media print {
+      #runtimeErrorBar, .top-alert, header, .toolbar, .no-print, .toast { display: none !important; }
+      body { background: #fff; }
+      .tab-panel { display: none !important; }
+      .tab-panel.active { display: block !important; }
+    }
   </style>
 </head>
 <body>
+  <div id="runtimeErrorBar"></div>
+
+  <!-- 公告金額以上提醒橫幅（含跳轉超連結） -->
+  <div id="aboveThresholdBanner" class="top-alert hidden" role="status" aria-live="polite">
+    <div>
+      <strong>提醒：本案金額已達公告金額（150 萬元）以上</strong>
+      <span id="thresholdDetail" style="margin-left:6px;"></span>
+      <span style="opacity:0.92;margin-left:6px;">— 建議改依公告金額以上招標與評選程序辦理。</span>
+    </div>
+    <a id="aboveThresholdLink" class="alert-link" href="evaluation-helper-v7_3.html" target="_blank" rel="noopener">
+      前往「公告金額以上」頁面製作 →
+    </a>
+  </div>
+
   <header>
-    <h1>未達公告金額採購作業／評審小幫手（v2.1 精簡版）</h1>
-    <p>整合第一類～第七類流程、評審小組／評審須知／項目配分／初審意見／評分試算／開會通知／會議紀錄，並含「評審 vs. 評選」防呆切換警語</p>
+    <div class="container">
+      <div class="header-row">
+        <div>
+          <h1>未達公告金額採購作業／評審小幫手（v2.6 C.19對齊與連動版）</h1>
+          <p>整合第一類～第七類流程，採用頂部分頁架構對齊 C.17～C.29-1 公版格式與「評審 vs. 評選」防呆切換</p>
+          <div class="badge-row">
+            <span class="badge">自動儲存於本機</span>
+            <span id="thresholdBadge" class="badge">未達公告金額（＜150萬）</span>
+            <span id="evalBadgeText" class="badge">已啟用（評審小組）</span>
+          </div>
+        </div>
+        <div class="header-actions no-print">
+          <!-- 預留特殊採購超連結 -->
+          <a id="specialProcHeaderLink" class="btn btn-header" href="#" title="可在程式碼 LINK_CONFIG.specialProcurementUrl 設定實際網址" onclick="onSpecialProcLinkClick(event)">
+            🔗 特殊採購專頁（預留）
+          </a>
+          <button type="button" class="btn btn-header" onclick="window.print()">🖨️ 列印目前分頁</button>
+        </div>
+      </div>
+
+      <div class="tabs no-print" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="page-case">1. 案情快篩與底價</button>
+        <button type="button" class="tab-btn" data-tab="page-members">2. 委員名冊</button>
+        <button type="button" class="tab-btn" data-tab="page-criteria">3. 項目配分與須知</button>
+        <button type="button" class="tab-btn" data-tab="page-prelim">4. 初審意見（C.21）</button>
+        <button type="button" class="tab-btn" data-tab="page-score">5. 評分／評比總表</button>
+        <button type="button" class="tab-btn" data-tab="page-meeting">6. 通知／紀錄／函稿</button>
+        <button type="button" class="tab-btn" data-tab="page-price">7. 開標與標價防呆</button>
+        <button type="button" class="tab-btn" data-tab="page-special">8. 特殊類別（第5～7類）</button>
+      </div>
+    </div>
   </header>
 
-  <div class="container">
-    <div class="toolbar">
-      <button class="btn btn-accent" onclick="exportAllText()">匯出當案檢核與全部草稿（.txt）</button>
-      <button class="btn btn-danger" onclick="resetAll()">重設全部資料</button>
+  <div class="container" style="padding-bottom:52px;">
+    <div class="toolbar no-print">
+      <button type="button" class="btn btn-accent" onclick="exportAllText()">匯出當案檢核與全部草稿（.txt）</button>
+      <button type="button" class="btn btn-danger" onclick="resetAll()">重設全部資料</button>
     </div>
 
-    <!-- 1. 案情快篩與共用機關參數 -->
-    <section class="card">
-      <h2>1. 案情快篩與共用機關參數 <span class="badge">自動儲存於本機</span></h2>
-      <div class="grid">
-        <div>
-          <label for="caseCategory">主採購類別（第 1～5 類）</label>
-          <select id="caseCategory" onchange="onCategoryChange()">
-            <option value="cat1">第一類：小額採購</option>
-            <option value="cat2" selected>第二類：公開取得書面報價單及企劃書</option>
-            <option value="cat3">第三類：公開取得書面報價單最低標決標</option>
-            <option value="cat4">第四類：公開招標最低標決標（參採 2.1）</option>
-            <option value="cat5">第五類：限制性招標最低標決標（參採 3.1）</option>
-          </select>
+    <!-- 分頁 1：案情快篩與底價 -->
+    <section id="page-case" class="tab-panel active">
+      <div class="card">
+        <h2>1. 案情快篩與共用機關參數</h2>
+        <div class="grid">
+          <div>
+            <label for="caseCategory">主採購類別（第 1～5 類）</label>
+            <select id="caseCategory" onchange="onCategoryChange()">
+              <option value="cat1">第一類：小額採購</option>
+              <option value="cat2" selected>第二類：公開取得書面報價單及企劃書</option>
+              <option value="cat3">第三類：公開取得書面報價單最低標決標</option>
+              <option value="cat4">第四類：公開招標最低標決標（參採 2.1）</option>
+              <option value="cat5">第五類：限制性招標最低標決標（參採 3.1）</option>
+            </select>
+          </div>
+          <div>
+            <label for="procurementType">採購類別</label>
+            <select id="procurementType" onchange="saveState()">
+              <option value="勞務">勞務採購</option>
+              <option value="財物">財物採購</option>
+              <option value="工程">工程採購</option>
+            </select>
+          </div>
+          <div>
+            <label for="caseName">標的名稱（案名）</label>
+            <input type="text" id="caseName" placeholder="請輸入案名" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="caseNo">案號</label>
+            <input type="text" id="caseNo" placeholder="請輸入案號" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="budgetAmount">預算金額（元）</label>
+            <input type="number" id="budgetAmount" placeholder="例如：800000" oninput="saveState(); checkAnnouncementThreshold(); calcPriceChecks()" />
+          </div>
+          <div>
+            <label for="agencyName">機關全銜（留空自填）</label>
+            <input type="text" id="agencyName" placeholder="留空自行填寫" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="monitorRule">監辦辦法／內規依據（留空自填）</label>
+            <input type="text" id="monitorRule" placeholder="例如：○○機關未達公告金額採購監辦規定" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="bidRulePoint">投標須知範本點次／內部規範（留空自填）</label>
+            <input type="text" id="bidRulePoint" placeholder="例如：本機關投標須知第○點" oninput="saveState()" />
+          </div>
         </div>
-        <div>
-          <label for="procurementType">採購類別</label>
-          <select id="procurementType" onchange="saveState()">
-            <option value="勞務">勞務採購</option>
-            <option value="財物">財物採購</option>
-            <option value="工程">工程採購</option>
-          </select>
+
+        <div class="inline-group" style="margin-top: 12px;">
+          <span style="font-size:0.85rem;font-weight:600;color:#374151;">疊加特殊法規：</span>
+          <label><input type="checkbox" id="flagIndigenous" onchange="updateVisibility()" /> 第六類：履約地點位於原住民地區</label>
+          <label><input type="checkbox" id="flagPriority" onchange="updateVisibility()" /> 第七類：優先採購身心障礙福利機構／庇護工場</label>
         </div>
-        <div>
-          <label for="caseName">標的名稱（案名）</label>
-          <input type="text" id="caseName" placeholder="請輸入案名" oninput="saveState()" />
+
+        <div class="switch-row">
+          <div>
+            <strong>「評審／評選」智慧開關：</strong>
+            <span id="evalAutoHint" class="badge badge-ok">自動建議：啟用</span>
+            <span class="muted" style="margin-left:6px;">（依類別自動切換，仍可手動調整）</span>
+          </div>
+          <div class="inline-group" style="margin:0;">
+            <label><input type="checkbox" id="evalEnabled" checked onchange="onEvalManualToggle()" /> 啟用評審／評選分頁</label>
+            <select id="evalTermMode" onchange="onEvalTermModeChange()" style="width:auto;">
+              <option value="review" selected>評審小組模式（未達公告金額預設）</option>
+              <option value="select">評選委員會模式（顯示警語）</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="caseNo">案號</label>
-          <input type="text" id="caseNo" placeholder="請輸入案號" oninput="saveState()" />
+
+        <div id="evalTermWarning" class="callout callout-danger hidden">
+          <strong>⚠ 警語（未達公告金額切換為「評選」模式）：</strong>
+          未達公告金額採「公開取得書面報價單及企劃書，參考最有利標精神」辦理時，依法<strong>免依採購法第 94 條成立「評選委員會」</strong>，實務上應由機關人員自行成立「<strong>評審小組</strong>」（無強制外聘比例、無強制成立工作小組）。
+          如您確定改採「評選委員會」用語或準用／適用最有利標程序，請確認已符合採購法第 94 條（委員 5 人以上、外聘專家學者不得少於 1/3、工作小組至少 3 人等）及相關上級核准規定。
         </div>
-        <div>
-          <label for="budgetAmount">預算金額（元）</label>
-          <input type="number" id="budgetAmount" placeholder="例如：800000" oninput="saveState(); calcPriceChecks()" />
-        </div>
-        <div>
-          <label for="agencyName">機關全銜（留空自填）</label>
-          <input type="text" id="agencyName" placeholder="留空自行填寫" oninput="saveState()" />
-        </div>
-        <div>
-          <label for="monitorRule">監辦辦法／內規依據（留空自填）</label>
-          <input type="text" id="monitorRule" placeholder="例如：○○機關未達公告金額採購監辦規定" oninput="saveState()" />
-        </div>
-        <div>
-          <label for="bidRulePoint">投標須知範本點次／內部規範（留空自填）</label>
-          <input type="text" id="bidRulePoint" placeholder="例如：本機關投標須知第○點" oninput="saveState()" />
+
+        <div id="cat4Hint" class="callout callout-warn hidden">
+          政策提醒（5.3）：未達公告金額採購仍應優先考量依採購法第 49 條公開取得 3 家以上書面報價或企劃書方式辦理；如採公開招標最低標，參採公告金額以上 2.1 程序。
+          <span class="badge badge-warn">4-A 參採附件提醒</span>
         </div>
       </div>
 
-      <div class="inline-group" style="margin-top: 12px;">
-        <span style="font-size:0.85rem;font-weight:600;color:#374151;">疊加特殊法規：</span>
-        <label><input type="checkbox" id="flagIndigenous" onchange="updateVisibility()" /> 第六類：履約地點位於原住民地區</label>
-        <label><input type="checkbox" id="flagPriority" onchange="updateVisibility()" /> 第七類：優先採購身心障礙福利機構／庇護工場</label>
-      </div>
-
-      <div class="switch-row">
-        <div>
-          <strong>「評審／評選」智慧開關：</strong>
-          <span id="evalAutoHint" class="badge badge-ok">自動建議：啟用</span>
-          <span class="muted" style="margin-left:6px;">（依類別自動切換，仍可手動調整）</span>
+      <div class="card" id="secFloorPrice">
+        <h2>2. 前置與底價核定檢核（B.13 / B.13.1） <span class="badge badge-ok">未達公告金額可略／依內規</span></h2>
+        <div class="grid">
+          <div>
+            <label for="estimatedAmount">預估金額（元）</label>
+            <input type="number" id="estimatedAmount" placeholder="不應高於預算金額" oninput="saveState(); checkAnnouncementThreshold()" />
+          </div>
+          <div>
+            <label for="floorPrice">核定底價（元）</label>
+            <input type="number" id="floorPrice" placeholder="如適用底價請填入" oninput="saveState(); calcPriceChecks()" />
+          </div>
+          <div>
+            <label for="lowestBid">最低標報價／減價後金額（元）</label>
+            <input type="number" id="lowestBid" placeholder="供試算超底價與標價偏低" oninput="saveState(); calcPriceChecks()" />
+          </div>
         </div>
-        <div class="inline-group" style="margin:0;">
-          <label><input type="checkbox" id="evalEnabled" onchange="onEvalManualToggle()" /> 啟用本區工作台</label>
-          <select id="evalTermMode" onchange="onEvalTermModeChange()" style="width:auto;">
-            <option value="review" selected>評審小組模式（未達公告金額預設）</option>
-            <option value="select">評選委員會模式（需跳警語）</option>
-          </select>
+        <div class="checklist" style="margin-top:8px;">
+          <label><input type="checkbox" id="chkFloorSkip" onchange="saveState()" /> 依機關內規／未達公告金額彈性，本案底價核定由承辦採購單位逕行簽報核定（略過審核小組）。</label>
+          <label><input type="checkbox" id="chkB131" onchange="saveState()" /> 已檢附 B.13.1 預估金額說明表及市場訪價／歷史決標分析資料（或依內規免附）。</label>
         </div>
-      </div>
-
-      <div id="evalTermWarning" class="callout callout-danger hidden">
-        <strong>⚠ 警語（未達公告金額切換為「評選」模式）：</strong>
-        未達公告金額採「公開取得書面報價單及企劃書，參考最有利標精神」辦理時，依法<strong>免依採購法第 94 條成立「評選委員會」</strong>，實務上應由機關人員自行成立「<strong>評審小組</strong>」（無強制外聘比例、無強制成立工作小組）。
-        如您確定改採「評選委員會」用語或準用／適用最有利標程序，請確認已符合採購法第 94 條（委員 5 人以上、外聘專家學者不得少於 1/3、工作小組至少 3 人等）及相關上級核准規定。
-      </div>
-
-      <div id="cat4Hint" class="callout callout-warn hidden">
-        政策提醒（5.3）：未達公告金額採購仍應優先考量依採購法第 49 條公開取得 3 家以上書面報價或企劃書方式辦理；如採公開招標最低標，參採公告金額以上 2.1 程序。
-        <span class="badge badge-warn">4-A 參採附件提醒</span>
       </div>
     </section>
 
-    <!-- 2. 前置與底價區 -->
-    <section class="card" id="secFloorPrice">
-      <h2>2. 前置與底價核定檢核（B.13 / B.13.1） <span class="badge badge-ok">未達公告金額可略／依內規</span></h2>
-      <div class="grid">
-        <div>
-          <label for="estimatedAmount">預估金額（元）</label>
-          <input type="number" id="estimatedAmount" placeholder="不應高於預算金額" oninput="saveState()" />
+    <!-- 分頁 2：委員名冊 -->
+    <section id="page-members" class="tab-panel">
+      <div class="card">
+        <h2 id="memberHeading">評審小組委員名冊（建議 3 人以上，單數為宜）</h2>
+        <div id="evalDisabledNoteMembers" class="callout callout-warn hidden">
+          目前「啟用評審／評選分頁」為關閉狀態，您仍可預先編輯資料；若需納入正式作業，請至「1. 案情快篩與底價」勾選啟用。
         </div>
-        <div>
-          <label for="floorPrice">核定底價（元）</label>
-          <input type="number" id="floorPrice" placeholder="如適用底價請填入" oninput="saveState(); calcPriceChecks()" />
-        </div>
-        <div>
-          <label for="lowestBid">最低標報價／減價後金額（元）</label>
-          <input type="number" id="lowestBid" placeholder="供試算超底價與標價偏低" oninput="saveState(); calcPriceChecks()" />
-        </div>
-      </div>
-      <div class="checklist" style="margin-top:8px;">
-        <label><input type="checkbox" id="chkFloorSkip" onchange="saveState()" /> 依機關內規／未達公告金額彈性，本案底價核定由承辦採購單位逕行簽報核定（略過審核小組）。</label>
-        <label><input type="checkbox" id="chkB131" onchange="saveState()" /> 已檢附 B.13.1 預估金額說明表及市場訪價／歷史決標分析資料（或依內規免附）。</label>
-      </div>
-    </section>
-
-    <!-- 3. 評審小組／評選委員會 完整工作台 -->
-    <section class="card" id="secEvaluation">
-      <h2>
-        <span id="evalSectionTitle">3. 評審小組／評審須知／初審意見與會議工作台</span>
-        <span class="badge badge-ok" id="evalBadgeText">已啟用（評審小組）</span>
-      </h2>
-
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchEvalTab('tabMembers', this)">① 委員名冊</button>
-        <button class="tab-btn" onclick="switchEvalTab('tabCriteria', this)">② 項目配分與評審須知</button>
-        <button class="tab-btn" onclick="switchEvalTab('tabPrelim', this)">③ 初審意見</button>
-        <button class="tab-btn" onclick="switchEvalTab('tabScore', this)">④ 評分／序位試算</button>
-        <button class="tab-btn" onclick="switchEvalTab('tabMeeting', this)">⑤ 開會通知與會議紀錄</button>
-      </div>
-
-      <!-- ① 委員名冊 -->
-      <div id="tabMembers" class="eval-tab">
-        <h3 id="memberHeading">評審小組委員名冊（建議 3 人以上，單數為宜）</h3>
         <div class="table-wrap">
           <table id="membersTable">
             <thead>
               <tr>
-                <th style="width:18%;">姓名</th>
-                <th style="width:26%;">職稱／服務單位</th>
-                <th style="width:18%;">身分別</th>
-                <th style="width:18%;">角色</th>
+                <th style="width:10%;">代號</th>
+                <th style="width:16%;">姓名</th>
+                <th style="width:24%;">職稱／服務單位</th>
+                <th style="width:14%;">身分別</th>
+                <th style="width:16%;">角色</th>
                 <th style="width:10%;" class="center">出席</th>
                 <th style="width:10%;" class="center">操作</th>
               </tr>
@@ -409,24 +546,29 @@
           </table>
         </div>
         <div class="inline-group">
-          <button class="btn btn-primary btn-sm" onclick="addMember()">＋ 新增委員</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addMember()">＋ 新增委員</button>
           <span id="memberStats" class="muted"></span>
         </div>
         <div class="checklist" style="margin-top:8px;">
-          <label><input type="checkbox" id="chkEvalConf" onchange="saveState()" /> 已確認委員名單保密及簽署無利益迴避／保密相關聲明。</label>
+          <label><input type="checkbox" id="chkEvalConf" onchange="saveState()" /> 已確認委員名單保密、無 3 年內曾任受評廠商董監事情形，並簽署利益迴避／保密聲明。</label>
         </div>
       </div>
+    </section>
 
-      <!-- ② 項目配分與評審須知 -->
-      <div id="tabCriteria" class="eval-tab hidden">
-        <h3 id="criteriaHeading">評審項目、配分比例與評定方式</h3>
+    <!-- 分頁 3：項目配分與須知 -->
+    <section id="page-criteria" class="tab-panel">
+      <div class="card">
+        <h2 id="criteriaHeading">評審項目、配分比例與評定方式</h2>
         <div class="grid">
           <div>
-            <label for="evalMethod">評定方式</label>
-            <select id="evalMethod" onchange="saveState(); renderScores()">
-              <option value="序位法（總評分轉序位）">序位法（總評分轉序位）</option>
-              <option value="總評分法">總評分法</option>
-              <option value="價格納入評分（或固定費用）">價格納入評分（或固定費用）</option>
+            <label for="evalMethod">評定方式（對齊 C.17～C.20／C.29-1）</label>
+            <select id="evalMethod" onchange="onEvalMethodChange()">
+              <option value="序位法（價格不納入評比／綜合考量）">序位法（價格不納入評比／C.18）</option>
+              <option value="序位法（價格納入評選）">序位法（價格納入評選／C.17）</option>
+              <option value="總評分法（價格不納入評分／綜合考量）">總評分法（價格不納入評分／C.20）</option>
+              <option value="總評分法（價格納入評選）">總評分法（價格納入評選／C.19）</option>
+              <option value="固定價格／固定費用給付">固定價格／固定費用給付</option>
+              <option value="評分及格最低標">評分及格最低標</option>
             </select>
           </div>
           <div>
@@ -443,14 +585,20 @@
           </div>
         </div>
 
+        <div id="priceRatioReminder" class="callout callout-warn hidden">
+          <strong>📌 價格納入評選／審提醒（依公版 C.17 / C.19）：</strong>
+          已自動固定「<strong>價格（計畫經費編列之合理性）</strong>」欄位（不可刪除），請確保其配分占比介於 <strong>20% 至 50%</strong> 之間。
+        </div>
+
         <div class="table-wrap" style="margin-top:8px;">
           <table id="criteriaTable">
             <thead>
               <tr>
                 <th style="width:24%;">項目名稱</th>
-                <th style="width:48%;">評審內容與子項說明</th>
-                <th style="width:16%;" class="num">配分比例（%）</th>
-                <th style="width:12%;" class="center">操作</th>
+                <th style="width:42%;">評審內容與子項說明（頁碼可註記）</th>
+                <th style="width:12%;" class="num">配分（%）</th>
+                <th style="width:12%;" class="num">增扣分</th>
+                <th style="width:10%;" class="center">操作</th>
               </tr>
             </thead>
             <tbody id="criteriaBody"></tbody>
@@ -459,37 +607,56 @@
                 <th colspan="2" style="text-align:right;">配分合計：</th>
                 <th id="criteriaTotal" class="num">100%</th>
                 <th></th>
+                <th></th>
               </tr>
             </tfoot>
           </table>
         </div>
         <div class="inline-group">
-          <button class="btn btn-primary btn-sm" onclick="addCriterion()">＋ 新增評審項目</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addCriterion()">＋ 新增評審項目</button>
           <span id="criteriaWarn" class="badge badge-ok">合計正確（100%）</span>
+          <span id="priceWeightBadge" class="badge badge-ok hidden">價格配分檢核</span>
         </div>
 
         <h3 id="noticeHeading">評審須知草稿生成器</h3>
         <div class="inline-group">
-          <button class="btn btn-primary btn-sm" onclick="genEvalNotice()">產生／更新須知草稿</button>
-          <button class="btn btn-outline btn-sm" onclick="copyText('evalNoticeDraft')">複製須知</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="genEvalNotice()">產生／更新須知草稿</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('evalNoticeDraft')">複製須知</button>
         </div>
         <textarea id="evalNoticeDraft" style="margin-top:8px;" placeholder="點擊上方按鈕後自動帶入委員/項目/配分/評定方式，可自由編輯..." oninput="saveState()"></textarea>
       </div>
+    </section>
 
-      <!-- ③ 初審意見 -->
-      <div id="tabPrelim" class="eval-tab hidden">
-        <h3>初審意見彙整（如有成立工作小組／需初審時填寫）</h3>
+    <!-- 分頁 4：初審意見（C.21） -->
+    <section id="page-prelim" class="tab-panel">
+      <div class="card">
+        <h2>工作小組初審意見（對齊 C.21 V8.0）</h2>
         <div class="callout">
-          未達公告金額採參考最有利標精神者，<strong>無強制成立工作小組</strong>；若案件複雜或機關內規需先提初審意見，可於下方紀錄各投標廠商企劃書重點、差異比較與初審摘要。
+          未達公告金額採參考最有利標精神者，<strong>無強制成立工作小組</strong>；若案件複雜或機關內規需先提初審意見，可填寫成員與各廠商可行性／符合性／差異性。
         </div>
-        <div class="table-wrap">
+        <div class="grid">
+          <div>
+            <label for="wgLeader">工作小組組長（姓名／職稱）</label>
+            <input type="text" id="wgLeader" placeholder="例如：王○○／科長" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="wgCertMember">具採購專業人員資格成員</label>
+            <input type="text" id="wgCertMember" placeholder="例如：林○○／承辦人" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="wgMembers">其他工作小組成員（簽名列）</label>
+            <input type="text" id="wgMembers" placeholder="例如：陳○○、張○○" oninput="saveState()" />
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:8px;">
           <table id="vendorsTable">
             <thead>
               <tr>
-                <th style="width:20%;">投標廠商名稱</th>
-                <th style="width:15%;">報價（元）</th>
-                <th style="width:15%;">優採／原民身分</th>
-                <th style="width:40%;">初審意見／企劃書優缺點與差異比較</th>
+                <th style="width:18%;">投標廠商名稱</th>
+                <th style="width:13%;">報價（元）</th>
+                <th style="width:13%;">優採／原民身分</th>
+                <th style="width:46%;">初審意見／可行性、符合性（頁碼）與差異比較</th>
                 <th style="width:10%;" class="center">操作</th>
               </tr>
             </thead>
@@ -497,21 +664,82 @@
           </table>
         </div>
         <div class="inline-group">
-          <button class="btn btn-primary btn-sm" onclick="addVendor()">＋ 新增投標廠商</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="addVendor()">＋ 新增投標廠商</button>
+          <button type="button" class="btn btn-accent btn-sm" onclick="genC21Draft()">產生／更新 C.21 初審意見草稿</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('c21Draft')">複製 C.21</button>
         </div>
-      </div>
 
-      <!-- ④ 評分／序位試算 -->
-      <div id="tabScore" class="eval-tab hidden">
-        <h3>評分／序位試算表（自動計算平均總分、序位合計與符合需要狀態）</h3>
-        <p class="muted" style="margin:4px 0;">請直接輸入各委員對各廠商之總分（滿分 100）。系統將自動計算平均分數、每位委員序位、序位合計與是否達合格分數門檻。</p>
+        <details class="panel">
+          <summary>工程採購專屬履歷／查核／職災／停工／職安查詢附表（非工程採購免填）</summary>
+          <div class="grid" style="margin-top:8px;">
+            <div>
+              <label for="engAuditNote">近五年施工查核／獲獎／停權摘要</label>
+              <input type="text" id="engAuditNote" placeholder="非工程免填" oninput="saveState()" />
+            </div>
+            <div>
+              <label for="engDisputeNote">申訴／調解／訴訟／仲裁摘要</label>
+              <input type="text" id="engDisputeNote" placeholder="非工程免填" oninput="saveState()" />
+            </div>
+            <div>
+              <label for="engOshaNote">停工處分／職安法查詢（announcement.mol.gov.tw）</label>
+              <input type="text" id="engOshaNote" placeholder="非工程免填" oninput="saveState()" />
+            </div>
+          </div>
+        </details>
+
+        <textarea id="c21Draft" style="margin-top:10px;" placeholder="點擊「產生／更新 C.21 初審意見草稿」帶入..." oninput="saveState()"></textarea>
+      </div>
+    </section>
+
+    <!-- 分頁 5：評分／評比總表 -->
+    <section id="page-score" class="tab-panel">
+      <div class="card">
+        <h2>評分／序位試算表（對齊 C.19 V8.0 參考本）</h2>
+        <p class="muted" style="margin:4px 0;">輸入各委員對各廠商之總分（滿分 100）。下方可依公版 C.17～C.20（含 C.19 V8.0 格式）產生「個別委員評分表（彌封）」與「評分結果評分總表」草稿。</p>
         <div class="table-wrap" id="scoreMatrixWrap"></div>
         <div id="scoreSummary" class="result-box"></div>
-      </div>
 
-      <!-- ⑤ 開會通知與會議紀錄 -->
-      <div id="tabMeeting" class="eval-tab hidden">
-        <h3>會議資訊設定</h3>
+        <h3>公版 C.19 V8.0 評分表、評分總表及同分處理草稿</h3>
+        <div class="grid">
+          <div>
+            <label for="diffWithPrelim">與工作小組初審意見差異檢視</label>
+            <select id="diffWithPrelim" onchange="saveState()">
+              <option value="無差異">無差異</option>
+              <option value="有差異（詳會議紀錄）">有差異（詳會議紀錄）</option>
+            </select>
+          </div>
+          <div>
+            <label for="diffAmongMembers">不同出席委員評選／審結果差異檢視</label>
+            <select id="diffAmongMembers" onchange="saveState()">
+              <option value="無明顯差異">無明顯差異</option>
+              <option value="有明顯差異（依審議規則第3條之1及會議紀錄處理）">有明顯差異（依審議規則第3條之1處理）</option>
+            </select>
+          </div>
+          <div>
+            <label for="rule31Compliant">審議規則第 3-1 條檢視</label>
+            <select id="rule31Compliant" onchange="saveState()">
+              <option value="是（符合規定）">是（符合規定）</option>
+              <option value="否（不符規定，依第3條之1第1項辦理）">否（不符規定）</option>
+            </select>
+          </div>
+        </div>
+        <div class="inline-group">
+          <button type="button" class="btn btn-primary btn-sm" onclick="genScoreSheetsDraft()">產生／更新 C.19 評分表及總表草稿</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('scoreSheetDraft')">複製草稿</button>
+        </div>
+        <textarea id="scoreSheetDraft" style="margin-top:8px; min-height:240px;" placeholder="點擊上方按鈕產生委員評分表（含彌封簽名欄）、評分總表（含標價／總評分／平均總評分／是否合格／其他記事）與同分處理表..." oninput="saveState()"></textarea>
+      </div>
+    </section>
+
+    <!-- 分頁 6：通知／紀錄／函稿 -->
+    <section id="page-meeting" class="tab-panel">
+      <div class="card">
+        <h2>會議與公文參數設定（C.25～C.29-1）</h2>
+        <div class="callout" style="margin-bottom:12px;">
+          <strong>自動連動分頁 3 評定方式：</strong>
+          <span id="meetingSyncMethodBadge" class="badge badge-ok">總評分法／序位法</span>
+          <span id="meetingSyncMethodDesc" class="muted" style="margin-left:6px;">產生紀錄（C.27-4）與結果通知函（C.29-1）時將自動勾選對應選項。</span>
+        </div>
         <div class="grid">
           <div>
             <label for="meetingTimes">會議次別</label>
@@ -525,8 +753,16 @@
             <input type="text" id="meetingPlace" placeholder="例如：本機關○○會議室" oninput="saveState()" />
           </div>
           <div>
-            <label for="meetingContact">承辦人及電話</label>
+            <label for="meetingContact">聯絡人及電話</label>
             <input type="text" id="meetingContact" placeholder="例如：王小明（02-xxxx-xxxx）" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="docNo">發文字號（選填）</label>
+            <input type="text" id="docNo" placeholder="例如：○○字第1150000000號" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="bargainTime">議（比）價／決標時間地點（C.29-1）</label>
+            <input type="text" id="bargainTime" placeholder="例如：115年○月○日14時於○○室" oninput="saveState()" />
           </div>
           <div>
             <label for="meetingNote">特別決議／保留意見／補充事項</label>
@@ -534,223 +770,264 @@
           </div>
         </div>
 
-        <h3 id="meetingNoticeHeading">開會通知單草稿</h3>
+        <h3 id="meetingNoticeHeading">C.25 開會通知單稿（委員，V7.0 對齊）</h3>
         <div class="inline-group">
-          <button class="btn btn-primary btn-sm" onclick="genMeetingNotice()">產生／更新開會通知單</button>
-          <button class="btn btn-outline btn-sm" onclick="copyText('meetingNoticeDraft')">複製通知單</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="genC25Notice()">產生／更新 C.25（委員）</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('meetingNoticeDraft')">複製 C.25</button>
         </div>
-        <textarea id="meetingNoticeDraft" style="margin-top:8px;" placeholder="點擊上方按鈕後自動帶入開會時間、地點、委員名單、議程與保密提醒..." oninput="saveState()"></textarea>
+        <textarea id="meetingNoticeDraft" style="margin-top:8px;" oninput="saveState()"></textarea>
 
-        <h3 id="meetingMinutesHeading">評審／評選會議紀錄草稿</h3>
+        <h3>C.26 開會通知單稿（廠商簡報通知，V4.0 對齊）</h3>
         <div class="inline-group">
-          <button class="btn btn-primary btn-sm" onclick="genMeetingMinutes()">產生／更新會議紀錄</button>
-          <button class="btn btn-outline btn-sm" onclick="copyText('meetingMinutesDraft')">複製會議紀錄</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="genC26Notice()">產生／更新 C.26（廠商）</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('c26NoticeDraft')">複製 C.26</button>
         </div>
-        <textarea id="meetingMinutesDraft" style="margin-top:8px;" placeholder="點擊上方按鈕後自動帶入出席委員、評分結果、符合需要廠商與議價決議..." oninput="saveState()"></textarea>
+        <textarea id="c26NoticeDraft" style="margin-top:8px;" oninput="saveState()"></textarea>
+
+        <h3 id="meetingMinutesHeading">C.27-4 會議紀錄草稿（V7.0 對齊）</h3>
+        <div class="inline-group">
+          <button type="button" class="btn btn-primary btn-sm" onclick="genMeetingMinutes()">產生／更新 C.27-4 紀錄</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('meetingMinutesDraft')">複製紀錄</button>
+        </div>
+        <textarea id="meetingMinutesDraft" style="margin-top:8px;" oninput="saveState()"></textarea>
+
+        <h3>C.29 會議紀錄通知函稿（V4.0 對齊）</h3>
+        <div class="inline-group">
+          <button type="button" class="btn btn-primary btn-sm" onclick="genC29Letter()">產生／更新 C.29</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('c29Draft')">複製 C.29</button>
+        </div>
+        <textarea id="c29Draft" style="margin-top:8px;" oninput="saveState()"></textarea>
+
+        <h3>C.29-1 評選／審查結果通知函稿（V2.0 對齊）</h3>
+        <div class="inline-group">
+          <button type="button" class="btn btn-primary btn-sm" onclick="genC29_1Letter()">產生／更新 C.29-1</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="copyText('c29_1Draft')">複製 C.29-1</button>
+        </div>
+        <textarea id="c29_1Draft" style="margin-top:8px;" oninput="saveState()"></textarea>
       </div>
     </section>
 
-    <!-- 4. 開標、標價處理與超底價／標價偏低防呆 -->
-    <section class="card" id="secPriceLogic">
-      <h2>4. 開標／標價處理防呆（依 2.1.2.15 新版第 58 條邏輯） <span class="badge badge-warn">5-A 配套已整合</span></h2>
-      <div id="priceResult" class="result-box">
-        請於上方填入「預算金額」、「核定底價」與「最低標報價」，系統將自動試算是否屬超底價（4%／8%）或標價偏低（70%／80% 區間）並提示對應表單。
-      </div>
-      <div class="callout callout-warn" style="margin-top:10px;">
-        <strong>5-D 差額保證金核對提醒：</strong>C.37 說明 4 載「差額保證金＝核定底價×80%－廠商標價」，實務請依招標文件及工程會現行修正之採購法第 58 條執行程序複核；C.38 決行層級與審核小組欄位亦請依機關分層負責自行調整（5-E）。
-      </div>
-      <div class="checklist">
-        <label><input type="checkbox" id="chkC35" onchange="saveState()" /> 超底價保留決標處理陳核表（C.35）：優先減價 1 次 → 比減價最多 3 次（單一家／議價最多 6 次）。</label>
-        <label><input type="checkbox" id="chkC36" onchange="saveState()" /> 標價偏低三件套（C.36 通知函 → C.37 審查表 → C.38 陳核表）已完成必要程序。</label>
-        <label><input type="checkbox" id="chkC39" onchange="saveState()" /> 如遇流標／廢標，已使用 C.39 檢討表（註：原表偏重工程採購，勞務／財物準用）。</label>
+    <!-- 分頁 7：開標與標價防呆 -->
+    <section id="page-price" class="tab-panel">
+      <div class="card" id="secPriceLogic">
+        <h2>開標／標價處理防呆（依 2.1.2.15 新版第 58 條邏輯） <span class="badge badge-warn">5-A 配套已整合</span></h2>
+        <div id="priceResult" class="result-box">
+          請於「1. 案情快篩與底價」填入「預算金額」、「核定底價」與「最低標報價」，系統將自動試算是否屬超底價（4%／8%）或標價偏低（70%／80% 區間）並提示對應表單。
+        </div>
+        <div class="callout callout-warn" style="margin-top:10px;">
+          <strong>5-D 差額保證金核對提醒：</strong>C.37 說明 4 載「差額保證金＝核定底價×80%－廠商標價」，實務請依招標文件及工程會現行修正之採購法第 58 條執行程序複核；C.38 決行層級與審核小組欄位亦請依機關分層負責自行調整（5-E）。
+        </div>
+        <div class="checklist">
+          <label><input type="checkbox" id="chkC35" onchange="saveState()" /> 超底價保留決標處理陳核表（C.35）：優先減價 1 次 → 比減價最多 3 次（單一家／議價最多 6 次）。</label>
+          <label><input type="checkbox" id="chkC36" onchange="saveState()" /> 標價偏低三件套（C.36 通知函 → C.37 審查表 → C.38 陳核表）已完成必要程序。</label>
+          <label><input type="checkbox" id="chkC39" onchange="saveState()" /> 如遇流標／廢標，已使用 C.39 檢討表（註：原表偏重工程採購，勞務／財物準用）。</label>
+        </div>
       </div>
     </section>
 
-    <!-- 5. 第五類：限制性招標 5-B 簽呈生成器 -->
-    <section class="card hidden" id="secCat5">
-      <h2>5. 第五類專區：限制性招標簽呈生成器 <span class="badge badge-warn">5-B 可填空＋自由編輯</span></h2>
-      <div class="callout callout-danger">
-        防呆提醒（5.4 / 3.1.2.8）：採《中央機關未達公告金額採購招標辦法》第 2 條第 1 項第 2 款（採購法第 22 條第 1 項第 16 款）辦理者，<strong>應敘明不採公告及邀請指定廠商之適當理由，不得於簽呈提列多家廠商供擇優指定</strong>；議價仍須依規定派員監辦。
+    <!-- 分頁 8：特殊類別（第 5～7 類） -->
+    <section id="page-special" class="tab-panel">
+      <div id="specialEmptyHint" class="card">
+        <h2>特殊類別專區</h2>
+        <p class="muted">目前未啟用第 5 類（限制性招標）、第 6 類（原住民地區）或第 7 類（優先採購）。您仍可在下方直接展開或於「1. 案情快篩與底價」勾選對應類別。</p>
       </div>
-      <div class="grid">
-        <div>
-          <label for="c5LegalBasis">適用法源</label>
-          <select id="c5LegalBasis" onchange="saveState()">
-            <option value="辦法第2條第1項第1款（符合採購法第22條第1項第1款至第15款之一）">第2條第1項第1款（第22條第1～15款）</option>
-            <option value="辦法第2條第1項第2款（符合採購法第22條第1項第16款）">第2條第1項第2款（第22條第16款）</option>
-          </select>
+
+      <div class="card hidden" id="secCat5">
+        <h2>第五類專區：限制性招標簽呈生成器 <span class="badge badge-warn">5-B 可填空＋自由編輯</span></h2>
+        <div class="callout callout-danger">
+          防呆提醒（5.4 / 3.1.2.8）：採《中央機關未達公告金額採購招標辦法》第 2 條第 1 項第 2 款（採購法第 22 條第 1 項第 16 款）辦理者，<strong>應敘明不採公告及邀請指定廠商之適當理由，不得於簽呈提列多家廠商供擇優指定</strong>；議價仍須依規定派員監辦。
         </div>
-        <div>
-          <label for="c5Clause">具體款次（如第○款）</label>
-          <input type="text" id="c5Clause" placeholder="例如：第22條第1項第4款" oninput="saveState()" />
+        <div class="grid">
+          <div>
+            <label for="c5LegalBasis">適用法源</label>
+            <select id="c5LegalBasis" onchange="saveState()">
+              <option value="辦法第2條第1項第1款（符合採購法第22條第1項第1款至第15款之一）">第2條第1項第1款（第22條第1～15款）</option>
+              <option value="辦法第2條第1項第2款（符合採購法第22條第1項第16款）">第2條第1項第2款（第22條第16款）</option>
+            </select>
+          </div>
+          <div>
+            <label for="c5Clause">具體款次（如第○款）</label>
+            <input type="text" id="c5Clause" placeholder="例如：第22條第1項第4款" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="c5Method">招標方式</label>
+            <select id="c5Method" onchange="saveState()">
+              <option value="議價">議價（單一廠商）</option>
+              <option value="比價">比價（2 家以上，應分繕發文）</option>
+            </select>
+          </div>
+          <div>
+            <label for="c5Vendor">指定邀請廠商名稱</label>
+            <input type="text" id="c5Vendor" placeholder="請輸入廠商名稱" oninput="saveState()" />
+          </div>
         </div>
-        <div>
-          <label for="c5Method">招標方式</label>
-          <select id="c5Method" onchange="saveState()">
-            <option value="議價">議價（單一廠商）</option>
-            <option value="比價">比價（2 家以上，應分繕發文）</option>
-          </select>
+        <div style="margin-top:10px;">
+          <label for="c5Reason">不採公告及邀請指定廠商之具體理由</label>
+          <input type="text" id="c5Reason" placeholder="請簡述理由（例如專屬權利、相容性、原供應商擴充等）" oninput="saveState()" />
         </div>
-        <div>
-          <label for="c5Vendor">指定邀請廠商名稱</label>
-          <input type="text" id="c5Vendor" placeholder="請輸入廠商名稱" oninput="saveState()" />
+        <div class="inline-group" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary" onclick="genCat5Draft()">產生／更新 5-B 簽呈草稿</button>
+          <button type="button" class="btn btn-outline" onclick="copyText('c5Draft')">複製草稿</button>
         </div>
+        <textarea id="c5Draft" style="margin-top:8px;" oninput="saveState()"></textarea>
       </div>
-      <div style="margin-top:10px;">
-        <label for="c5Reason">不採公告及邀請指定廠商之具體理由</label>
-        <input type="text" id="c5Reason" placeholder="請簡述理由（例如專屬權利、相容性、原供應商擴充等）" oninput="saveState()" />
+
+      <div class="card hidden" id="secCat6">
+        <h2>第六類專區：原住民地區採購切換／無法承包紀錄 <span class="badge badge-warn">6-A 可填空＋自由編輯</span></h2>
+        <div class="grid">
+          <div>
+            <label for="c6Location">履約地點</label>
+            <input type="text" id="c6Location" placeholder="請輸入履約地點" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="c6Route">招標路徑</label>
+            <select id="c6Route" onchange="saveState()">
+              <option value="公開取得書面報價（最低標）—先就原住民廠商比／議價">公開取得書面報價（最低標）</option>
+              <option value="公開取得企劃書（參考最有利標）—先就原住民廠商評審序位議／比價">公開取得企劃書（參考最有利標）</option>
+              <option value="第一次招標僅限原住民廠商，無法決標後第二次開放全部廠商">第一次限原民，第二次開放全部</option>
+            </select>
+          </div>
+          <div>
+            <label for="c6Step1Result">第一步驟（原住民廠商）結果</label>
+            <select id="c6Step1Result" onchange="saveState()">
+              <option value="無原住民廠商投標">無原住民廠商投標</option>
+              <option value="無原住民廠商為合格標或有效標">無原住民廠商為合格標或有效標</option>
+              <option value="無符合需要者">無符合需要者</option>
+              <option value="原住民廠商標價經洽減價均超過底價">標價經洽減價均超過底價</option>
+              <option value="已順利決標予原住民廠商">已順利決標予原住民廠商</option>
+            </select>
+          </div>
+          <div>
+            <label for="c6CertCheck">原民證明文件查核</label>
+            <input type="text" id="c6CertCheck" placeholder="例如：已查驗主管機關核發證明（效期內）" oninput="saveState()" />
+          </div>
+        </div>
+        <div class="inline-group" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary" onclick="genCat6Draft()">產生／更新 6-A 紀錄草稿</button>
+          <button type="button" class="btn btn-outline" onclick="copyText('c6Draft')">複製草稿</button>
+        </div>
+        <textarea id="c6Draft" style="margin-top:8px;" oninput="saveState()"></textarea>
       </div>
-      <div class="inline-group" style="margin-top:10px;">
-        <button class="btn btn-primary" onclick="genCat5Draft()">產生／更新 5-B 簽呈草稿</button>
-        <button class="btn btn-outline" onclick="copyText('c5Draft')">複製草稿</button>
+
+      <div class="card hidden" id="secCat7">
+        <h2>第七類專區：優先採購身心障礙福利機構／庇護工場 <span class="badge badge-ok">7-A / 7-B / 7-C 已整合</span></h2>
+        <div class="callout">
+          <strong>7-A 優採資格與商品／服務查核平臺：</strong>
+          <a class="ext-link" href="https://ptps.sfaa.gov.tw/" target="_blank" rel="noopener">https://ptps.sfaa.gov.tw/</a>
+          <div class="checklist" style="margin-top:6px;">
+            <label><input type="checkbox" id="chk7ACert" onchange="saveState()" /> 已確認投標之庇護工場／身障福利機構或團體資格及認定範圍。</label>
+            <label><input type="checkbox" id="chk7AProd" onchange="saveState()" /> 已檢核商品／服務是否符合自行生產或提供規定（防弊／避免轉售）。</label>
+          </div>
+        </div>
+        <div class="grid">
+          <div>
+            <label for="c7VendorType">優採廠商身分別</label>
+            <select id="c7VendorType" onchange="saveState()">
+              <option value="無優採廠商投標">無優採廠商投標</option>
+              <option value="庇護工場（最優先）">庇護工場（最優先）</option>
+              <option value="身心障礙福利機構或團體（次優先）">身心障礙福利機構或團體（次優先）</option>
+            </select>
+          </div>
+          <div>
+            <label for="c7B14Note">B.14 加註摘要</label>
+            <input type="text" id="c7B14Note" oninput="saveState()" />
+          </div>
+          <div>
+            <label for="c7DecisionMode">決標方式</label>
+            <select id="c7DecisionMode" onchange="saveState()">
+              <option value="最低標決標">最低標決標</option>
+              <option value="參考最有利標精神決標">參考最有利標精神決標</option>
+            </select>
+          </div>
+          <div>
+            <label for="c7Reason">未優先決標原因</label>
+            <select id="c7Reason" onchange="saveState()">
+              <option value="無優採廠商投標">無優採廠商投標</option>
+              <option value="資格或規格不符規定">資格或規格不符規定</option>
+              <option value="已依序洽優採廠商減價，均未減至最低標價">洽減價均未減至最低標價</option>
+              <option value="經評審未達符合需要門檻或序位議價未果">評審未達門檻／議價未果</option>
+              <option value="其他（請於下方草稿補充）">其他（自填）</option>
+            </select>
+          </div>
+          <div>
+            <label for="c7RecordRef">對應紀錄編號</label>
+            <input type="text" id="c7RecordRef" oninput="saveState()" />
+          </div>
+        </div>
+        <div class="inline-group" style="margin-top:10px;">
+          <button type="button" class="btn btn-primary" onclick="genCat7Draft()">產生／更新 7-C 說明稿</button>
+          <button type="button" class="btn btn-outline" onclick="copyText('c7Draft')">複製說明稿</button>
+        </div>
+        <textarea id="c7Draft" style="margin-top:8px;" oninput="saveState()"></textarea>
       </div>
-      <textarea id="c5Draft" style="margin-top:8px;" placeholder="點擊上方按鈕後自動帶入，可自由編輯內容..." oninput="saveState()"></textarea>
     </section>
-
-    <!-- 6. 第六類：原住民地區 6-A 簽核與切換紀錄生成器 -->
-    <section class="card hidden" id="secCat6">
-      <h2>6. 第六類專區：原住民地區採購切換／無法承包紀錄 <span class="badge badge-warn">6-A 可填空＋自由編輯</span></h2>
-      <div class="callout">
-        以「履約地點」是否位於原住民地區為準（與機關所在地無涉）。留意：《原住民族工作權保障法》第 11 條但書中，第 22 條第 1 項第 9 款屬文化藝術專業服務者<strong>不適用無法承包例外</strong>；旅遊服務若改採第 49 條辦理仍應優先決標予原住民廠商。
-      </div>
-      <div class="grid">
-        <div>
-          <label for="c6Location">履約地點</label>
-          <input type="text" id="c6Location" placeholder="請輸入履約地點" oninput="saveState()" />
-        </div>
-        <div>
-          <label for="c6Route">招標路徑</label>
-          <select id="c6Route" onchange="saveState()">
-            <option value="公開取得書面報價（最低標）—先就原住民廠商比／議價">公開取得書面報價（最低標）</option>
-            <option value="公開取得企劃書（參考最有利標）—先就原住民廠商評審序位議／比價">公開取得企劃書（參考最有利標）</option>
-            <option value="第一次招標僅限原住民廠商，無法決標後第二次開放全部廠商">第一次限原民，第二次開放全部</option>
-          </select>
-        </div>
-        <div>
-          <label for="c6Step1Result">第一步驟（原住民廠商）結果</label>
-          <select id="c6Step1Result" onchange="saveState()">
-            <option value="無原住民廠商投標">無原住民廠商投標</option>
-            <option value="無原住民廠商為合格標或有效標">無原住民廠商為合格標或有效標</option>
-            <option value="無符合需要者">無符合需要者</option>
-            <option value="原住民廠商標價經洽減價均超過底價">標價經洽減價均超過底價</option>
-            <option value="已順利決標予原住民廠商">已順利決標予原住民廠商</option>
-          </select>
-        </div>
-        <div>
-          <label for="c6CertCheck">原民證明文件查核</label>
-          <input type="text" id="c6CertCheck" placeholder="例如：已查驗主管機關核發證明（效期內）" oninput="saveState()" />
-        </div>
-      </div>
-      <div class="inline-group" style="margin-top:10px;">
-        <button class="btn btn-primary" onclick="genCat6Draft()">產生／更新 6-A 紀錄草稿</button>
-        <button class="btn btn-outline" onclick="copyText('c6Draft')">複製草稿</button>
-      </div>
-      <textarea id="c6Draft" style="margin-top:8px;" placeholder="點擊上方按鈕後自動帶入，可自由編輯內容..." oninput="saveState()"></textarea>
-    </section>
-
-    <!-- 7. 第七類：優先採購身障福利機構 7-A / 7-B / 7-C -->
-    <section class="card hidden" id="secCat7">
-      <h2>7. 第七類專區：優先採購身心障礙福利機構／庇護工場 <span class="badge badge-ok">7-A / 7-B / 7-C 已整合</span></h2>
-      <div class="callout">
-        <strong>7-A 優採資格與商品／服務查核平臺：</strong>
-        <a class="ext-link" href="https://ptps.sfaa.gov.tw/" target="_blank" rel="noopener">https://ptps.sfaa.gov.tw/</a>（衛生福利部社會及家庭署—優先採購網路資訊平臺）
-        <div class="checklist" style="margin-top:6px;">
-          <label><input type="checkbox" id="chk7ACert" onchange="saveState()" /> 已確認投標之庇護工場／身障福利機構或團體資格及認定範圍。</label>
-          <label><input type="checkbox" id="chk7AProd" onchange="saveState()" /> 已檢核商品／服務是否符合自行生產或提供規定（防弊／避免轉售）。</label>
-        </div>
-      </div>
-
-      <h3>7-B 沿用 B.14 開決標紀錄加註優採比序欄位</h3>
-      <div class="grid">
-        <div>
-          <label for="c7VendorType">優採廠商身分別</label>
-          <select id="c7VendorType" onchange="saveState()">
-            <option value="無優採廠商投標">無優採廠商投標</option>
-            <option value="庇護工場（最優先）">庇護工場（最優先）</option>
-            <option value="身心障礙福利機構或團體（次優先）">身心障礙福利機構或團體（次優先）</option>
-          </select>
-        </div>
-        <div>
-          <label for="c7B14Note">B.14 加註摘要（洽減價輪次／抽籤／配分比序）</label>
-          <input type="text" id="c7B14Note" placeholder="例如：一般廠商最低標，依序洽 2 家優採廠商減價均未達" oninput="saveState()" />
-        </div>
-      </div>
-
-      <h3>7-C 無法優先決標／年度比率彙送說明生成器</h3>
-      <div class="grid">
-        <div>
-          <label for="c7DecisionMode">決標方式</label>
-          <select id="c7DecisionMode" onchange="saveState()">
-            <option value="最低標決標">最低標決標</option>
-            <option value="參考最有利標精神決標">參考最有利標精神決標</option>
-          </select>
-        </div>
-        <div>
-          <label for="c7Reason">未優先決標原因</label>
-          <select id="c7Reason" onchange="saveState()">
-            <option value="無優採廠商投標">無優採廠商投標</option>
-            <option value="資格或規格不符規定">資格或規格不符規定</option>
-            <option value="已依序洽優採廠商減價，均未減至最低標價">洽減價均未減至最低標價</option>
-            <option value="經評審未達符合需要門檻或序位議價未果">評審未達門檻／議價未果</option>
-            <option value="其他（請於下方草稿補充）">其他（自填）</option>
-          </select>
-        </div>
-        <div>
-          <label for="c7RecordRef">對應紀錄編號</label>
-          <input type="text" id="c7RecordRef" placeholder="例如：B.14 開決標紀錄（115/○/○）" oninput="saveState()" />
-        </div>
-      </div>
-      <div class="inline-group" style="margin-top:10px;">
-        <button class="btn btn-primary" onclick="genCat7Draft()">產生／更新 7-C 說明稿</button>
-        <button class="btn btn-outline" onclick="copyText('c7Draft')">複製說明稿</button>
-      </div>
-      <textarea id="c7Draft" style="margin-top:8px;" placeholder="點擊上方按鈕後自動帶入，可自由編輯內容..." oninput="saveState()"></textarea>
-    </section>
-
   </div>
 
   <div id="toast" class="toast">已複製到剪貼簿</div>
 
   <script>
-    const STORAGE_KEY = 'procurement_helper_v2_state';
+    // ====== 外部頁面超連結集中設定（上線時只需修改這兩行） ======
+    const LINK_CONFIG = {
+      aboveThresholdUrl: 'evaluation-helper-v7_3.html', // 公告金額以上頁面連結
+      specialProcurementUrl: ''                         // 特殊採購專頁預留連結（填入網址後即直接跳轉）
+    };
+
+    const errBar = document.getElementById('runtimeErrorBar');
+    window.addEventListener('error', e => {
+      if (errBar) {
+        errBar.style.display = 'block';
+        errBar.textContent = '⚠️ 腳本錯誤提示：' + (e.message || '未知錯誤');
+      }
+    });
+
+    const STORAGE_KEY = 'procurement_helper_v2_6_state';
+    const ANNOUNCEMENT_THRESHOLD = 1500000;
+    const FIXED_PRICE_NAME = '價格（計畫經費編列之合理性）';
     const FIELD_IDS = [
       'caseCategory', 'procurementType', 'caseName', 'caseNo', 'budgetAmount',
       'agencyName', 'monitorRule', 'bidRulePoint', 'flagIndigenous', 'flagPriority',
       'evalEnabled', 'evalTermMode', 'estimatedAmount', 'floorPrice', 'lowestBid',
       'chkFloorSkip', 'chkB131', 'chkEvalConf',
       'evalMethod', 'passScore', 'evalDate', 'evalTime', 'evalNoticeDraft',
-      'meetingTimes', 'meetingPlace', 'meetingContact', 'meetingNote',
-      'meetingNoticeDraft', 'meetingMinutesDraft',
+      'wgLeader', 'wgCertMember', 'wgMembers', 'engAuditNote', 'engDisputeNote', 'engOshaNote', 'c21Draft',
+      'diffWithPrelim', 'diffAmongMembers', 'rule31Compliant', 'scoreSheetDraft',
+      'meetingTimes', 'meetingPlace', 'meetingContact', 'docNo', 'bargainTime', 'meetingNote',
+      'meetingNoticeDraft', 'c26NoticeDraft', 'meetingMinutesDraft', 'c29Draft', 'c29_1Draft',
       'chkC35', 'chkC36', 'chkC39',
       'c5LegalBasis', 'c5Clause', 'c5Method', 'c5Vendor', 'c5Reason', 'c5Draft',
       'c6Location', 'c6Route', 'c6Step1Result', 'c6CertCheck', 'c6Draft',
       'chk7ACert', 'chk7AProd', 'c7VendorType', 'c7B14Note', 'c7DecisionMode', 'c7Reason', 'c7RecordRef', 'c7Draft'
     ];
 
-    let members = [
-      { name: '委員A', title: '科長／主管', type: '內派', role: '召集人', present: true },
-      { name: '委員B', title: '股長／承辦', type: '內派', role: '委員', present: true },
-      { name: '委員C', title: '業務人員', type: '內派', role: '委員', present: true }
+    const DEFAULT_MEMBERS = [
+      { code: 'A', name: '委員A', title: '科長／主管', type: '內派', role: '召集人', present: true },
+      { code: 'B', name: '委員B', title: '股長／承辦', type: '內派', role: '委員', present: true },
+      { code: 'C', name: '委員C', title: '業務人員', type: '內派', role: '委員', present: true }
     ];
-    let criteria = [
-      { name: '服務內容與執行規劃', desc: '工作計畫完整性、執行方法與時程安排', weight: 40 },
-      { name: '專業能力與履約實績', desc: '團隊資歷、人力配置與相關經驗', weight: 30 },
-      { name: '價格合理性與經費分析', desc: '報價組成、經費編列合理性與創意回饋', weight: 20 },
-      { name: '簡報與答詢', desc: '現場表達清晰度及對本案問題回應', weight: 10 }
+    const DEFAULT_CRITERIA = [
+      { name: '過去履約經驗或實績', desc: '相關實績、團隊資歷與履約績效（頁碼：）', weight: 30, adj: '無', fixedPrice: false },
+      { name: '服務內容與執行規劃', desc: '工作計畫完整性、執行方法與時程安排（頁碼：）', weight: 40, adj: '無', fixedPrice: false },
+      { name: FIXED_PRICE_NAME, desc: '報價組成、經費編列之合理性（頁碼：）', weight: 20, adj: '無', fixedPrice: true },
+      { name: '簡報與答詢', desc: '現場表達清晰度及對本案問題回應', weight: 10, adj: '無', fixedPrice: false }
     ];
-    let vendors = [
+    const DEFAULT_VENDORS = [
       { name: '範例廠商甲', price: '', tag: '一般', note: '' },
       { name: '範例廠商乙', price: '', tag: '一般', note: '' }
     ];
-    let scores = {}; // key: `${vIdx}_${mIdx}`
 
-    function term() {
-      return val('evalTermMode') === 'select' ? '評選' : '評審';
-    }
-    function groupName() {
-      return val('evalTermMode') === 'select' ? '評選委員會' : '評審小組';
-    }
+    let members = DEFAULT_MEMBERS.map(x => ({ ...x }));
+    let criteria = DEFAULT_CRITERIA.map(x => ({ ...x }));
+    let vendors = DEFAULT_VENDORS.map(x => ({ ...x }));
+    let scores = {};
+    let lastScoreSummary = [];
 
+    function term() { return val('evalTermMode') === 'select' ? '評選' : '評審'; }
+    function groupName() { return val('evalTermMode') === 'select' ? '評選委員會' : '評審小組'; }
+    function val(id) {
+      const el = document.getElementById(id);
+      if (!el) return '';
+      return el.type === 'checkbox' ? el.checked : el.value.trim();
+    }
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -758,37 +1035,119 @@
       setTimeout(() => t.classList.remove('show'), 2200);
     }
 
-    function val(id) {
-      const el = document.getElementById(id);
-      if (!el) return '';
-      return el.type === 'checkbox' ? el.checked : el.value.trim();
+    function initLinks() {
+      const aboveLink = document.getElementById('aboveThresholdLink');
+      if (aboveLink && LINK_CONFIG.aboveThresholdUrl) {
+        aboveLink.href = LINK_CONFIG.aboveThresholdUrl;
+      }
+      const spLink = document.getElementById('specialProcHeaderLink');
+      if (spLink && LINK_CONFIG.specialProcurementUrl) {
+        spLink.href = LINK_CONFIG.specialProcurementUrl;
+        spLink.target = '_blank';
+        spLink.rel = 'noopener';
+        spLink.textContent = '🔗 特殊採購專頁 ↗';
+      }
     }
 
-    function switchEvalTab(tabId, btn) {
-      document.querySelectorAll('.eval-tab').forEach(el => el.classList.add('hidden'));
-      document.getElementById(tabId).classList.remove('hidden');
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      if (btn) btn.classList.add('active');
-      if (tabId === 'tabScore') renderScores();
+    function onSpecialProcLinkClick(e) {
+      if (!LINK_CONFIG.specialProcurementUrl) {
+        e.preventDefault();
+        showToast('此為預留連結：可於程式碼 LINK_CONFIG.specialProcurementUrl 填入實際網址');
+      }
+    }
+
+    function isPriceIncludedMethod() {
+      return val('evalMethod').includes('價格納入');
+    }
+
+    function getEvalMethodCategory() {
+      const m = val('evalMethod');
+      if (m.includes('序位法')) return 'rank';
+      if (m.includes('總評分法')) return 'score';
+      if (m.includes('固定價格')) return 'fixed';
+      if (m.includes('評分及格最低標')) return 'passlow';
+      return 'other';
+    }
+
+    function updateMeetingSyncBadge() {
+      const cat = getEvalMethodCategory();
+      const badge = document.getElementById('meetingSyncMethodBadge');
+      const desc = document.getElementById('meetingSyncMethodDesc');
+      if (!badge || !desc) return;
+      if (cat === 'rank') {
+        badge.textContent = '目前同步：序位法';
+        badge.className = 'badge badge-ok';
+        desc.textContent = 'C.27-4 會議紀錄與 C.29-1 結果通知函將自動勾選「序位法」並帶入對應說明。';
+      } else if (cat === 'score') {
+        badge.textContent = '目前同步：總評分法';
+        badge.className = 'badge badge-ok';
+        desc.textContent = 'C.27-4 會議紀錄與 C.29-1 結果通知函將自動勾選「總評分法」並帶入對應說明。';
+      } else if (cat === 'passlow') {
+        badge.textContent = '目前同步：評分及格最低標';
+        badge.className = 'badge badge-warn';
+        desc.textContent = 'C.27-4 與 C.29-1 將自動帶入「評分及格最低標」用語。';
+      } else {
+        badge.textContent = '目前同步：固定價格／固定費用給付';
+        badge.className = 'badge badge-sec';
+        desc.textContent = 'C.27-4 與 C.29-1 將自動帶入「固定價格／固定費用給付」用語。';
+      }
+    }
+
+    function onEvalMethodChange() {
+      if (isPriceIncludedMethod()) {
+        const hasFixed = criteria.some(c => c.fixedPrice || c.name.includes('價格'));
+        if (!hasFixed) {
+          criteria.push({ name: FIXED_PRICE_NAME, desc: '報價組成、經費編列之合理性（頁碼：）', weight: 20, adj: '無', fixedPrice: true });
+        } else {
+          criteria.forEach(c => {
+            if (c.fixedPrice || c.name.includes('價格')) {
+              c.fixedPrice = true;
+              c.name = FIXED_PRICE_NAME;
+              if (!c.weight || c.weight < 20 || c.weight > 50) {
+                // 只提示，不強行覆蓋使用者已輸入的非零值，若為 0 則先設 20
+                if (!c.weight) c.weight = 20;
+              }
+            }
+          });
+        }
+      }
+      renderCriteria();
+      renderScores();
+      updateMeetingSyncBadge();
+      saveState();
+    }
+
+    function activateTopTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      if (tabId === 'page-score') renderScores();
+      if (tabId === 'page-members') renderMembersStats();
+      if (tabId === 'page-meeting') updateMeetingSyncBadge();
+    }
+
+    function checkAnnouncementThreshold() {
+      const budget = parseFloat(val('budgetAmount'));
+      const est = parseFloat(val('estimatedAmount'));
+      const reasons = [];
+      if (!Number.isNaN(budget) && budget >= ANNOUNCEMENT_THRESHOLD) reasons.push(`預算金額 ${budget.toLocaleString()} 元`);
+      if (!Number.isNaN(est) && est >= ANNOUNCEMENT_THRESHOLD) reasons.push(`預估金額 ${est.toLocaleString()} 元`);
+      const reached = reasons.length > 0;
+      document.getElementById('aboveThresholdBanner').classList.toggle('hidden', !reached);
+      document.getElementById('thresholdDetail').textContent = reached ? `（${reasons.join('、')}）` : '';
+      const badge = document.getElementById('thresholdBadge');
+      badge.textContent = reached ? '已達公告金額以上（≧150萬）' : '未達公告金額（＜150萬）';
     }
 
     function onCategoryChange() {
       const cat = val('caseCategory');
       const evalChk = document.getElementById('evalEnabled');
       const hint = document.getElementById('evalAutoHint');
-      if (cat === 'cat2') {
-        evalChk.checked = true;
-        hint.textContent = '自動建議：啟用';
-        hint.className = 'badge badge-ok';
-      } else {
-        evalChk.checked = false;
-        hint.textContent = '自動建議：關閉';
-        hint.className = 'badge badge-sec';
-      }
+      evalChk.checked = (cat === 'cat2');
+      hint.textContent = evalChk.checked ? '自動建議：啟用' : '自動建議：關閉';
+      hint.className = evalChk.checked ? 'badge badge-ok' : 'badge badge-sec';
       updateVisibility();
       saveState();
     }
-
     function onEvalManualToggle() {
       const hint = document.getElementById('evalAutoHint');
       hint.textContent = '手動調整中';
@@ -796,48 +1155,46 @@
       updateVisibility();
       saveState();
     }
-
     function onEvalTermModeChange() {
       const isSelect = val('evalTermMode') === 'select';
       document.getElementById('evalTermWarning').classList.toggle('hidden', !isSelect);
-      if (isSelect) {
-        alert('⚠ 警語：\n未達公告金額採「公開取得書面報價單及企劃書，參考最有利標精神」辦理時，依法免依採購法第 94 條成立「評選委員會」，實務應成立「評審小組」（無強制外聘比例與工作小組）。\n\n若確定切換為「評選委員會」模式，請確認符合採購法第 94 條（5 人以上、外聘至少 1/3、工作小組至少 3 人）及相關核准規定。');
-      }
+      if (isSelect) showToast('已切換為「評選委員會」模式，請參閱紅色警語核對法源');
       updateEvalLabels();
       saveState();
     }
-
     function updateEvalLabels() {
-      const t = term();
-      const g = groupName();
-      const isSelect = val('evalTermMode') === 'select';
-      document.getElementById('evalSectionTitle').textContent = `3. ${g}／${t}須知／初審意見與會議工作台`;
-      document.getElementById('evalBadgeText').textContent = val('evalEnabled') ? `已啟用（${g}）` : '已關閉';
-      document.getElementById('evalBadgeText').className = isSelect ? 'badge badge-danger' : 'badge badge-ok';
+      const t = term(), g = groupName(), isSelect = val('evalTermMode') === 'select';
+      const enabled = val('evalEnabled');
+      const badge = document.getElementById('evalBadgeText');
+      badge.textContent = enabled ? `已啟用（${g}）` : '已關閉';
+      document.getElementById('evalDisabledNoteMembers').classList.toggle('hidden', enabled);
       document.getElementById('memberHeading').textContent = isSelect
         ? '評選委員會委員名冊（依採購法第 94 條應 5 人以上，外聘不得少於 1/3）'
         : '評審小組委員名冊（建議 3 人以上，單數為宜，無強制外聘）';
       document.getElementById('criteriaHeading').textContent = `${t}項目、配分比例與評定方式`;
       document.getElementById('noticeHeading').textContent = `${t}須知草稿生成器`;
-      document.getElementById('meetingMinutesHeading').textContent = `${t}會議紀錄草稿`;
+      document.getElementById('meetingNoticeHeading').textContent = `C.25 開會通知單稿（${t}委員，V7.0 對齊）`;
+      document.getElementById('meetingMinutesHeading').textContent = `C.27-4 ${t}會議紀錄草稿（V7.0 對齊）`;
     }
-
     function updateVisibility() {
       const cat = val('caseCategory');
+      const show5 = cat === 'cat5';
+      const show6 = val('flagIndigenous');
+      const show7 = val('flagPriority');
       document.getElementById('cat4Hint').classList.toggle('hidden', cat !== 'cat4');
-      document.getElementById('secCat5').classList.toggle('hidden', cat !== 'cat5');
-      document.getElementById('secCat6').classList.toggle('hidden', !val('flagIndigenous'));
-      document.getElementById('secCat7').classList.toggle('hidden', !val('flagPriority'));
-      document.getElementById('secEvaluation').classList.toggle('hidden', !val('evalEnabled'));
+      document.getElementById('secCat5').classList.toggle('hidden', !show5);
+      document.getElementById('secCat6').classList.toggle('hidden', !show6);
+      document.getElementById('secCat7').classList.toggle('hidden', !show7);
+      document.getElementById('specialEmptyHint').classList.toggle('hidden', show5 || show6 || show7);
       updateEvalLabels();
       saveState();
     }
 
-    /* ---- 委員名冊 ---- */
     function renderMembers() {
       const tbody = document.getElementById('membersBody');
       tbody.innerHTML = members.map((m, i) => `
         <tr>
+          <td><input type="text" value="${escapeHtml(m.code || String.fromCharCode(65+i))}" oninput="members[${i}].code=this.value; saveState();" /></td>
           <td><input type="text" value="${escapeHtml(m.name)}" oninput="members[${i}].name=this.value; saveState(); renderMembersStats();" /></td>
           <td><input type="text" value="${escapeHtml(m.title)}" oninput="members[${i}].title=this.value; saveState();" /></td>
           <td>
@@ -854,50 +1211,58 @@
             </select>
           </td>
           <td class="center"><input type="checkbox" ${m.present?'checked':''} onchange="members[${i}].present=this.checked; saveState(); renderMembersStats();" /></td>
-          <td class="center"><button class="btn btn-outline btn-sm" onclick="removeMember(${i})">刪除</button></td>
+          <td class="center"><button type="button" class="btn btn-outline btn-sm" onclick="removeMember(${i})">刪除</button></td>
         </tr>
       `).join('');
       renderMembersStats();
     }
-
     function renderMembersStats() {
-      const total = members.length;
-      const ext = members.filter(m => m.type === '外聘').length;
-      const pres = members.filter(m => m.present).length;
+      const total = members.length, ext = members.filter(m => m.type === '外聘').length, pres = members.filter(m => m.present).length;
       const isSelect = val('evalTermMode') === 'select';
       let msg = `共 ${total} 人（外聘 ${ext} 人）／預計出席 ${pres} 人`;
       if (isSelect) {
-        const okCount = total >= 5;
-        const okExt = total > 0 && ext / total >= 1/3;
-        msg += okCount ? '｜✓ 達 5 人' : '｜⚠ 未達 5 人';
-        msg += okExt ? '｜✓ 外聘達 1/3' : '｜⚠ 外聘未達 1/3';
+        msg += total >= 5 ? '｜✓ 達 5 人' : '｜⚠ 未達 5 人';
+        msg += (total > 0 && ext / total >= 1/3) ? '｜✓ 外聘達 1/3' : '｜⚠ 外聘未達 1/3';
       } else {
         msg += pres > total / 2 ? '｜✓ 出席過半數' : '｜⚠ 出席未過半數';
       }
       document.getElementById('memberStats').textContent = msg;
     }
-
     function addMember() {
-      members.push({ name: `委員${String.fromCharCode(65 + members.length)}`, title: '', type: '內派', role: '委員', present: true });
+      const code = String.fromCharCode(65 + members.length);
+      members.push({ code, name: `委員${code}`, title: '', type: '內派', role: '委員', present: true });
       renderMembers(); saveState();
     }
     function removeMember(i) {
       if (members.length <= 1) { showToast('至少需保留 1 位委員'); return; }
-      members.splice(i, 1);
-      renderMembers(); saveState();
+      members.splice(i, 1); renderMembers(); saveState();
     }
 
-    /* ---- 評審項目 ---- */
     function renderCriteria() {
+      const priceIncluded = isPriceIncludedMethod();
+      document.getElementById('priceRatioReminder').classList.toggle('hidden', !priceIncluded);
+
       const tbody = document.getElementById('criteriaBody');
-      tbody.innerHTML = criteria.map((c, i) => `
-        <tr>
-          <td><input type="text" value="${escapeHtml(c.name)}" oninput="criteria[${i}].name=this.value; saveState();" /></td>
+      tbody.innerHTML = criteria.map((c, i) => {
+        const isLockedPrice = priceIncluded && (c.fixedPrice || c.name.includes('價格'));
+        return `
+        <tr class="${isLockedPrice ? 'price-fixed-row' : ''}">
+          <td>
+            <input type="text" value="${escapeHtml(isLockedPrice ? FIXED_PRICE_NAME : c.name)}" ${isLockedPrice ? 'readonly' : ''}
+              oninput="criteria[${i}].name=this.value; saveState();" />
+            ${isLockedPrice ? '<div class="muted" style="font-size:0.75rem;color:#92400e;">固定欄位（20%～50%）</div>' : ''}
+          </td>
           <td><input type="text" value="${escapeHtml(c.desc)}" oninput="criteria[${i}].desc=this.value; saveState();" /></td>
-          <td><input type="number" class="num" value="${c.weight}" oninput="criteria[${i}].weight=Number(this.value||0); updateCriteriaTotal(); saveState();" /></td>
-          <td class="center"><button class="btn btn-outline btn-sm" onclick="removeCriterion(${i})">刪除</button></td>
+          <td><input type="number" class="num" value="${c.weight}" min="0" max="100" oninput="criteria[${i}].weight=Number(this.value||0); updateCriteriaTotal(); saveState();" /></td>
+          <td><input type="text" value="${escapeHtml(c.adj || '無')}" oninput="criteria[${i}].adj=this.value; saveState();" /></td>
+          <td class="center">
+            ${isLockedPrice
+              ? '<span class="badge badge-warn">固定</span>'
+              : `<button type="button" class="btn btn-outline btn-sm" onclick="removeCriterion(${i})">刪除</button>`}
+          </td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
       updateCriteriaTotal();
     }
 
@@ -905,26 +1270,36 @@
       const sum = criteria.reduce((acc, c) => acc + Number(c.weight || 0), 0);
       document.getElementById('criteriaTotal').textContent = `${sum}%`;
       const warn = document.getElementById('criteriaWarn');
-      if (sum === 100) {
-        warn.textContent = '合計正確（100%）';
-        warn.className = 'badge badge-ok';
+      warn.textContent = sum === 100 ? '合計正確（100%）' : `⚠ 目前合計 ${sum}%，請調整至 100%`;
+      warn.className = sum === 100 ? 'badge badge-ok' : 'badge badge-danger';
+
+      const priceBadge = document.getElementById('priceWeightBadge');
+      if (isPriceIncludedMethod()) {
+        const priceItem = criteria.find(c => c.fixedPrice || c.name.includes('價格'));
+        const pw = priceItem ? Number(priceItem.weight || 0) : 0;
+        priceBadge.classList.remove('hidden');
+        if (pw >= 20 && pw <= 50) {
+          priceBadge.textContent = `✓ 價格占比符合規定（${pw}%，20%～50%）`;
+          priceBadge.className = 'badge badge-ok';
+        } else {
+          priceBadge.textContent = `⚠ 價格占比須介於 20%～50%（目前 ${pw}%）`;
+          priceBadge.className = 'badge badge-danger';
+        }
       } else {
-        warn.textContent = `⚠ 目前合計 ${sum}%，請調整至 100%`;
-        warn.className = 'badge badge-danger';
+        priceBadge.classList.add('hidden');
       }
     }
 
-    function addCriterion() {
-      criteria.push({ name: '新項目', desc: '', weight: 0 });
-      renderCriteria(); saveState();
-    }
+    function addCriterion() { criteria.push({ name: '新項目', desc: '', weight: 0, adj: '無', fixedPrice: false }); renderCriteria(); saveState(); }
     function removeCriterion(i) {
       if (criteria.length <= 1) return;
-      criteria.splice(i, 1);
-      renderCriteria(); saveState();
+      if (isPriceIncludedMethod() && (criteria[i].fixedPrice || criteria[i].name.includes('價格'))) {
+        showToast('價格納入評選／審時，價格欄位為固定欄位不可刪除');
+        return;
+      }
+      criteria.splice(i, 1); renderCriteria(); saveState();
     }
 
-    /* ---- 投標廠商與初審意見 ---- */
     function renderVendors() {
       const tbody = document.getElementById('vendorsBody');
       tbody.innerHTML = vendors.map((v, i) => `
@@ -939,32 +1314,16 @@
               <option value="原住民廠商" ${v.tag==='原住民廠商'?'selected':''}>原住民廠商</option>
             </select>
           </td>
-          <td><textarea class="short" placeholder="摘要優缺點、資格/企劃書差異..." oninput="vendors[${i}].note=this.value; saveState();">${escapeHtml(v.note)}</textarea></td>
-          <td class="center"><button class="btn btn-outline btn-sm" onclick="removeVendor(${i})">刪除</button></td>
+          <td><textarea class="short" placeholder="可行性、符合性（頁碼）與差異比較..." oninput="vendors[${i}].note=this.value; saveState();">${escapeHtml(v.note)}</textarea></td>
+          <td class="center"><button type="button" class="btn btn-outline btn-sm" onclick="removeVendor(${i})">刪除</button></td>
         </tr>
       `).join('');
     }
-    function addVendor() {
-      vendors.push({ name: `廠商${vendors.length + 1}`, price: '', tag: '一般', note: '' });
-      renderVendors(); saveState();
-    }
-    function removeVendor(i) {
-      if (vendors.length <= 1) return;
-      vendors.splice(i, 1);
-      renderVendors(); renderScores(); saveState();
-    }
+    function addVendor() { vendors.push({ name: `廠商${vendors.length + 1}`, price: '', tag: '一般', note: '' }); renderVendors(); saveState(); }
+    function removeVendor(i) { if (vendors.length <= 1) return; vendors.splice(i, 1); renderVendors(); renderScores(); saveState(); }
 
-    /* ---- 評分／序位試算 ---- */
-    function renderScores() {
-      const wrap = document.getElementById('scoreMatrixWrap');
-      if (!vendors.length || !members.length) { wrap.innerHTML = '<p class="muted">請先新增委員與投標廠商。</p>'; return; }
+    function computeScoreSummary() {
       const pass = Number(val('passScore') || 75);
-
-      let html = '<table><thead><tr><th>投標廠商（身分）</th>';
-      members.forEach(m => { html += `<th class="center">${escapeHtml(m.name)}</th>`; });
-      html += '<th class="num">平均總分</th><th class="num">序位合計</th><th class="center">判定</th></tr></thead><tbody>';
-
-      // compute ranks per member
       const memberRanks = members.map((_, mi) => {
         const list = vendors.map((__, vi) => ({ vi, s: Number(scores[`${vi}_${mi}`] || 0) }));
         list.sort((a, b) => b.s - a.s);
@@ -976,55 +1335,91 @@
         });
         return rmap;
       });
-
-      const summary = [];
-      vendors.forEach((v, vi) => {
+      const summary = vendors.map((v, vi) => {
         let total = 0, cnt = 0, rankSum = 0;
-        html += `<tr><td><strong>${escapeHtml(v.name)}</strong> <span class="badge badge-sec">${v.tag}</span></td>`;
         members.forEach((_, mi) => {
-          const key = `${vi}_${mi}`;
-          const sv = scores[key] !== undefined ? scores[key] : '';
-          if (sv !== '') { total += Number(sv); cnt++; }
+          const sv = scores[`${vi}_${mi}`];
+          if (sv !== undefined && sv !== '') { total += Number(sv); cnt++; }
           const r = memberRanks[mi][vi];
           if (r > 0) rankSum += r;
-          html += `<td class="center">
-            <input type="number" min="0" max="100" style="width:68px;text-align:center;" value="${sv}"
-              oninput="scores['${key}']=this.value; saveState(); renderScoresSummaryOnly();" />
-            ${r > 0 ? `<div class="muted" style="font-size:0.74rem;">序位 ${r}</div>` : ''}
-          </td>`;
         });
         const avg = cnt > 0 ? (total / cnt) : 0;
         const ok = cnt > 0 && avg >= pass;
-        summary.push({ name: v.name, tag: v.tag, avg, rankSum, ok, cnt });
-        html += `<td class="num">${cnt > 0 ? avg.toFixed(2) : '-'}</td>`;
-        html += `<td class="num">${rankSum > 0 ? rankSum : '-'}</td>`;
-        html += `<td class="center">${cnt === 0 ? '-' : (ok ? '<span class="badge badge-ok">符合需要</span>' : '<span class="badge badge-danger">未達門檻</span>')}</td></tr>`;
+        return { name: v.name, tag: v.tag, price: v.price, total, avg, rankSum, ok, cnt };
+      });
+      lastScoreSummary = summary;
+      return { memberRanks, summary, pass };
+    }
+
+    function renderScores() {
+      const wrap = document.getElementById('scoreMatrixWrap');
+      if (!vendors.length || !members.length) { wrap.innerHTML = '<p class="muted">請先新增委員與投標廠商。</p>'; return; }
+      const { memberRanks, summary } = computeScoreSummary();
+
+      let html = '<table><thead><tr><th>投標廠商（標價／身分）</th>';
+      members.forEach(m => { html += `<th class="center">(${escapeHtml(m.code || m.name)})<br>${escapeHtml(m.name)}</th>`; });
+      html += '<th class="num">總評分</th><th class="num">平均總評分</th><th class="num">序位合計</th><th class="center">平均是否合格</th></tr></thead><tbody>';
+
+      vendors.forEach((v, vi) => {
+        const s = summary[vi];
+        const priceLabel = v.price ? `標價 ${Number(v.price).toLocaleString()} 元` : '標價未填';
+        html += `<tr><td><strong>${escapeHtml(v.name)}</strong><br><span class="muted">${priceLabel}</span> <span class="badge badge-sec">${escapeHtml(v.tag)}</span></td>`;
+        members.forEach((_, mi) => {
+          const key = `${vi}_${mi}`;
+          const sv = scores[key] !== undefined ? scores[key] : '';
+          const r = memberRanks[mi][vi];
+          html += `<td class="center">
+            <input type="number" min="0" max="100" style="width:68px;text-align:center;" value="${escapeHtml(sv)}"
+              oninput="onScoreInput(${vi}, ${mi}, this.value)" />
+            <div class="muted" id="rank_${vi}_${mi}" style="font-size:0.74rem;">${r > 0 ? `序位 ${r}` : ''}</div>
+          </td>`;
+        });
+        html += `<td class="num" id="total_${vi}">${s.cnt > 0 ? s.total.toFixed(1) : '-'}</td>`;
+        html += `<td class="num" id="avg_${vi}">${s.cnt > 0 ? s.avg.toFixed(2) : '-'}</td>`;
+        html += `<td class="num" id="rankSum_${vi}">${s.rankSum > 0 ? s.rankSum : '-'}</td>`;
+        html += `<td class="center" id="status_${vi}">${s.cnt === 0 ? '-' : (s.ok ? '<span class="badge badge-ok">☑合格</span>' : '<span class="badge badge-danger">□不合格</span>')}</td></tr>`;
       });
       html += '</tbody></table>';
       wrap.innerHTML = html;
       updateScoreSummary(summary);
     }
 
-    function renderScoresSummaryOnly() { renderScores(); }
+    function onScoreInput(vi, mi, rawVal) {
+      scores[`${vi}_${mi}`] = rawVal;
+      saveState();
+      const { memberRanks, summary } = computeScoreSummary();
+      vendors.forEach((__, vIdx) => {
+        const s = summary[vIdx];
+        const totEl = document.getElementById(`total_${vIdx}`);
+        const avgEl = document.getElementById(`avg_${vIdx}`);
+        const sumEl = document.getElementById(`rankSum_${vIdx}`);
+        const stEl = document.getElementById(`status_${vIdx}`);
+        if (totEl) totEl.textContent = s.cnt > 0 ? s.total.toFixed(1) : '-';
+        if (avgEl) avgEl.textContent = s.cnt > 0 ? s.avg.toFixed(2) : '-';
+        if (sumEl) sumEl.textContent = s.rankSum > 0 ? s.rankSum : '-';
+        if (stEl) stEl.innerHTML = s.cnt === 0 ? '-' : (s.ok ? '<span class="badge badge-ok">☑合格</span>' : '<span class="badge badge-danger">□不合格</span>');
+        members.forEach((___, mIdx) => {
+          const rEl = document.getElementById(`rank_${vIdx}_${mIdx}`);
+          const r = memberRanks[mIdx][vIdx];
+          if (rEl) rEl.textContent = r > 0 ? `序位 ${r}` : '';
+        });
+      });
+      updateScoreSummary(summary);
+    }
 
     function updateScoreSummary(summary) {
       const box = document.getElementById('scoreSummary');
       const qualified = summary.filter(x => x.ok);
       if (!qualified.length) {
-        box.innerHTML = '尚未有符合需要門檻之評分資料（輸入分數後將自動排序與提示優先議價對象）。';
+        box.innerHTML = '尚未有達合格分數門檻之評分資料（輸入分數後將自動排序）。';
         return;
       }
       const mode = val('evalMethod');
       qualified.sort((a, b) => mode.includes('序位') ? (a.rankSum - b.rankSum || b.avg - a.avg) : (b.avg - a.avg));
       const top = qualified[0];
-      let note = `依「${mode}」試算結果，目前序位／總分最優為 <strong>${escapeHtml(top.name)}</strong>（平均 ${top.avg.toFixed(2)} 分，序位合計 ${top.rankSum}）。`;
-      if (val('flagPriority') && qualified.some(q => q.tag === '庇護工場' || q.tag === '身障機構')) {
-        note += `<br><span style="color:#065f46;"><strong>優採提醒：</strong>符合需要廠商中包含「庇護工場／身障機構」，請依優先採購規定（庇護工場優先於身障機構，其次一般廠商）辦理議價。</span>`;
-      }
-      box.innerHTML = note;
+      box.innerHTML = `依「${escapeHtml(mode)}」試算，目前最優為 <strong>${escapeHtml(top.name)}</strong>（總評分 ${top.total.toFixed(1)}，平均 ${top.avg.toFixed(2)} 分，序位合計 ${top.rankSum}）。`;
     }
 
-    /* ---- 草稿生成 ---- */
     function genEvalNotice() {
       const t = term(), g = groupName();
       const agency = val('agencyName') || '（機關全銜）';
@@ -1032,282 +1427,422 @@
       const no = val('caseNo') || '（案號）';
       const method = val('evalMethod');
       const pass = val('passScore') || '75';
-      const rule = val('bidRulePoint') || '（機關投標須知點次／內規，留空自填）';
-      const items = criteria.map((c, i) => `   (${i+1}) ${c.name}（${c.weight}%）：${c.desc}`).join('\n');
-
+      const rule = val('bidRulePoint') || '（機關投標須知點次／內規）';
+      const items = criteria.map((c, i) => `   (${i+1}) ${c.name}（${c.weight}%，增扣分：${c.adj || '無'}）：${c.desc}`).join('\n');
       document.getElementById('evalNoticeDraft').value =
 `【${agency}「${name}」（案號：${no}）${t}須知（草稿）】
-一、依據：依政府採購法第49條、中央機關未達公告金額採購招標辦法及 ${rule} 規定辦理，由本機關成立${g}辦理${t}。
-二、${t}方式：採「${method}」，合格分數門檻為 ${pass} 分；經${g}出席委員過半數決定為符合需要者，始得辦理後續議價／比價程序。
+一、依據：依政府採購法第49條、中央機關未達公告金額採購招標辦法及 ${rule} 辦理，由本機關成立${g}辦理${t}。
+二、${t}方式：採「${method}」，合格分數門檻為 ${pass} 分；經${g}出席委員過半數決定為符合需要者，始得辦理後續議價／比價。
 三、${t}項目及配分比例（合計 100%）：
 ${items}
-四、廠商簡報與答詢：由各投標廠商依抽籤順序進行簡報及答詢（時間分配依實際會議通知辦理）。
-五、其他注意事項：${g}委員應本公正客觀立場執行職務，並遵守保密及利益迴避相關規定。`;
-      saveState();
-      showToast(`已產生${t}須知草稿`);
+${isPriceIncludedMethod() ? '   ※ 本案價格納入評選／審，價格項目占比依法應介於 20% 至 50% 之間。\n' : ''}四、廠商簡報與答詢：依抽籤順序或須知規定進行簡報及答詢。
+五、保密與迴避：委員應公正辦理，遵守保密及利益迴避規定（含3年內曾任受評廠商董監事迴避）。`;
+      saveState(); showToast(`已產生${t}須知草稿`);
     }
 
-    function genMeetingNotice() {
-      const t = term(), g = groupName();
+    function genC21Draft() {
       const agency = val('agencyName') || '（機關全銜）';
-      const name = val('caseName') || '（標的名稱）';
+      const name = val('caseName') || '（案名）';
+      const no = val('caseNo') || '（案號）';
+      const isEng = val('procurementType') === '工程';
+      const vendorLines = vendors.map((v, i) =>
+        `${i+1}. ${v.name}（${v.tag}${v.price ? '，報價 ' + Number(v.price).toLocaleString() + ' 元' : ''}）：${v.note || '詳各項目可行性與符合性說明'}`
+      ).join('\n');
+      const critLines = criteria.map((c) =>
+        `   - ${c.name}（${c.weight}%）：${c.desc || '依招標文件檢視'}`
+      ).join('\n');
+      const engSection = isEng
+        ? `\n【工程採購履歷／查核／職災／停工／職安查詢附表】\n- 施工查核／獲獎／停權：${val('engAuditNote') || '（填列）'}\n- 申訴／調解／訴訟／仲裁：${val('engDisputeNote') || '（填列）'}\n- 停工處分／職安查詢（https://announcement.mol.gov.tw/）：${val('engOshaNote') || '（填列）'}`
+        : '\n（非工程採購，工程履歷／查核／職災／停工／職安查詢附表免填）';
+
+      document.getElementById('c21Draft').value =
+`【${agency}「${name}」（案號：${no}）工作小組初審意見參考本（C.21 V8.0 對齊）】
+一、工作小組成員：
+    組長：${val('wgLeader') || '（姓名／職稱）'}
+    具採購專業人員資格：${val('wgCertMember') || '（姓名／職稱）'}
+    其他成員／簽名：${val('wgMembers') || '（姓名）'}
+二、受評廠商於各評選／審項目可行性、符合性（目的、功能、需求、特性、標準、經費及期程）及差異性：
+${critLines}
+${vendorLines}
+（註：廠商名稱得以代號為之；網底說明文字定稿時請刪除。）${engSection}`;
+      saveState(); showToast('已產生 C.21 初審意見草稿');
+    }
+
+    function genScoreSheetsDraft() {
+      computeScoreSummary();
+      const t = term();
+      const agency = val('agencyName') || '（機關全銜）';
+      const name = val('caseName') || '（案名）';
+      const no = val('caseNo') || '（案號）';
+      const mode = val('evalMethod');
+      const pass = val('passScore') || '75';
+      const d = val('evalDate') || '（○年○月○日）';
+      const memberCodes = members.map(m => `(${m.code || m.name}) ${m.name}／${m.role}／${m.present ? '出席' : '請假'}`).join('、');
+      const scoreLines = lastScoreSummary.length
+        ? lastScoreSummary.map(s =>
+            `- ${s.name}（標價：${s.price ? Number(s.price).toLocaleString() + '元' : '○○○'}）：${
+              s.cnt > 0
+                ? `總評分 ${s.total.toFixed(1)}｜平均總評分 ${s.avg.toFixed(2)}｜${s.ok ? '☑ 合格 □ 不合格' : '□ 合格 ☑ 不合格'}｜序位合計 ${s.rankSum}`
+                : '尚無分數'
+            }`
+          ).join('\n')
+        : vendors.map(v => `- ${v.name}：尚無分數`).join('\n');
+
+      const critLines = criteria.map(c => `  * ${c.name}｜配分：${c.weight}%｜增扣分：${c.adj || '無'}`).join('\n');
+
+      document.getElementById('scoreSheetDraft').value =
+`【${agency}「${name}」（案號：${no}）${t}評分表（${mode}）參考本】
+（對齊公版 C.19 V8.0-111/1/21）
+
+一、個別委員${t}評分表（分繕／彌封）
+評選／審委員代號：＿＿＿＿＿　　日期：${d}
+評選／審項目（各項有增扣分者請自行增列）：
+${critLines}
+得分合計：配分 100%
+
+備註：
+一、各委員就各評選／審項目分別得分加總。
+二、本表請勿以鉛筆或其他易塗改之工具書寫，填寫後未交於承辦單位之前如須更正，請委員向承辦人員索取新表填寫，原舊表請委員自行作廢；交予承辦單位之後，如因計算錯誤，經委員會確認更正後，由承辦人註記「業經委員會確認」及蓋章，該情形並載明於評選／審會議紀錄。
+三、各出席委員之評分表，除法令另有規定外，應保守秘密，不得申請閱覽、抄寫、複印或攝影。
+評選／審委員簽名彌封：＿＿＿＿＿＿＿＿＿＿
+
+────────────────────────────────────
+二、${t}結果評分總表（${mode}）參考本
+日期：${d}
+委員出席情形：${memberCodes}
+各廠商標價／總評分／平均總評分／是否合格：
+${scoreLines}
+
+其他記事：
+1. 評選／審委員 ${val('rule31Compliant')} 依「採購評選委員會審議規則」第3條之1第1項規定辦理。
+2. 本委員會或個別委員評選／審結果與工作小組初審意見：${val('diffWithPrelim')}。
+3. 不同出席委員評選／審結果：${val('diffAmongMembers')}。
+
+註：
+1. 評分後若投標廠商之平均總評分未達合格分數 ${pass} 分，不列入合格廠商，不予排序。
+2. 加總計算各廠商之總評分，合計總評分最高，且經出席委員過半數決定者為最有利標（或最優勝／符合需要廠商）。
+3. 本表簽報機關首長或其授權人員核定後，除涉及個別廠商之商業機密者外，投標廠商並得申請閱覽、抄寫、複印或攝影。
+
+全體委員簽名（委員姓名、職業、簽名；不克出席委員請備註）：
+${members.map(m => `  ${m.name}（${m.title || '職稱／職業'}）：${m.present ? '＿＿＿＿＿＿' : '（請假）'}`).join('\n')}
+
+────────────────────────────────────
+三、總評分／序位相同之處理（對齊附表）
+1. 適用最有利標：若總評分最高者有二家以上相同，依投標須知第63點規定決定最有利標（比配分最高之評選項目得分合計）。
+2. 準用最有利標：若總評分最高者有二家以上相同，依投標須知第64點規定決定優勝廠商序位。`;
+      saveState(); showToast('已產生對齊 C.19 V8.0 的評分表及總表草稿');
+    }
+
+    function genC25Notice() {
+      const t = term(), g = groupName(), isSelect = val('evalTermMode') === 'select';
+      const agency = val('agencyName') || '（如行文單位／機關全銜）';
+      const name = val('caseName') || '（案名）';
       const no = val('caseNo') || '（案號）';
       const times = val('meetingTimes');
       const d = val('evalDate') || '（○年○月○日）';
       const tm = val('evalTime') || '（○時○分）';
-      const place = val('meetingPlace') || '（會議地點）';
-      const contact = val('meetingContact') || '（承辦人／聯絡電話）';
-      const mList = members.map(m => `${m.name}（${m.type}／${m.role}）`).join('、');
-
+      const place = val('meetingPlace') || '本機關第○會議室';
+      const contact = val('meetingContact') || '（聯絡人及電話）';
+      const mList = members.map(m => `${m.name}（${m.role}）`).join('、');
       document.getElementById('meetingNoticeDraft').value =
-`【${agency} 開會通知單】
-受文者：${mList}
-開會事由：召開「${name}」（案號：${no}）${times}${g}${t}會議
+`【${agency} 開會通知單稿（委員，C.25 V7.0 對齊）】
+受文者：${mList}（分繕）
+發文日期：${d} 發文字號：${val('docNo') || '（文號）'} 速別：速件
+密等及解密條件或保密期限：密（本案不公開${t}委員名單：開始${t}後解密）
+附件：廠商服務建議書1份、${t}/審查須知（含評選/審表）、委員須知、需求說明書、議程表
+開會事由：「${name}」（案號：${no}）${times}${g}${t}會議（${val('evalMethod')}）
 開會時間：${d} ${tm}
 開會地點：${place}
-主持人：召集人
+主持人：${g}召集人
 聯絡人及電話：${contact}
-議程：
-一、主席致詞及宣讀利益迴避、保密提醒事項
-二、採購案件背景說明（及初審意見報告，如有）
-三、投標廠商簡報與答詢
-四、委員討論、評分及決定符合需要廠商序位
-五、臨時動議及散會
-備註：本會議資料請依規定妥為保密；如與投標廠商有利害關係，請主動申請迴避。`;
-      saveState();
-      showToast('已產生開會通知單草稿');
+出席者：${t}/審查委員（分繕） 列席者：工作小組、承辦人員
+副本：秘書室（請準備茶水）、承辦單位
+備註：
+1. 依委員須知規定，${t}/審查應全程參與親自為之，遲到未全程參與者不列入計算。
+2. 委員應公正辦理，勿強制要求廠商修正投標文件；如有迴避或3年內曾任受評廠商董監事情形，請主動告知／辭職。
+3. 遇請託、關說、行賄、施壓請即時通知機關。
+4. 所知悉資訊應予保密，不得與廠商私下接洽；投標文件攜回／收回依規定保存。
+5. 受評廠商投標文件內容及招標資訊保密，評選／審後亦同。
+6. 請回復可否出席。 7. 為響應紙杯減量，請自備環保杯。
+${isSelect ? '（註：目前為「評選委員會」模式，請確認法源適用。）' : '（註：未達公告金額預設為「評審小組」，定稿請依機關核定調整。）'}`;
+      saveState(); showToast('已產生 C.25 開會通知單草稿');
+    }
+
+    function genC26Notice() {
+      const t = term(), g = groupName();
+      const agency = val('agencyName') || '（機關全銜）';
+      const name = val('caseName') || '（案名）';
+      const no = val('caseNo') || '（案號）';
+      const times = val('meetingTimes');
+      const d = val('evalDate') || '（○年○月○日）';
+      const tm = val('evalTime') || '（○時○分）';
+      const place = val('meetingPlace') || '本機關第○會議室';
+      const vList = vendors.map(v => v.name).join('、') || '（資格審查通過之廠商）';
+      document.getElementById('c26NoticeDraft').value =
+`【${agency} 開會通知單稿（廠商，C.26 V4.0 對齊）】
+受文者：${vList}
+發文日期：${d} 發文字號：${val('docNo') || '（文號）'} 速別：速件
+開會事由：「${name}」（案號：${no}）${times}${g}${t}會議簡報通知
+開會時間：${d} ${tm}
+開會地點：${place}
+主持人：${g}召集人 聯絡人及電話：${val('meetingContact') || '（聯絡人及電話）'}
+出席者：資格審查通過之廠商
+副本：本機關承辦單位、秘書室（請準備茶水）
+備註：
+1. 廠商於簡報現場不得發放簡報或補充資料；未參加簡報者，該簡報項目以零分計算。
+2. 請準時與會，簡報順序依抽籤決定之順序或須知規定辦理。
+3. 為響應紙杯減量，請自備環保杯。`;
+      saveState(); showToast('已產生 C.26 廠商簡報通知草稿');
     }
 
     function genMeetingMinutes() {
+      computeScoreSummary();
       const t = term(), g = groupName();
       const agency = val('agencyName') || '（機關全銜）';
-      const name = val('caseName') || '（標的名稱）';
+      const name = val('caseName') || '（案名）';
       const no = val('caseNo') || '（案號）';
       const times = val('meetingTimes');
       const d = val('evalDate') || '（○年○月○日）';
       const tm = val('evalTime') || '（○時○分）';
-      const place = val('meetingPlace') || '（會議地點）';
+      const place = val('meetingPlace') || '本機關第○會議室';
       const present = members.filter(m => m.present).map(m => `${m.name}（${m.role}）`).join('、') || '（無）';
       const absent = members.filter(m => !m.present).map(m => m.name).join('、') || '無';
-      const method = val('evalMethod');
-      const pass = val('passScore') || '75';
-      const note = val('meetingNote') || '無。';
-
-      const vLines = vendors.map(v => {
-        return `   - ${v.name}（${v.tag}${v.price ? '，報價 ' + Number(v.price).toLocaleString() + ' 元' : ''}）：${v.note || '詳評分表'}`;
-      }).join('\n');
+      const extCount = members.filter(m => m.type === '外聘').length;
+      const presExt = members.filter(m => m.present && m.type === '外聘').length;
+      const presCount = members.filter(m => m.present).length;
+      const hasScores = lastScoreSummary.some(s => s.cnt > 0);
+      const methodCat = getEvalMethodCategory();
+      const tieCheckText = `(${methodCat === 'rank' ? '☑' : '□'}1.序位法　${methodCat === 'score' ? '☑' : '□'}2.總評分法${methodCat === 'fixed' ? '　☑3.固定價格' : ''}${methodCat === 'passlow' ? '　☑4.評分及格最低標' : ''})`;
 
       document.getElementById('meetingMinutesDraft').value =
-`【${agency}「${name}」（案號：${no}）${times}${g}${t}會議紀錄】
-一、時間：${d} ${tm}
-二、地點：${place}
-三、主席：召集人
-四、出席委員：${present}（請假：${absent}）
-五、${t}方式與門檻：採「${method}」，合格分數 ${pass} 分。
-六、投標廠商及初審摘要：
-${vLines}
-七、${t}結果與決議：
-    經出席委員討論及評分（詳評分總表），決定符合需要廠商及序位如附表，後續依序辦理議價／比價及決標作業（若涉原住民地區或身心障礙福利機構優先採購，並依相關優先順位規定辦理）。
-八、特別決議／保留意見／補充事項：${note}
-九、散會。`;
-      saveState();
-      showToast(`已產生${t}會議紀錄草稿`);
+`【${agency}「${name}」（案號：${no}）${times}${g}${t}會議紀錄（C.27-4 V7.0 對齊）】
+時間：${d} ${tm} 地點：${place}
+主席：召集人 紀錄：承辦人員
+出席委員：${present} 請假委員：${absent}
+組成說明：共 ${members.length} 人（外聘 ${extCount} 人），出席 ${presCount} 人（外聘 ${presExt} 人），請假 ${members.length - presCount} 人。
+投標廠商：${vendors.map(v => v.name).join('、')}
+三、報告事項：
+    (一) 提醒公正辦理，勿強制要求廠商修正投標文件；有迴避情形應主動告知。
+    (二) 確認知悉委員須知且無應辭職／解聘情形。
+    (三) 確認委員於3年內未曾擔任受評廠商董監事職務，並納入紀錄。
+四、討論事項：依招標文件及須知辦理（評定方式：${val('evalMethod')}）。
+五、臨時動議：無（或依實填寫）。
+六、過程紀要：初審報告、廠商簡報、逐項討論、評分／比作業。
+    差異檢視：與初審意見「${val('diffWithPrelim')}」；委員間「${val('diffAmongMembers')}」（□1無明顯差異 □2有明顯差異 □3複評處理）。
+    評定方式與同序位／同總評分處理：${tieCheckText}
+七、結果與決議：${hasScores ? lastScoreSummary.map(s => `${s.name}(總評分${s.total.toFixed(1)}, 均${s.avg.toFixed(2)}, 序位${s.rankSum}, ${s.ok?'合格':'不合格'})`).join('；') : '詳評分總表'}。
+八、符合需要廠商及序位：經出席委員過半數決定，依序辦理後續議價／比價。
+九、個別委員意見：${val('meetingNote') || '無'}
+十、散會。
+備註：保密及不得私下接洽規定同通知單；委員簽名格依出席／請假註記。`;
+      saveState(); showToast('已產生 C.27-4 會議紀錄草稿（已自動同步評定方式）');
     }
 
-    /* ---- 價格檢核 ---- */
+    function genC29Letter() {
+      const t = term(), g = groupName();
+      const agency = val('agencyName') || '（機關全銜）';
+      const name = val('caseName') || '（案名）';
+      const no = val('caseNo') || '（案號）';
+      const times = val('meetingTimes');
+      const d = val('evalDate') || '○年○月○日';
+      document.getElementById('c29Draft').value =
+`【${agency} 會議紀錄通知函稿（C.29 V4.0 對齊）】
+受文者：${members.map(m => m.name).join('、')}
+發文日期：${d} 發文字號：${val('docNo') || '（文號）'} 速別：速件
+附件：如文
+主旨：檢送本機關「${name}」（案號：${no}）${d}${g}${t}${times}會議紀錄1份，請查照。
+說明：
+一、依${d}${g}${t}會議辦理。
+二、委員對於所知悉之資訊，應予保密，且不得與廠商私下接洽與該採購案有關之事務。
+三、委員對於受評廠商之投標文件內容及資料，應保守秘密，不得挪作他用，評選／審後亦同。
+正本：各委員 副本：業務單位／採購單位`;
+      saveState(); showToast('已產生 C.29 通知函草稿');
+    }
+
+    function genC29_1Letter() {
+      computeScoreSummary();
+      const t = term();
+      const agency = val('agencyName') || '（機關全銜）';
+      const name = val('caseName') || '（案名）';
+      const no = val('caseNo') || '（案號）';
+      const d = val('evalDate') || '○年○月○日';
+      const mode = val('evalMethod');
+      const methodCat = getEvalMethodCategory();
+      const hasScores = lastScoreSummary.some(s => s.cnt > 0);
+      let summaryText = '（依評分總表填列）';
+      if (hasScores) {
+        if (methodCat === 'rank') {
+          summaryText = lastScoreSummary.map(s => `${s.name}（${s.cnt === 0 ? '未評分' : (s.ok ? `序位合計 ${s.rankSum}／平均 ${s.avg.toFixed(2)} 分` : '未達合格分數')}）`).join('、');
+        } else {
+          summaryText = lastScoreSummary.map(s => `${s.name}（${s.cnt === 0 ? '未評分' : (s.ok ? `總評分 ${s.total.toFixed(1)}／平均 ${s.avg.toFixed(2)} 分` : '未達合格分數')}）`).join('、');
+        }
+      }
+
+      const modeLine = `（${methodCat === 'rank' ? '☑ 序位法' : '□ 序位法'}　${methodCat === 'score' ? '☑ 總評分法' : '□ 總評分法'}　${methodCat === 'passlow' ? '☑ 評分及格最低標' : '□ 評分及格最低標'}）`;
+
+      document.getElementById('c29_1Draft').value =
+`【${agency} ${t}/審查結果通知函稿（C.29-1 V2.0 對齊）】
+受文者：${vendors.map(v => v.name).join('、')}
+發文日期：${d} 發文字號：${val('docNo') || '（文號）'} 速別：速件
+主旨：本機關「${name}」（案號：${no}）${t}/審查結果，請查照。
+說明：
+一、依${d}${t}/審查委員會／小組會議結果續辦（評定方式：${mode} ${modeLine}）。
+二、本案結果：${summaryText}。
+三、按投標須知及核定結果，謹訂於 ${val('bargainTime') || '（○年○月○日○時○分於○○會議室）'} 辦理議（比）價／決標作業，請派員攜帶廠商及負責人印鑑、授權書及身分證明文件參加。
+四、如對上述結果認為違反法令致損害權利或利益者，請於接獲通知之次日起10日內以書面向招標機關提出異議。
+正本：各廠商 副本：業務單位／採購單位`;
+      saveState(); showToast('已產生 C.29-1 結果通知函草稿（已自動同步評定方式）');
+    }
+
     function calcPriceChecks() {
-      const budget = parseFloat(val('budgetAmount'));
-      const floor = parseFloat(val('floorPrice'));
-      const bid = parseFloat(val('lowestBid'));
+      const budget = parseFloat(val('budgetAmount')), floor = parseFloat(val('floorPrice')), bid = parseFloat(val('lowestBid'));
       const box = document.getElementById('priceResult');
       if (!floor || !bid) {
-        box.innerHTML = '請填入「核定底價」與「最低標報價」，系統將自動試算是否屬超底價（4%／8%）或標價偏低（70%／80% 區間）並提示對應表單。';
+        box.innerHTML = '請於「1. 案情快篩與底價」填入「核定底價」與「最低標報價」，系統將自動試算是否屬超底價（4%／8%）或標價偏低（70%／80% 區間）並提示對應表單。';
         return;
       }
-      const ratio = (bid / floor) * 100;
-      const diff = bid - floor;
+      const ratio = (bid / floor) * 100, diff = bid - floor;
       if (bid > floor) {
         const overPct = ((bid - floor) / floor) * 100;
-        const overBudget = budget && bid > budget;
-        if (overBudget) {
-          box.innerHTML = `<strong style="color:#b91c1c;">⚠ 超出預算且超底價（高於底價 ${overPct.toFixed(2)}%，差額 +${diff.toLocaleString()} 元）：</strong>依採購法第 53 條，逾預算不得超底價決標，應宣布廢標並檢視 C.39。`;
-        } else if (overPct > 8) {
-          box.innerHTML = `<strong style="color:#b91c1c;">⚠ 逾底價 8%（${overPct.toFixed(2)}%，差額 +${diff.toLocaleString()} 元）：</strong>應即宣布廢標並使用 C.39 檢討表。`;
-        } else if (overPct > 4) {
-          box.innerHTML = `<strong style="color:#92400e;">⚠ 逾底價 4% 但未逾 8%（${overPct.toFixed(2)}%，差額 +${diff.toLocaleString()} 元）：</strong>未達公告金額若有緊急情事需決標，應填具 <strong>C.35 超底價保留決標處理陳核表</strong>，經原底價核定人或其授權人員核准後決標。`;
-        } else {
-          box.innerHTML = `<strong style="color:#92400e;">⚠ 未逾底價 4%（${overPct.toFixed(2)}%，差額 +${diff.toLocaleString()} 元）：</strong>確有緊急情事需決標時，應經原底價核定人或其授權人員核准（建議填具 <strong>C.35</strong>）。`;
-        }
+        if (budget && bid > budget) box.innerHTML = `<strong style="color:#b91c1c;">⚠ 超出預算且超底價（+${overPct.toFixed(2)}%，+${diff.toLocaleString()} 元）：</strong>應宣布廢標並檢視 C.39。`;
+        else if (overPct > 8) box.innerHTML = `<strong style="color:#b91c1c;">⚠ 逾底價 8%（+${overPct.toFixed(2)}%，+${diff.toLocaleString()} 元）：</strong>應即宣布廢標並使用 C.39。`;
+        else box.innerHTML = `<strong style="color:#92400e;">⚠ 超底價 ${overPct.toFixed(2)}%（+${diff.toLocaleString()} 元）：</strong>確有緊急情事需決標，應填具 <strong>C.35</strong>。`;
       } else if (ratio < 70) {
-        box.innerHTML = `<strong style="color:#b91c1c;">⚠ 標價低於底價 70%（占底價 ${ratio.toFixed(2)}%）：</strong>依 2.1.2.15 新版執行程序，得保留決標限期書面說明；若說明「顯不合理」或「尚非完全合理」，<strong>一律不決標（不得收差額保證金）</strong>。請連動 <strong>C.36 / C.37 / C.38</strong>。`;
+        box.innerHTML = `<strong style="color:#b91c1c;">⚠ 標價低於底價 70%（${ratio.toFixed(2)}%）：</strong>請連動 <strong>C.36 / C.37 / C.38</strong>；若顯不合理或尚非完全合理，一律不決標。`;
       } else if (ratio < 80) {
         const refDiff = Math.max(0, Math.round(floor * 0.8 - bid));
-        box.innerHTML = `<strong style="color:#92400e;">⚠ 標價低於底價 80% 但在 70% 以上（占底價 ${ratio.toFixed(2)}%）：</strong>先檢討底價是否偏高，再保留決標限期書面說明；若「尚非完全合理」得限期 5 日內繳交差額保證金（C.37 試算參考值：<strong>${refDiff.toLocaleString()} 元</strong>，仍請依招標文件複核）。請連動 <strong>C.36 / C.37 / C.38</strong>。`;
+        box.innerHTML = `<strong style="color:#92400e;">⚠ 標價低於底價 80%（${ratio.toFixed(2)}%）：</strong>差額保證金參考值 <strong>${refDiff.toLocaleString()} 元</strong>，請連動 <strong>C.36 / C.37 / C.38</strong>。`;
       } else {
-        box.innerHTML = `<strong style="color:#065f46;">✓ 標價在底價以內且未低於 80%（占底價 ${ratio.toFixed(2)}%）：</strong>符合一般決標條件（仍請確認有無部分標價偏低或採購法第 50 條情形）。`;
+        box.innerHTML = `<strong style="color:#065f46;">✓ 標價在底價以內且未低於 80%（${ratio.toFixed(2)}%）。</strong>`;
       }
     }
 
-    /* ---- 5-B / 6-A / 7-C 草稿 ---- */
     function genCat5Draft() {
-      const agency = val('agencyName') || '（機關全銜）';
-      const name = val('caseName') || '（標的名稱）';
-      const no = val('caseNo') || '（案號）';
+      const agency = val('agencyName') || '（機關全銜）', name = val('caseName') || '（標的名稱）', no = val('caseNo') || '（案號）';
       const budget = val('budgetAmount') ? `${Number(val('budgetAmount')).toLocaleString()} 元` : '（預算金額）';
-      const type = val('procurementType');
-      const basis = val('c5LegalBasis');
-      const clause = val('c5Clause') || '（款次）';
-      const method = val('c5Method');
-      const vendor = val('c5Vendor') || '（指定廠商名稱）';
-      const reason = val('c5Reason') || '（請敘明不採公告及邀請指定廠商之適當理由）';
-      const monitor = val('monitorRule') || '（監辦依據／內規名稱，留空自填）';
-
       document.getElementById('c5Draft').value =
-`主旨：有關辦理「${name}」（案號：${no}）${type}採購案，擬採限制性招標${method}方式辦理，請核示。
+`主旨：有關辦理「${name}」（案號：${no}）${val('procurementType')}採購案，擬採限制性招標${val('c5Method')}方式辦理，請核示。
 說明：
 一、本案機關：${agency}；預算金額：新臺幣 ${budget}。
-二、法源依據：依《中央機關未達公告金額採購招標辦法》${basis}，本案符合政府採購法${clause}規定。
-三、不採公告方式及邀請指定廠商「${vendor}」辦理${method}之具體理由如下：
-    ${reason}
-    （註：若屬採購法第22條第1項第16款，本簽不提列多家廠商供擇優指定。）
-四、監辦提醒：依 ${monitor} 及政府採購法相關規定，本案${method}程序仍應依規定通知監辦人員監辦；如邀請2家以上廠商比價，函邀通知宜分繕發文並採雙掛號寄送。
-擬辦：奉核可後，續辦函邀及底價／${method}作業。`;
-      saveState();
-      showToast('已產生 5-B 限制性招標簽呈草稿');
+二、法源依據：依《中央機關未達公告金額採購招標辦法》${val('c5LegalBasis')}，符合政府採購法${val('c5Clause') || '（款次）'}。
+三、不採公告及邀請「${val('c5Vendor') || '（指定廠商）'}」理由：${val('c5Reason') || '（請敘明）'}（第22條第1項第16款不得提列多家擇優）。
+四、監辦提醒：依 ${val('monitorRule') || '（監辦依據）'} 派員監辦；比價應分繕發文。`;
+      saveState(); showToast('已產生 5-B 簽呈草稿');
     }
-
     function genCat6Draft() {
-      const agency = val('agencyName') || '（機關全銜）';
-      const name = val('caseName') || '（標的名稱）';
-      const no = val('caseNo') || '（案號）';
-      const loc = val('c6Location') || '（履約地點）';
-      const route = val('c6Route');
+      const agency = val('agencyName') || '（機關全銜）', name = val('caseName') || '（標的名稱）', no = val('caseNo') || '（案號）';
       const s1 = val('c6Step1Result');
-      const cert = val('c6CertCheck') || '（原住民機構、法人或團體證明查核情形）';
-      const rule = val('bidRulePoint') || '（機關內規／投標須知點次，留空自填）';
-
       document.getElementById('c6Draft').value =
-`【${agency}—原住民地區未達公告金額採購優先決標／切換紀錄摘要】
-標的名稱：${name}（案號：${no}）
-履約地點：${loc}（位於原住民地區，適用原住民族工作權保障法第11條）
-招標路徑：${route}
-資格查核：${cert}
-第一步驟（原住民廠商）結果：${s1}
-後續處置：
-${s1 === '已順利決標予原住民廠商'
-  ? '本案已優先決標予原住民廠商，依規定製作決標紀錄。'
-  : '因符合上述無法優先決標予原住民廠商情形，茲作成紀錄後，改依 ' + rule + ' 規定，就全部合格廠商（或符合需要廠商）續辦後續比價／議價或決標程序（如涉及身心障礙福利機構優先決標，另併同檢核）。'}`;
-      saveState();
-      showToast('已產生 6-A 原民地區紀錄草稿');
+`【${agency}—原住民地區採購切換／無法承包紀錄】
+標的名稱：${name}（案號：${no}）｜履約地點：${val('c6Location') || '（履約地點）'}
+招標路徑：${val('c6Route')}｜資格查核：${val('c6CertCheck') || '（查核情形）'}
+第一步驟結果：${s1}
+後續處置：${s1 === '已順利決標予原住民廠商' ? '已優先決標予原住民廠商。' : '改依 ' + (val('bidRulePoint') || '內規') + ' 續辦後續程序。'}`;
+      saveState(); showToast('已產生 6-A 紀錄草稿');
     }
-
     function genCat7Draft() {
-      const agency = val('agencyName') || '（機關全銜）';
-      const name = val('caseName') || '（標的名稱）';
-      const no = val('caseNo') || '（案號）';
-      const mode = val('c7DecisionMode');
-      const reason = val('c7Reason');
-      const ref = val('c7RecordRef') || '（B.14 開決標紀錄編號）';
-      const rule = val('bidRulePoint') || '（機關內規／投標須知點次，留空自填）';
-      const vType = val('c7VendorType');
-      const b14 = val('c7B14Note') || '詳開決標紀錄。';
-
+      const agency = val('agencyName') || '（機關全銜）', name = val('caseName') || '（標的名稱）', no = val('caseNo') || '（案號）';
       document.getElementById('c7Draft').value =
-`【${agency}—無法優先決標予優採廠商／年度比率彙送備查說明】
-一、標的名稱：${name}（案號：${no}）
-二、決標方式：${mode}（參照 ${rule}）
-三、優採查核平臺：已參酌衛生福利部社會及家庭署優先採購網路資訊平臺（https://ptps.sfaa.gov.tw/）。
-四、投標與辦理經過：優採廠商身分別為「${vType}」。${b14}
-五、未優先決標原因：${reason}。
-六、佐證紀錄：詳 ${ref}，本說明留供內部查核及年度優先採購執行比率彙送參考。`;
-      saveState();
-      showToast('已產生 7-C 優採說明稿');
+`【${agency}—無法優先決標予優採廠商／年度比率彙送說明】
+標的名稱：${name}（案號：${no}）｜決標方式：${val('c7DecisionMode')}
+優採平臺：https://ptps.sfaa.gov.tw/ ｜身分別：${val('c7VendorType')}
+經過：${val('c7B14Note') || '詳開決標紀錄'} ｜原因：${val('c7Reason')} ｜佐證：${val('c7RecordRef') || '（B.14）'}`;
+      saveState(); showToast('已產生 7-C 說明稿');
     }
 
     function copyText(id) {
       const el = document.getElementById(id);
-      if (!el.value.trim()) { showToast('內容目前為空白'); return; }
-      navigator.clipboard.writeText(el.value).then(() => showToast('已複製到剪貼簿'));
+      if (!el || !el.value.trim()) { showToast('內容目前為空白'); return; }
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(el.value).then(() => showToast('已複製到剪貼簿'));
+      } else {
+        el.select();
+        document.execCommand('copy');
+        showToast('已複製到剪貼簿');
+      }
     }
 
     function exportAllText() {
       const parts = [
-        `=== 未達公告金額採購作業／評審小幫手 v2 匯出摘要 ===`,
-        `機關全銜：${val('agencyName') || '(留空)'}`,
-        `主採購類別：${document.getElementById('caseCategory').selectedOptions[0].text}`,
-        `標的名稱：${val('caseName') || '(未填)'} / 案號：${val('caseNo') || '(未填)'}`,
-        `採購類別：${val('procurementType')} / 預算金額：${val('budgetAmount') || '(未填)'}`,
-        `監辦／內規：${val('monitorRule') || '(留空)'} / 須知點次：${val('bidRulePoint') || '(留空)'}`,
-        `工作台狀態：${val('evalEnabled') ? '啟用（' + groupName() + '）' : '關閉'}`,
-        ``
+        '=== 未達公告金額採購作業／評審小幫手 v2.6 匯出摘要 ===',
+        `機關全銜：${val('agencyName') || '(留空)'}｜案名：${val('caseName') || '(未填)'}｜案號：${val('caseNo') || '(未填)'}`,
+        `類別：${document.getElementById('caseCategory').selectedOptions[0].text}｜模式：${val('evalEnabled') ? groupName() : '關閉'}`,
+        `評定方式：${val('evalMethod')}`,
+        ''
       ];
-      if (val('evalNoticeDraft')) parts.push(`--- ${term()}須知草稿 ---\n` + val('evalNoticeDraft') + '\n');
-      if (val('meetingNoticeDraft')) parts.push('--- 開會通知單草稿 ---\n' + val('meetingNoticeDraft') + '\n');
-      if (val('meetingMinutesDraft')) parts.push(`--- ${term()}會議紀錄草稿 ---\n` + val('meetingMinutesDraft') + '\n');
-      if (val('c5Draft')) parts.push('--- 5-B 限制性招標簽呈草稿 ---\n' + val('c5Draft') + '\n');
-      if (val('c6Draft')) parts.push('--- 6-A 原住民地區紀錄草稿 ---\n' + val('c6Draft') + '\n');
-      if (val('c7Draft')) parts.push('--- 7-C 優採說明稿 ---\n' + val('c7Draft') + '\n');
-
+      const blocks = [
+        ['--- 評審／評選須知草稿 ---', 'evalNoticeDraft'],
+        ['--- C.21 工作小組初審意見 ---', 'c21Draft'],
+        ['--- C.19 評分／評比表及總表 ---', 'scoreSheetDraft'],
+        ['--- C.25 開會通知單（委員） ---', 'meetingNoticeDraft'],
+        ['--- C.26 開會通知單（廠商） ---', 'c26NoticeDraft'],
+        ['--- C.27-4 會議紀錄 ---', 'meetingMinutesDraft'],
+        ['--- C.29 會議紀錄通知函 ---', 'c29Draft'],
+        ['--- C.29-1 結果通知函 ---', 'c29_1Draft'],
+        ['--- 5-B 限制性招標簽呈 ---', 'c5Draft'],
+        ['--- 6-A 原住民地區紀錄 ---', 'c6Draft'],
+        ['--- 7-C 優採說明稿 ---', 'c7Draft']
+      ];
+      blocks.forEach(([title, id]) => { if (val(id)) parts.push(`${title}\n${val(id)}\n`); });
       const blob = new Blob([parts.join('\n')], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `採購評審小幫手v2_${val('caseNo') || '草稿'}.txt`;
+      a.download = `採購評審小幫手v2.6_${val('caseNo') || '草稿'}.txt`;
       a.click();
-      URL.revokeObjectURL(a);
+      URL.revokeObjectURL(a.href);
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
+      return String(str ?? '').replace(/[&<>"']/g, function(s) {
+        if (s === '&') return '&amp;';
+        if (s === '<') return '&lt;';
+        if (s === '>') return '&gt;';
+        if (s === '"') return '&quot;';
+        return '&#39;';
+      });
     }
-
     function saveState() {
       const state = { members, criteria, vendors, scores };
-      FIELD_IDS.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        state[id] = el.type === 'checkbox' ? el.checked : el.value;
-      });
+      FIELD_IDS.forEach(id => { const el = document.getElementById(id); if (el) state[id] = el.type === 'checkbox' ? el.checked : el.value; });
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
-
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          renderMembers(); renderCriteria(); renderVendors(); renderScores();
-          onCategoryChange();
-          return;
+        if (raw) {
+          const state = JSON.parse(raw);
+          members = (Array.isArray(state.members) && state.members.length) ? state.members : DEFAULT_MEMBERS.map(x => ({ ...x }));
+          criteria = (Array.isArray(state.criteria) && state.criteria.length) ? state.criteria : DEFAULT_CRITERIA.map(x => ({ ...x }));
+          vendors = (Array.isArray(state.vendors) && state.vendors.length) ? state.vendors : DEFAULT_VENDORS.map(x => ({ ...x }));
+          if (state.scores && typeof state.scores === 'object') scores = state.scores;
+          FIELD_IDS.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el || !(id in state)) return;
+            if (el.type === 'checkbox') el.checked = !!state[id]; else el.value = state[id];
+          });
         }
-        const state = JSON.parse(raw);
-        if (Array.isArray(state.members)) members = state.members;
-        if (Array.isArray(state.criteria)) criteria = state.criteria;
-        if (Array.isArray(state.vendors)) vendors = state.vendors;
-        if (state.scores && typeof state.scores === 'object') scores = state.scores;
-
-        FIELD_IDS.forEach(id => {
-          const el = document.getElementById(id);
-          if (!el || !(id in state)) return;
-          if (el.type === 'checkbox') el.checked = !!state[id];
-          else el.value = state[id];
-        });
-        document.getElementById('evalTermWarning').classList.toggle('hidden', val('evalTermMode') !== 'select');
-        renderMembers(); renderCriteria(); renderVendors(); renderScores();
-        updateVisibility();
-        calcPriceChecks();
       } catch (e) {
-        renderMembers(); renderCriteria(); renderVendors(); renderScores();
-        onCategoryChange();
+        console.error('loadState error:', e);
       }
+      initLinks();
+      document.getElementById('evalTermWarning').classList.toggle('hidden', val('evalTermMode') !== 'select');
+      renderMembers();
+      renderCriteria();
+      renderVendors();
+      renderScores();
+      updateVisibility();
+      updateMeetingSyncBadge();
+      checkAnnouncementThreshold();
+      calcPriceChecks();
     }
-
     function resetAll() {
-      if (!confirm('確定要清除本機暫存的所有欄位與草稿嗎？')) return;
-      localStorage.removeItem(STORAGE_KEY);
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
       location.reload();
     }
 
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => activateTopTab(btn.dataset.tab));
+    });
     window.addEventListener('DOMContentLoaded', loadState);
   </script>
 </body>
