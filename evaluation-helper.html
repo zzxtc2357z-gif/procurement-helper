@@ -340,11 +340,7 @@
             ① 評選結果彙總總表，除涉及個別廠商商業機密者外，投標廠商得申請閱覽、抄寫、複印或攝影，備註<strong>不得寫「不提供」</strong>。
             ② 若本案不採行協商措施，備註<strong>不要寫</strong>「未達合格分不得列為協商及議價對象」。
           </div>
-<div class="callout callout-warn">
-  <strong>備註紅線提醒：</strong>
-  ① 評選結果彙總總表，除涉及個別廠商商業機密者外，投標廠商得申請閱覽、抄寫、複印或攝影，備註<strong>不得寫「不提供」</strong>。
-  ② 若本案不採行協商措施，備註<strong>不要寫</strong>「未達合格分不得列為協商及議價對象」。
-</div>
+
         </div>
       </section>
 
@@ -512,14 +508,13 @@
   let criteriaNoticeMsg = '';
   let lastPrivacyWarn = false;
 
-  function renderNoticeWarnings() {
+    function renderNoticeWarnings() {
     const txt = document.getElementById('noticeOutput').value;
     let html = lastPrivacyWarn ? '<div class="callout callout-warn">🔒 廠商版請勿揭露委員姓名。</div>' : '';
     if (noticeType === 'vendor' && /視同放棄|不得參與評選|取消資格|不予評選|喪失.*資格/.test(txt)) {
       html += '<div class="callout callout-danger">⚠️ 通知單含「視同放棄／不得參與評選」等字眼：廠商未出席簡報及現場詢答，不影響其投標文件之有效性，請修改用語。</div>';
     }
-    lastPrivacyWarn = warn;
-renderNoticeWarnings();
+    document.getElementById('privacyWarningBox').innerHTML = html;
   }
 
   function defaultCriteria() {
@@ -740,6 +735,7 @@ renderNoticeWarnings();
 三、委員名單：${listOpen}。
 四、工作小組 ${wg} 人。
 五、${bannedLine}`;
+  }
 
   function getFlatSubs() {
     const rows = [];
@@ -823,7 +819,7 @@ renderNoticeWarnings();
       checks.push(`<div class="callout callout-warn">⚠️ 項目名稱含「回饋」（${esc(feedbackHits.join('、'))}）：依資訊服務採購作業指引，評選項目不得列「回饋」項目，建議改列具體評選內容。</div>`);
     }
 
-    // (3) 資通案件資安配分
+    // (4) 資通案件資安配分
     if (document.getElementById('chkIct').checked) {
       const secW = criteria.reduce((a, c) => {
         let w = /資安|資通安全|資訊安全/.test(c.name) ? subSum(c) : 0;
@@ -893,9 +889,9 @@ renderNoticeWarnings();
     const obs = document.getElementById('ntObservers').value || '工作小組';
     document.getElementById('noticeOutput').value = noticeType === 'committee'
       ? `【開會通知單（委員版）】\n機關：${org}\n案名：「${name}」（${no}）\n時間：${date} ${time}\n地點：${place}\n主持：${chair}\n出席：${att}\n列席：${obs}`
-      : `【開會通知單（廠商版）】\n機關：${org}\n案名：「${name}」（${no}）\n時間：${date} ${time}\n地點：${place}\n主持：召集人\n受邀：${vendors}\n列席：${obs}`;
-    const warn = noticeType === 'vendor' && ((chair && !['召集人', '副召集人'].includes(chair)) || (att && !['評選委員', '委員'].includes(att)));
-    document.getElementById('privacyWarningBox').innerHTML = warn ? '<div class="callout callout-warn">🔒 廠商版請勿揭露委員姓名。</div>' : '';
+            : `【開會通知單（廠商版）】\n機關：${org}\n案名：「${name}」（${no}）\n時間：${date} ${time}\n地點：${place}\n主持：召集人\n受邀：${vendors}\n列席：${obs}\n備註：廠商未出席簡報及現場詢答者，不影響其投標文件之有效性，該項目依招標文件規定評分。`;
+    lastPrivacyWarn = noticeType === 'vendor' && ((chair && !['召集人', '副召集人'].includes(chair)) || (att && !['評選委員', '委員'].includes(att)));
+    renderNoticeWarnings();
   }
 
   function renderAgenda() {
@@ -961,7 +957,8 @@ renderNoticeWarnings();
 
   ['commTotal', 'commExternal', 'commAttend', 'commAttendExt'].forEach(id => document.getElementById(id).addEventListener('input', calcCommittee));
   ['commLaw', 'commWgCount', 'commListOpen'].forEach(id => document.getElementById(id).addEventListener('change', generateCommitteeMemo));
-  document.getElementById('btnGenMemo').addEventListener('click', generateCommitteeMemo);
+    document.getElementById('btnGenMemo').addEventListener('click', generateCommitteeMemo);
+  document.getElementById('chkNotBanned').addEventListener('change', generateCommitteeMemo);
   document.getElementById('btnCopyMemo').addEventListener('click', () => copyText('committeeMemoText'));
 
   document.getElementById('btnAddCriterion').addEventListener('click', () => { criteria.push({ name: '新項目', isPrice: false, subs: [{ name: '子項', weight: 10 }] }); renderCriteria(); });
@@ -973,9 +970,8 @@ renderNoticeWarnings();
     renderPrelim();
     generateMinutesDoc();
   });
-    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+      document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
   document.getElementById('chkIct').addEventListener('change', renderCriteria);
-    document.getElementById('chkIct').addEventListener('change', renderCriteria);
   document.getElementById('btnCopyScore').addEventListener('click', () => copyTable('scoreSheetPreview'));
   document.getElementById('btnCopySummary').addEventListener('click', () => copyTable('summarySheetPreview'));
 
