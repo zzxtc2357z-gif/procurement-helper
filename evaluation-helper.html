@@ -157,7 +157,7 @@
 
   <div class="top-alert no-print">
     <span>⚠️ 若屬<strong>緊急採購、共同供應契約或預約式採購</strong>，請勿使用本頁：</span>
-    <a id="topSpecialLink" href="[https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html](https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html)">前往特殊採購頁面</a>
+    <a id="topSpecialLink" href="https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html">前往特殊採購頁面</a>
     <a id="topBelowLink" href="below-threshold.html">前往未達公告金額頁面</a>
     <button type="button" id="btnToggleConfig">設定跳轉連結</button>
   </div>
@@ -199,7 +199,7 @@
         </div>
         <div>
           <label for="cfgSpecialUrl">特殊採購連結</label>
-          <input type="text" id="cfgSpecialUrl" value="[https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html](https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html)" />
+          <input type="text" id="cfgSpecialUrl" value="https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html" />
         </div>
       </div>
     </div>
@@ -650,7 +650,7 @@
     }
     setLocked(false);
     pendingMinutesTemplate = detectTemplate(txt);
-    const sp = document.getElementById('cfgSpecialUrl').addEventListener('change', e => { document.getElementById('topSpecialLink').href = e.target.value.trim() || 'https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html'; });
+    const sp = document.getElementById('topSpecialLink').href;
     const warn = ['緊急採購', '共同供應契約', '共通性採購', '預約式採購'].some(k => txt.includes(k))
       ? `<div class="callout callout-warn">建議改前往 <a href="${esc(sp)}">特殊採購頁面</a>。</div>` : '';
     if (isLowestBidQuote(txt) && !txt.includes('評分及格最低標') && !txt.includes('64條之2')) {
@@ -848,8 +848,9 @@
   document.getElementById('btnClearQuote').addEventListener('click', () => { document.getElementById('quoteInput').value = ''; checkQuote(); });
   document.getElementById('btnUnlockTop').addEventListener('click', () => setLocked(false));
   document.getElementById('btnUnlockBanner').addEventListener('click', () => setLocked(false));
-  document.getElementById('cfgBelowUrl').addEventListener('change', e => { const v = e.target.value.trim() || 'below-threshold.html'; document.getElementById('topBelowLink').href = v; document.getElementById('lockBelowBtn').href = v; });
-  document.getElementById('topSpecialLink').href = e.target.value.trim() || '[https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html](https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html)';
+  document.getElementById('cfgSpecialUrl').addEventListener('change', e => {
+  document.getElementById('topSpecialLink').href = e.target.value.trim() || 'https://zzxtc2357z-gif.github.io/procurement-helper/special-procurement-helper.html';
+});
 
   ['caseOrg', 'caseNo', 'caseName'].forEach(id => document.getElementById(id).addEventListener('input', () => { generateCommitteeMemo(); generateNotice(); renderAgenda(); generateMinutesDoc(); }));
   document.getElementById('caseTier').addEventListener('change', e => {
