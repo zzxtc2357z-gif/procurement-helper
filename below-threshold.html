@@ -381,8 +381,8 @@
     <div class="container">
       <div class="header-row">
         <div>
-          <h1>未達公告金額採購作業／評審小幫手（v2.6 C.19對齊與連動版）</h1>
-          <p>整合第一類～第七類流程，採用頂部分頁架構對齊 C.17～C.29-1 公版格式與「評審 vs. 評選」防呆切換</p>
+          <h1 id="pageTitle">未達公告金額採購作業／評審小幫手（v2.6 C.19對齊與連動版）</h1>
+          <p id="pageSubtitle">整合第一類～第七類流程，採用頂部分頁架構對齊 C.17～C.29-1 公版格式與「評審 vs. 評選」防呆切換</p>
           <div class="badge-row">
             <span class="badge">自動儲存於本機</span>
             <span id="thresholdBadge" class="badge">未達公告金額（＜150萬）</span>
@@ -474,7 +474,7 @@
         </div>
         <div id="ictHint" class="callout hidden no-print"></div>
 
-        <div class="switch-row">
+        <div id="evalSwitchRow" class="switch-row">
           <div>
             <strong>「評審／評選」智慧開關：</strong>
             <span id="evalAutoHint" class="badge badge-ok">自動建議：啟用</span>
@@ -486,6 +486,14 @@
               <option value="review" selected>評審小組模式（未達公告金額預設）</option>
               <option value="select">評選委員會模式（顯示警語）</option>
             </select>
+          </div>
+        </div>
+
+        <div id="evalOffNote" class="callout hidden no-print">
+          <strong>✅ 本類別屬最低標／小額／限制性招標，免設評審小組。</strong>已自動隱藏「2～6」評審相關分頁，僅保留「1 案情快篩」「7 開標與標價防呆」「8 特殊類別」。
+          <div style="margin-top:6px;">
+            若本案實際是「公開取得企劃書（參考最有利標精神）」，請把上方「主採購類別」改選<strong>第二類</strong>。
+            <button type="button" class="btn btn-outline btn-sm" style="margin-left:6px;" onclick="enableEvalException()">例外：機關內規要求仍須評審，手動啟用</button>
           </div>
         </div>
 
@@ -1245,7 +1253,7 @@
       const t = term(), g = groupName(), isSelect = val('evalTermMode') === 'select';
       const enabled = val('evalEnabled');
       const badge = document.getElementById('evalBadgeText');
-      badge.textContent = enabled ? `已啟用（${g}）` : '已關閉';
+      badge.textContent = enabled ? `已啟用（${g}）` : '免評審（最低標／小額）';
       document.getElementById('evalDisabledNoteMembers').classList.toggle('hidden', enabled);
       document.getElementById('memberHeading').textContent = isSelect
         ? '評選委員會委員名冊（依採購法第 94 條應 5 人以上，外聘不得少於 1/3）'
@@ -1266,9 +1274,52 @@
       document.getElementById('secCat7').classList.toggle('hidden', !show7);
             document.getElementById('specialEmptyHint').classList.toggle('hidden', show5 || show6 || show7);
       updateEvalLabels();
+      applyEvalMode();
       updateScopeHint();
       updateIctHint();
       saveState();
+    }
+
+    // ===== 評審／最低標分流：動態隱藏評審分頁、切換標題 =====
+    const EVAL_TABS = ['page-members', 'page-criteria', 'page-prelim', 'page-score', 'page-meeting'];
+    function applyEvalMode() {
+      const enabled = val('evalEnabled');
+      const isReviewCat = val('caseCategory') === 'cat2';
+      EVAL_TABS.forEach(id => {
+        const btn = document.querySelector(`.tab-btn[data-tab="${id}"]`);
+        if (btn) btn.classList.toggle('hidden', !enabled);
+      });
+      if (!enabled) {
+        const active = document.querySelector('.tab-panel.active');
+        if (active && EVAL_TABS.includes(active.id)) activateTopTab('page-case');
+      }
+      // 非企劃書類別且未啟用評審：收起智慧開關，只顯示一行說明
+      const showSwitch = isReviewCat || enabled;
+      document.getElementById('evalSwitchRow').classList.toggle('hidden', !showSwitch);
+      document.getElementById('evalOffNote').classList.toggle('hidden', showSwitch);
+      const title = enabled
+        ? '未達公告金額採購作業／評審小幫手（v2.6 C.19對齊與連動版）'
+        : '未達公告金額採購作業小幫手（最低標／小額，免評審）';
+      const sub = enabled
+        ? '整合第一類～第七類流程，採用頂部分頁架構對齊 C.17～C.29-1 公版格式與「評審 vs. 評選」防呆切換'
+        : '最低標、小額、限制性招標不辦理評審，已隱藏評審相關分頁；僅保留案情快篩、開標與標價防呆、特殊類別。';
+      document.getElementById('pageTitle').textContent = title;
+      document.getElementById('pageSubtitle').textContent = sub;
+      document.title = title;
+    }
+    function enableEvalException() {
+      document.getElementById('evalEnabled').checked = true;
+      onEvalManualToggle();
+    }
+    // 依網址參數 ?cat=cat3 或 ?mode=lowest 預設類別（由入口頁帶入）
+    function applyUrlMode() {
+      const p = new URLSearchParams(location.search);
+      const map = { review: 'cat2', lowest: 'cat3', small: 'cat1', open: 'cat4', limited: 'cat5' };
+      let cat = p.get('cat');
+      if (!cat && p.get('mode')) cat = map[p.get('mode')];
+      if (!/^cat[1-5]$/.test(cat || '')) return;
+      document.getElementById('caseCategory').value = cat;
+      onCategoryChange();
     }
 
     function renderMembers() {
@@ -1852,7 +1903,7 @@ ${isSelect ? '（註：目前為「評選委員會」模式，請確認法源適
       const parts = [
         '=== 未達公告金額採購作業／評審小幫手 v2.6 匯出摘要 ===',
         `機關全銜：${val('agencyName') || '(留空)'}｜案名：${val('caseName') || '(未填)'}｜案號：${val('caseNo') || '(未填)'}`,
-        `類別：${document.getElementById('caseCategory').selectedOptions[0].text}｜模式：${val('evalEnabled') ? groupName() : '關閉'}`,
+        `類別：${document.getElementById('caseCategory').selectedOptions[0].text}｜模式：${val('evalEnabled') ? groupName() : '免評審（最低標／小額）'}`,
         `評定方式：${val('evalMethod')}`,
         ''
       ];
@@ -1912,6 +1963,7 @@ ${isSelect ? '（註：目前為「評選委員會」模式，請確認法源適
       }
       initLinks();
       document.getElementById('evalTermWarning').classList.toggle('hidden', val('evalTermMode') !== 'select');
+      applyUrlMode();
       renderMembers();
       renderCriteria();
       renderVendors();

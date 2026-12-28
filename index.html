@@ -1191,6 +1191,14 @@
       return `公告金額以上（${formatNum(amount)}萬 ≧ 150萬）`;
     }
 
+    // 依所選採購方式，帶參數前往未達公告金額頁面（讓對方頁面自動分流：最低標免評審／企劃書含評審）
+    const BELOW_BASE_URL = "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html";
+    const BELOW_CAT_MAP = { small: "cat1", underProposal: "cat2", underLowest: "cat3", underOpenLowest: "cat4", underLimitedLowest: "cat5" };
+    function belowUrl(methodId) {
+      const c = BELOW_CAT_MAP[methodId];
+      return c ? `${BELOW_BASE_URL}?cat=${c}` : BELOW_BASE_URL;
+    }
+
     function defaultBaseDaysByAmount(amt, type, methodId = state.selectedMethodId) {
       if (amt < 150 && (methodId === "underProposal" || methodId === "underLowest")) {
         return 5;
@@ -1388,7 +1396,7 @@
           <span>${isTerm5Method ? "招標期限標準第5條合理等標期建議" : "招標期限標準第2條基準等標期建議"}：<strong>${defaultBaseDaysByAmount(amt, state.type, state.selectedMethodId)} 日</strong>（點選下方任一採購方式即可帶入招標文件簽）。</span>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
             ${amt >= 150 ? `<span style="font-size:0.78rem;font-weight:700;color:#b45309;background:#fffbeb;border:1px solid #fde68a;padding:3px 8px;border-radius:6px;">※ 請先「複製引用文句」，再到公告金額以上頁面</span>` : ""}
-            <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html"}" target="_blank" rel="noopener noreferrer" title="${amt >= 150 ? "請先點選下方卡片的「複製引用句」，再前往公告金額以上頁面" : ""}">
+            <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : belowUrl(state.selectedMethodId)}" target="_blank" rel="noopener noreferrer" title="${amt >= 150 ? "請先點選下方卡片的「複製引用句」，再前往公告金額以上頁面" : ""}">
               ${amt >= 150 ? "↗ 前往公告金額以上評選作業小幫手" : "↗ 前往未達公告金額採購小幫手"}
             </a>
           </div>
@@ -1407,7 +1415,7 @@
       const belowJumpHtml = amt < 150
         ? `<div class="warn-box" style="background:#f0fdfa;border-color:#14b8a6;color:#0f766e;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
              <div><strong>目前金額屬未達公告金額（${formatNum(amt)} 萬元 < 150 萬元）：</strong>可直接跳轉至未達公告金額採購小幫手辦理後續檢核與草稿。</div>
-             <a class="eval-jump-btn below" href="https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html" target="_blank" rel="noopener noreferrer">↗ 前往未達公告金額採購小幫手</a>
+             <a class="eval-jump-btn below" href="${belowUrl(state.selectedMethodId)}" target="_blank" rel="noopener noreferrer">↗ 前往未達公告金額採購小幫手</a>
            </div>`
         : "";
       document.getElementById("warnContainer").innerHTML = belowJumpHtml + (warns.length
@@ -1520,8 +1528,8 @@
               <button type="button" class="action-btn primary-sm pick-memo-btn" data-id="${m.id}">帶入招標文件簽</button>
               <button type="button" class="action-btn copy-quote-btn" data-quote="${quoteText}">📋 複製引用句</button>
             </div>
-            ${["aboveOpenBest", "aboveLimSelected", "aboveOpenScorePrice", "underProposal"].includes(m.id) ? `
-             <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : "https://zzxtc2357z-gif.github.io/procurement-helper/below-threshold.html"}" target="_blank" rel="noopener noreferrer" title="${amt >= 150 ? "請先點選左側「複製引用句」，再前往公告金額以上頁面" : ""}">
+            ${["aboveOpenBest", "aboveLimSelected", "aboveOpenScorePrice", "underProposal", "underLowest", "underOpenLowest", "underLimitedLowest", "small"].includes(m.id) ? `
+             <a class="eval-jump-btn ${amt >= 150 ? "" : "below"}" href="${amt >= 150 ? "https://zzxtc2357z-gif.github.io/procurement-helper/evaluation-helper.html" : belowUrl(m.id)}" target="_blank" rel="noopener noreferrer" title="${amt >= 150 ? "請先點選左側「複製引用句」，再前往公告金額以上頁面" : ""}">
                 ${amt >= 150 ? "↗ 先複製引用文句，再前往評選作業小幫手（公告金額以上）" : "↗ 未達公告金額採購小幫手"}
               </a>
             ` : ""}
