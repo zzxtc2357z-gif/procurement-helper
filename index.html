@@ -669,6 +669,30 @@
               <input type="checkbox" id="chkIndigenous" />
               <div><strong>原住民地區未達公告金額採購</strong><small>應由原住民廠商承包（例外除外）</small></div>
             </label>
+            <div id="indigenousOptionBox" style="display:none;margin:2px 0 6px 26px;padding:10px 12px;border:1.5px solid #93c5fd;border-radius:9px;background:#eff6ff;font-size:0.84rem;">
+              <div style="font-weight:700;color:#1e3a8a;margin-bottom:6px;">
+                原住民地區未達公告金額採購路徑（依工程企字第 09800387310 號函）
+              </div>
+              <label style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px;cursor:pointer;">
+                <input type="radio" name="indigMode" value="mode1" checked style="margin-top:3px;" />
+                <span><strong>第 1 種：</strong>第 1 次公告開放原住民及一般廠商投標（開標後分 2 階段：先審原民，無法決標作成紀錄後，第 2 階段改就全部廠商審標）</span>
+              </label>
+              <label style="display:flex;align-items:flex-start;gap:6px;margin-bottom:6px;cursor:pointer;">
+                <input type="radio" name="indigMode" value="mode2" style="margin-top:3px;" />
+                <span><strong>第 2 種：</strong>第 1 次僅限原住民廠商投標，<strong>流標／無法決標後</strong>辦理第 2 次招標開放全部廠商投標（不再原民優先）</span>
+              </label>
+              <div id="indigMode2ReasonWrap" style="display:none;margin-top:6px;">
+                <label style="font-size:0.78rem;color:#334155;font-weight:700;">第 1 次限原民無法決標原因（帶入說明六）：</label>
+                <select id="indigFailReason" style="margin-top:4px;padding:6px 8px;font-size:0.84rem;">
+                  <option value="無原住民廠商投標">無原住民廠商投標</option>
+                  <option value="無原住民廠商為合格標">無原住民廠商為合格標</option>
+                  <option value="原住民廠商標價經洽減價仍超底價">原住民廠商標價經洽減價仍超底價</option>
+                </select>
+              </div>
+              <div id="indigDisableConflictHint" style="display:none;margin-top:8px;padding:7px 10px;border-radius:7px;background:#fffbeb;border:1px solid #f59e0b;color:#78350f;font-weight:600;line-height:1.5;">
+                ※ 競合提醒：原民法第 11 條屬「適格」限制，優先於身保法第 69 條之「優先決標」；確認原住民廠商無法承包後，才進入身障優先採購階段。說明六句尾已自動帶入身障優採文字（可依案情酌修）。
+              </div>
+            </div>
             <label class="check-item">
               <input type="checkbox" id="chkEmergency" />
               <div><strong>緊急採購或重大災害搶險搶修</strong><small>人民生命、身體、健康、財產緊急危難</small></div>
@@ -930,6 +954,8 @@
       limitedSpecial: false,
       pref: null,
       selectedMethodId: "aboveOpenLowest",
+      indigMode: "mode1",
+      indigFailReason: "無原住民廠商投標",
       manualFinal4: false,
       c6AckForBest: false
     };
@@ -1418,6 +1444,16 @@
              <a class="eval-jump-btn below" href="${belowUrl(state.selectedMethodId)}" target="_blank" rel="noopener noreferrer">↗ 前往未達公告金額採購小幫手</a>
            </div>`
         : "";
+      const indigBox = document.getElementById("indigenousOptionBox");
+      const showIndigOptions = state.indigenous && amt < 150;
+      if (indigBox) {
+        indigBox.style.display = showIndigOptions ? "block" : "none";
+        const m2Wrap = document.getElementById("indigMode2ReasonWrap");
+        if (m2Wrap) m2Wrap.style.display = (showIndigOptions && state.indigMode === "mode2") ? "block" : "none";
+        const conflictHint = document.getElementById("indigDisableConflictHint");
+        if (conflictHint) conflictHint.style.display = (showIndigOptions && state.disablePriority) ? "block" : "none";
+      }
+
       document.getElementById("warnContainer").innerHTML = belowJumpHtml + (warns.length
         ? `<div class="warn-box">${warns.map(w => `<div>${w}</div>`).join("")}</div>`
         : "");
@@ -1616,6 +1652,29 @@
           ? `四、本案屬未達公告金額採購，依政府採購法第49條及「招標期限標準」第5條規定，公開徵求廠商書面報價或企劃書，應訂定5日以上之合理期限（本次參考基準${baseDaysVal}日）。考量本案(${reasonDaysVal})，${sInfo.hasShortenSelection ? `併依第9條／GPA規定縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），` : ""}故本案等標期擬訂為${final4}日。`
           : `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`;
 
+      const includeIndigenousMemo = state.indigenous && amtWan < 150;
+      let indigMemoLine = "";
+      if (includeIndigenousMemo) {
+        if (state.indigMode === "mode1") {
+          const stage2Action = picked.id === "underProposal"
+            ? "擇符合需要者比價或議價"
+            : "由合格且在底價以內之最低標決標";
+          const disableAddon = state.disablePriority
+            ? "本第2階段並預先載明依身心障礙者權益保障法第69條及優先採購辦法第4條規定優先決標予身障廠商。（請依個案實際情形及招標文件內容酌予調整或刪修）"
+            : "";
+          indigMemoLine =
+            `六、又本機關位處原住民地區，依行政院公共工程委員會98年8月31日工程企字第09800387310號函，本案第1次公告即開放原住民及非原住民廠商投標，並於招標公告或招標文件敘明開標後依2階段辦理；第1階段先就原住民廠商所投之標進行審標、決標，如無原住民廠商投標、無原住民廠商為合格標，或原住民廠商之標價經洽減價後仍超底價等無法決標予原住民廠商之情形，則作成紀錄後，第2階段改就全部投標廠商辦理審標，${stage2Action}。${disableAddon}`;
+        } else {
+          const failReason = state.indigFailReason || "無原住民廠商投標";
+          const disableAddon = state.disablePriority
+            ? "本第2次招標並預先載明依身心障礙者權益保障法第69條及優先採購辦法第4條規定優先決標予身障廠商。（請依個案實際情形及招標文件內容酌予調整或刪修）"
+            : "";
+          indigMemoLine =
+            `六、又本機關位處原住民地區，依原住民族工作權保障法第11條及行政院公共工程委員會98年8月31日工程企字第09800387310號函（第2種方式），本案前已辦理第1次公告招標（僅限原住民廠商投標），因${failReason}致無法決標，爰辦理第2次招標並開放全部廠商投標。${disableAddon}`;
+        }
+      }
+      const docAttachNum = includeIndigenousMemo ? "七" : "六";
+
       const memo = [
         `簽 於 ${memoUnit}`,
         ``,
@@ -1626,7 +1685,8 @@
         `三、本案預算金額為新臺幣 ${formatNum(budgetYuan)} 元整（約 ${formatNum(budgetWan)} 萬元），所需經費擬由${yearOrg}預算「${planText}」核實支應${nonCurrLine}。（詳附件○）`,
         item4Line,
         rebidSection,
-        `六、檢陳本案招標文件(投標須知、契約條款等)。（詳附件○）`,
+        ...(indigMemoLine ? [indigMemoLine] : []),
+        `${docAttachNum}、檢陳本案招標文件(投標須知、契約條款等)。（詳附件○）`,
         `擬辦：本案如奉核可，擬依政府採購法及相關規定(${transferPwdText})辦理後續招標事宜。`,
         ``,
         `會辦單位：${memoConsult}`
@@ -1747,6 +1807,17 @@
       bindCheck("chkEmergency", "emergency");
       bindCheck("chkLimitedSpecial", "limitedSpecial");
 
+      document.querySelectorAll('input[name="indigMode"]').forEach(r => {
+        r.addEventListener("change", e => {
+          state.indigMode = e.target.value;
+          render();
+        });
+      });
+      document.getElementById("indigFailReason").addEventListener("change", e => {
+        state.indigFailReason = e.target.value;
+        renderMemo();
+      });
+
       document.querySelectorAll("#prefGroup .pref-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           const val = btn.dataset.pref;
@@ -1866,6 +1937,11 @@
         state.coop = false;
         state.disablePriority = false;
         state.indigenous = false;
+        state.indigMode = "mode1";
+        state.indigFailReason = "無原住民廠商投標";
+        document.querySelectorAll('input[name="indigMode"]').forEach(r => { r.checked = (r.value === "mode1"); });
+        const reasonEl = document.getElementById("indigFailReason");
+        if (reasonEl) reasonEl.value = "無原住民廠商投標";
         state.emergency = false;
         state.limitedSpecial = false;
         state.pref = null;
