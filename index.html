@@ -790,6 +790,23 @@
       </div>
       <div id="resultsContainer"></div>
 
+      <div id="art22Panel" class="panel" style="display:none; margin-top:12px; border:1.5px solid #0f766e;">
+        <div class="panel-title"><span>★ 政府採購法第22條第1項款次選擇（防呆與簽文連動）</span></div>
+        <div class="form-group">
+          <label style="font-weight:700; font-size:0.9rem;">請選擇適用款次（已依採購性質自動過濾）：</label>
+          <select id="art22Select" style="margin-top:6px;">
+            <option value="">-- 請選擇款次 --</option>
+          </select>
+          <div id="art22Warn" class="helper-note" style="margin-top:6px; color:#b91c1c; font-weight:600;"></div>
+        </div>
+        <div id="art22ExtraBox" style="display:none; margin-top:8px; padding:10px; background:#f0fdfa; border-radius:8px; border:1px solid #14b8a6;">
+          <!-- dynamic extras -->
+        </div>
+        <div id="art22RedirectBox" style="display:none; margin-top:8px;">
+          <button type="button" id="btnSwitchToSelected" class="action-btn primary-sm">改採「限制性招標（經公開評選）」</button>
+        </div>
+      </div>
+
       <section class="memo-panel" id="memoSection">
         <div class="panel-title">
           <span>4. 招標文件簽（(府)採-A00-003-簽01V2）即時產出</span>
@@ -957,7 +974,16 @@
       indigMode: "mode1",
       indigFailReason: "無原住民廠商投標",
       manualFinal4: false,
-      c6AckForBest: false
+      c6AckForBest: false,
+      art22Clause: null,
+      art22Extra: {
+        confirmNoChange: false,
+        origContractWan: "",
+        additionWan: "",
+        origAnnounceInfo: "",
+        confirmExpansion: false,
+        certNo: ""
+      }
     };
 
     const TYPE_LABELS = {
@@ -1201,6 +1227,26 @@
       }
     };
 
+    // 政府採購法第22條第1項各款資料（用於防呆與簽文自動帶入）
+    const ART22_CLAUSES = [
+      { id: "1", group: "免公告・機關最常用", title: "第1款：前次無廠商投標或無合格標，且原定招標內容及條件未經重大改變", short: "前次招標無廠商投標或無合格標，原條件未重大改變", needsAnn: false, types: ["service","goods","works"], extra: "confirmNoChange" },
+      { id: "2", group: "免公告・機關最常用", title: "第2款：屬專屬權利、獨家製造或供應、藝術品、秘密諮詢，無其他合適替代標的", short: "專屬權利、獨家製造或供應等，無其他合適替代標的", needsAnn: false, types: ["service","goods","works"] },
+      { id: "3", group: "免公告・機關最常用", title: "第3款：遇有不可預見之緊急事故，致無法以公開或選擇性招標程序適時辦理，且確有必要", short: "不可預見之緊急事故，無法以公開或選擇性招標適時辦理", needsAnn: false, types: ["service","goods","works"] },
+      { id: "4", group: "免公告・機關最常用", title: "第4款：原有採購之後續維修、零配件供應、更換或擴充，因相容或互通性需要必須向原供應廠商採購", short: "原有採購後續維修等，因相容或互通性需向原廠商採購", needsAnn: false, types: ["service","goods","works"] },
+      { id: "6", group: "免公告・機關最常用", title: "第6款：原招標目的範圍內因未能預見情形必須追加契約以外之工程，未逾原主契約金額50%", short: "工程追加未逾原主契約金額百分之五十", needsAnn: false, types: ["works"], extra: "additionCheck" },
+      { id: "7", group: "免公告・機關最常用", title: "第7款：原有採購之後續擴充，且已於原招標公告及招標文件敘明擴充之期間、金額或數量", short: "原有採購後續擴充，已於原招標公告及文件敘明", needsAnn: false, types: ["service","goods","works"], extra: "expansionConfirm" },
+      { id: "9", group: "需公告評選／勘選（建議改採公開評選）", title: "第9款：委託專業、技術、資訊或社會福利服務，經公開客觀評選為優勝者", short: "專業等服務經公開評選優勝", needsAnn: true, types: ["service"], redirect: "aboveLimSelected" },
+      { id: "10", group: "需公告評選／勘選（建議改採公開評選）", title: "第10款：辦理設計競賽，經公開客觀評選為優勝者", short: "設計競賽經公開評選優勝", needsAnn: true, types: ["service"], redirect: "aboveLimSelected" },
+      { id: "11", group: "需公告評選／勘選（建議改採公開評選）", title: "第11款：因業務需要指定地區採購房地產，經公開徵求勘選認定適合需要者", short: "指定地區房地產經公開勘選", needsAnn: true, types: ["goods","works"] },
+      { id: "5", group: "特殊／其他法定情形", title: "第5款：屬原型或首次製造、供應之標的，以研究發展、實驗或開發性質辦理", short: "原型或首次製造供應，以研發實驗開發性質", needsAnn: false, types: ["service","goods","works"] },
+      { id: "8", group: "特殊／其他法定情形", title: "第8款：在集中交易或公開競價市場採購財物", short: "集中交易或公開競價市場採購財物", needsAnn: false, types: ["goods"] },
+      { id: "12", group: "特殊／其他法定情形", title: "第12款：購買身心障礙者、原住民、受刑人等或相關機構團體所提供之非營利產品或勞務", short: "購買身障、原民、受刑人等非營利產品或勞務", needsAnn: false, types: ["service","goods"] },
+      { id: "13", group: "特殊／其他法定情形", title: "第13款：委託專業領域領先自然人或公告審查優勝學術非營利機構進行科技技術等研究發展（不適用工程）", short: "委託科技技術研究發展等", needsAnn: false, types: ["service"], note: "依第4項不適用工程採購" },
+      { id: "14", group: "特殊／其他法定情形", title: "第14款：邀請或委託文化藝術專業人士等表演或提供文創服務（不適用工程）", short: "文化藝術表演或文創服務", needsAnn: false, types: ["service"], note: "依第4項不適用工程採購" },
+      { id: "15", group: "特殊／其他法定情形", title: "第15款：公營事業為商業性轉售等目的之採購（一般地方政府行政機關不適用）", short: "公營事業商業性轉售目的採購", needsAnn: false, types: ["service","goods","works"], warn: "一般地方政府行政機關不適用本款" },
+      { id: "16", group: "特殊／其他法定情形", title: "第16款：其他經主管機關認定者", short: "其他經主管機關認定", needsAnn: false, types: ["service","goods","works"], extra: "certNo" }
+    ];
+
     function formatNum(v) {
       return Number(v).toLocaleString("zh-Hant-TW", { maximumFractionDigits: 2 });
     }
@@ -1400,6 +1446,109 @@
       }
     }
 
+    function updateArt22Panel() {
+      const panel = document.getElementById("art22Panel");
+      const select = document.getElementById("art22Select");
+      const warn = document.getElementById("art22Warn");
+      const extraBox = document.getElementById("art22ExtraBox");
+      const redirectBox = document.getElementById("art22RedirectBox");
+      if (!panel) return;
+
+      const isApplicable = state.selectedMethodId === "aboveLimDirect" && state.amount >= 150;
+      panel.style.display = isApplicable ? "block" : "none";
+      if (!isApplicable) {
+        state.art22Clause = null;
+        return;
+      }
+
+      // 過濾適用款次
+      const applicable = ART22_CLAUSES.filter(c => c.types.includes(state.type));
+      if (state.art22Clause && !applicable.some(c => c.id === state.art22Clause)) {
+        state.art22Clause = null;
+      }
+      const current = state.art22Clause;
+      const groups = {};
+      applicable.forEach(c => {
+        if (!groups[c.group]) groups[c.group] = [];
+        groups[c.group].push(c);
+      });
+
+      let optionsHtml = '<option value="">-- 請選擇款次 --</option>';
+      Object.keys(groups).forEach(g => {
+        optionsHtml += `<optgroup label="${g}">`;
+        groups[g].forEach(c => {
+          const selected = c.id === current ? " selected" : "";
+          optionsHtml += `<option value="${c.id}"${selected}>${c.title}</option>`;
+        });
+        optionsHtml += `</optgroup>`;
+      });
+      select.innerHTML = optionsHtml;
+
+      // 更新警告與額外欄位
+      const clause = ART22_CLAUSES.find(c => c.id === current);
+      warn.textContent = "";
+      extraBox.style.display = "none";
+      extraBox.innerHTML = "";
+      redirectBox.style.display = "none";
+
+      if (clause) {
+        if (clause.warn) warn.textContent = "⚠️ " + clause.warn;
+        if (clause.note) warn.textContent += (warn.textContent ? "　" : "") + "※ " + clause.note;
+        if (clause.redirect) {
+          redirectBox.style.display = "block";
+          warn.textContent += (warn.textContent ? "　" : "") + "※ 本款需經公開評選程序，建議改採「限制性招標（經公開評選）」方式。";
+        }
+
+        // 額外必填提示
+        if (clause.extra === "confirmNoChange") {
+          extraBox.style.display = "block";
+          extraBox.innerHTML = `
+            <label class="check-item" style="border:none; padding:4px 0;">
+              <input type="checkbox" id="art22ConfirmNoChange" ${state.art22Extra.confirmNoChange ? "checked" : ""} />
+              <div><strong>已確認原定招標內容及條件未經重大改變</strong><small>（第1款法定前提）</small></div>
+            </label>`;
+        } else if (clause.extra === "additionCheck") {
+          extraBox.style.display = "block";
+          const orig = state.art22Extra.origContractWan || "";
+          const add = state.art22Extra.additionWan || "";
+          const ratio = (orig && add && parseFloat(orig) > 0) ? ((parseFloat(add) / parseFloat(orig)) * 100).toFixed(1) : "";
+          const over = ratio && parseFloat(ratio) > 50;
+          extraBox.innerHTML = `
+            <div class="two-col">
+              <div>
+                <label style="font-size:0.78rem;">原主契約金額（萬元）</label>
+                <input type="number" id="art22OrigContract" min="0" step="0.1" value="${orig}" placeholder="請填原主契約金額" />
+              </div>
+              <div>
+                <label style="font-size:0.78rem;">本次追加金額（萬元）</label>
+                <input type="number" id="art22Addition" min="0" step="0.1" value="${add}" placeholder="請填本次追加金額" />
+              </div>
+            </div>
+            <div style="margin-top:6px; font-size:0.84rem; ${over ? "color:#b91c1c; font-weight:700;" : "color:#0f766e;"}">
+              ${ratio ? `追加占比：${ratio}% ${over ? "⚠️ 超過50%，不符第6款" : "（符合≦50%）"}` : "請填寫金額以自動檢核是否≦50%"}
+            </div>`;
+        } else if (clause.extra === "expansionConfirm") {
+          extraBox.style.display = "block";
+          extraBox.innerHTML = `
+            <div>
+              <label style="font-size:0.78rem;">原招標公告日期／案號</label>
+              <input type="text" id="art22OrigAnnounce" value="${state.art22Extra.origAnnounceInfo || ""}" placeholder="例：113年○月○日公告，案號○○○" />
+            </div>
+            <label class="check-item" style="border:none; padding:4px 0; margin-top:6px;">
+              <input type="checkbox" id="art22ConfirmExpansion" ${state.art22Extra.confirmExpansion ? "checked" : ""} />
+              <div><strong>已於原招標公告及招標文件敘明擴充之期間、金額或數量</strong><small>（第7款法定前提）</small></div>
+            </label>`;
+        } else if (clause.extra === "certNo") {
+          extraBox.style.display = "block";
+          extraBox.innerHTML = `
+            <div>
+              <label style="font-size:0.78rem;">主管機關認定函號／文號</label>
+              <input type="text" id="art22CertNo" value="${state.art22Extra.certNo || ""}" placeholder="請填入主管機關認定函號" />
+            </div>`;
+        }
+      }
+    }
+
     function render() {
       const amt = Math.max(0, parseFloat(document.getElementById("amountInput").value) || 0);
       state.amount = amt;
@@ -1525,6 +1674,7 @@
         });
       });
 
+      updateArt22Panel();
       renderMemo();
     }
 
@@ -1646,11 +1796,41 @@
 
       const transferPwdText = chkTransferPwd ? "■移請本府工務局" : "□移請本府工務局";
       const bracketName = getBracketName(amtWan, state.type);
-      const item4Line = isArt4Selected
-        ? `四、依「招標期限標準」第4條第1項準用同法第2條規定，機關依政府採購法第22條第1項第9款（或第10款）規定辦理公開評選，查本案屬${bracketName}之${TYPE_LABELS[state.type]}，等標期限不得少於${baseDaysVal}日${document.getElementById("chkGpa40").checked ? "（另已達GPA第11條第3項門檻者，基準等標期為40日）" : ""}。考量本案(${reasonDaysVal})，惟依同法第9條規定辦理縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），爰本案等標期擬訂為${final4}日。`
-        : isTerm5Selected
-          ? `四、本案屬未達公告金額採購，依政府採購法第49條及「招標期限標準」第5條規定，公開徵求廠商書面報價或企劃書，應訂定5日以上之合理期限（本次參考基準${baseDaysVal}日）。考量本案(${reasonDaysVal})，${sInfo.hasShortenSelection ? `併依第9條／GPA規定縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），` : ""}故本案等標期擬訂為${final4}日。`
-          : `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`;
+
+      // Art.22 專屬簽文處理
+      let customItem2Suffix = null;
+      let customItem4 = null;
+      if (state.selectedMethodId === "aboveLimDirect" && state.art22Clause) {
+        const clause = ART22_CLAUSES.find(c => c.id === state.art22Clause);
+        if (clause) {
+          let extraNote = "";
+          if (clause.extra === "confirmNoChange" && state.art22Extra.confirmNoChange) {
+            extraNote = "，已確認原定招標內容及條件未經重大改變";
+          } else if (clause.extra === "additionCheck") {
+            const orig = parseFloat(state.art22Extra.origContractWan) || 0;
+            const add = parseFloat(state.art22Extra.additionWan) || 0;
+            const ratio = orig > 0 ? ((add / orig) * 100).toFixed(1) : "○";
+            extraNote = `（原主契約金額約${formatNum(orig)}萬元，本次追加約${formatNum(add)}萬元，占比${ratio}%）`;
+          } else if (clause.extra === "expansionConfirm" && state.art22Extra.confirmExpansion) {
+            extraNote = `（原招標公告：${state.art22Extra.origAnnounceInfo || "○○"}，已於原招標公告及文件敘明擴充）`;
+          } else if (clause.extra === "certNo" && state.art22Extra.certNo) {
+            extraNote = `（主管機關認定函號：${state.art22Extra.certNo}）`;
+          }
+          customItem2Suffix = `政府採購法第22條第1項第${clause.id}款規定（「${clause.short}」${extraNote}），採限制性招標辦理議價。`;
+
+          if (!clause.needsAnn) {
+            customItem4 = `四、本案屬限制性招標未經公告程序（政府採購法第22條第1項第${clause.id}款），無須適用「招標期限標準」第2條公告等標期規定（惟第1款如有重行辦理公開程序或依機關需求訂定備標期間者，請酌予調整）。`;
+          }
+        }
+      }
+
+      const item4Line = customItem4
+        ? customItem4
+        : isArt4Selected
+          ? `四、依「招標期限標準」第4條第1項準用同法第2條規定，機關依政府採購法第22條第1項第9款（或第10款）規定辦理公開評選，查本案屬${bracketName}之${TYPE_LABELS[state.type]}，等標期限不得少於${baseDaysVal}日${document.getElementById("chkGpa40").checked ? "（另已達GPA第11條第3項門檻者，基準等標期為40日）" : ""}。考量本案(${reasonDaysVal})，惟依同法第9條規定辦理縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），爰本案等標期擬訂為${final4}日。`
+          : isTerm5Selected
+            ? `四、本案屬未達公告金額採購，依政府採購法第49條及「招標期限標準」第5條規定，公開徵求廠商書面報價或企劃書，應訂定5日以上之合理期限（本次參考基準${baseDaysVal}日）。考量本案(${reasonDaysVal})，${sInfo.hasShortenSelection ? `併依第9條／GPA規定縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），` : ""}故本案等標期擬訂為${final4}日。`
+            : `四、本案(■依「招標期限標準」第2條第2項規定，基準等標期不得少於${baseDaysVal}日；${document.getElementById("chkGpa40").checked ? "■" : "□"}採購金額已達臺星經濟夥伴協定門檻，依「政府採購協定」第11條第3項規定，等標期不得少於40日)。考量本案(${reasonDaysVal})，且採刊登網路招標公告並提供電子領標，縮短${shorten4}日（可縮短天數範圍：${sInfo.range4MemoText}；縮短原因：${sInfo.reasonsText}），故本案等標期擬訂為${final4}日。`;
 
       const includeIndigenousMemo = state.indigenous && amtWan < 150;
       let indigMemoLine = "";
@@ -1681,7 +1861,7 @@
         `主旨：為辦理「${caseName}」，擬採「${picked.decisionClause}」辦理採購案，簽請鑒核。`,
         `說明：`,
         `一、${descText}`,
-        `二、本案採購金額為新臺幣 ${formatNum(amtYuan)} 元整（約 ${formatNum(amtWan)} 萬元，${TYPE_LABELS[state.type]}），屬(${tierCheckLine})，(□但屬公共工程招標文件公開閱覽制度實施要點第2點第○款除外，免辦理公開閱覽)，擬依${picked.quote(amtWan, TYPE_LABELS[state.type]).replace(/^.*?，擬依/, "")}`,
+        `二、本案採購金額為新臺幣 ${formatNum(amtYuan)} 元整（約 ${formatNum(amtWan)} 萬元，${TYPE_LABELS[state.type]}），屬(${tierCheckLine})，(□但屬公共工程招標文件公開閱覽制度實施要點第2點第○款除外，免辦理公開閱覽)，擬依${customItem2Suffix || picked.quote(amtWan, TYPE_LABELS[state.type]).replace(/^.*?，擬依/, "")}`,
         `三、本案預算金額為新臺幣 ${formatNum(budgetYuan)} 元整（約 ${formatNum(budgetWan)} 萬元），所需經費擬由${yearOrg}預算「${planText}」核實支應${nonCurrLine}。（詳附件○）`,
         item4Line,
         rebidSection,
@@ -1945,6 +2125,15 @@
         state.emergency = false;
         state.limitedSpecial = false;
         state.pref = null;
+        state.art22Clause = null;
+        state.art22Extra = {
+          confirmNoChange: false,
+          origContractWan: "",
+          additionWan: "",
+          origAnnounceInfo: "",
+          confirmExpansion: false,
+          certNo: ""
+        };
 
         document.querySelectorAll("#typeGroup .type-btn").forEach(b => b.classList.toggle("active", b.dataset.type === "service"));
         ["chkCoop", "chkDisablePriority", "chkIndigenous", "chkEmergency", "chkLimitedSpecial"].forEach(id => {
@@ -1959,6 +2148,35 @@
 
       document.getElementById("resetBtn").addEventListener("click", doReset);
       document.getElementById("resetBtnBottom").addEventListener("click", doReset);
+
+      // Art.22 款次選擇事件
+      document.getElementById("art22Select").addEventListener("change", (e) => {
+        state.art22Clause = e.target.value || null;
+        updateArt22Panel();
+        renderMemo();
+      });
+
+      document.getElementById("btnSwitchToSelected").addEventListener("click", () => {
+        selectMethod("aboveLimSelected", true);
+        showToast("已改採限制性招標（經公開評選）！");
+      });
+
+      // 動態額外欄位事件（使用事件委派）
+      document.getElementById("art22ExtraBox").addEventListener("change", (e) => {
+        const id = e.target.id;
+        if (id === "art22ConfirmNoChange") state.art22Extra.confirmNoChange = e.target.checked;
+        if (id === "art22ConfirmExpansion") state.art22Extra.confirmExpansion = e.target.checked;
+        renderMemo();
+      });
+      document.getElementById("art22ExtraBox").addEventListener("input", (e) => {
+        const id = e.target.id;
+        if (id === "art22OrigContract") state.art22Extra.origContractWan = e.target.value;
+        if (id === "art22Addition") state.art22Extra.additionWan = e.target.value;
+        if (id === "art22OrigAnnounce") state.art22Extra.origAnnounceInfo = e.target.value;
+        if (id === "art22CertNo") state.art22Extra.certNo = e.target.value;
+        if (id === "art22OrigContract" || id === "art22Addition") updateArt22Panel(); // 即時更新占比
+        renderMemo();
+      });
 
       render();
     }
